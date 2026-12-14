@@ -87,7 +87,7 @@ Choose the credential that matches your Podio flow:
 | Podio flow | Use in Tape |
 | --- | --- |
 | Server-side flow, for your own scripts | [Personal access token](/docs/api/personal-access-tokens). It can also act on a user's behalf when that user creates it |
-| Server-side flow, for a product other Tape users connect | [OAuth](/docs/api/oauth/authorization-flow) with PKCE and a [client registered by Tape](/docs/api/oauth/clients#a-client-registered-by-tape) |
+| Server-side flow, for a product other Tape users connect | [OAuth](/docs/api/oauth/authorization-flow) with PKCE and a [developer connection](/docs/api/oauth/clients#developer-connection) for members of your organization, or a [client registered by Tape](/docs/api/oauth/clients#a-client-registered-by-tape) for users of several organizations |
 | Client-side flow | [OAuth](/docs/api/oauth/authorization-flow) with PKCE and a public client registered by Tape, no client secret needed |
 | Username and password flow | [Personal access token](/docs/api/personal-access-tokens) |
 | App authentication | [Personal access token](/docs/api/personal-access-tokens) with its [content access](/docs/api/personal-access-tokens#content-selection) limited to that app and only the [capabilities](/docs/api/capabilities) your script needs. Tape has no token per app. Records, comments and revisions show the token's user as the author, so create the token from a dedicated user for the integration. See [Attribution](/docs/api/personal-access-tokens#attribution) |

@@ -19,7 +19,7 @@ Unlike the [user API key](/docs/api/authentication#user-api-key), which can do e
 
 Tokens start with the prefix `tape_pat_`.
 
-Use a personal access token when you call the API directly, for yourself or to act in Tape on a user's behalf. [OAuth](/docs/api/oauth/overview) is mainly for MCP clients and for integrations registered by Tape. See [Which credential to use](/docs/api/authentication#which-credential-to-use).
+Use a personal access token when you call the API directly, for yourself or to act in Tape on a user's behalf. [OAuth](/docs/api/oauth/overview) is mainly for MCP clients, for apps that members of your organization connect through a [developer connection](/docs/api/oauth/clients#developer-connection), and for integrations registered by Tape. See [Which credential to use](/docs/api/authentication#which-credential-to-use).
 
 :::info Can a token reach more than you can?
 A token's access is your own permissions, narrowed by its capabilities and again by its content access. Granting a capability never reaches beyond what you can reach yourself. When you lose access to a workspace, every token you own loses it too.
@@ -29,22 +29,22 @@ A token's access is your own permissions, narrowed by its capabilities and again
 
 ## Create a token
 
-<MediaFrame>
+<MediaFrame caption="Create a personal access token on the Developer page.">
 <video width="100%" controls muted preload="metadata" src={CreateTokenMp4}></video>
 </MediaFrame>
 
 1. Select your profile picture, then select **Preferences**.
-2. In the settings window, select **Developer** (under **Features**).
+2. In the settings window, select **Developer** (under **Features**). The **Personal access tokens** tab opens.
 3. Under **Personal access tokens (PATs)**, select **New token**.
 
-<MediaFrame><img src={DeveloperNewTokenPng} alt="Developer page in the settings window with the New token button" /></MediaFrame>
+<MediaFrame caption="Select New token to create a token."><img src={DeveloperNewTokenPng} alt="Developer page in the settings window with the New token button" /></MediaFrame>
 
 4. Enter a **Token name**, for example "Monthly sales report".
 5. Under **Content access**, keep **All** or select only the workspaces and apps the integration needs.
 6. Under **Capabilities**, keep **All** or select only what the integration needs, for example **Read records**.
 7. Select **Create token** and copy the token.
 
-<MediaFrame><img src={NewTokenDialogPng} alt="New personal access token dialog with one workspace and the capability Read records" /></MediaFrame>
+<MediaFrame caption="Choose the content access and capabilities, then create the token."><img src={NewTokenDialogPng} alt="New personal access token dialog with one workspace and the capability Read records" /></MediaFrame>
 
 :::caution Tape shows the token only once
 Copy the token right away and store it in a safe place, such as your integration's secret store. Tape keeps only a hash, so it can't show the value again. If you lose it, revoke the token and create a new one.

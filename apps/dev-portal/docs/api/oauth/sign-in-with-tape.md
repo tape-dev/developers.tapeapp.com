@@ -7,15 +7,18 @@ description: Connect each of your product's users to their Tape account from you
 
 Connect each of your product's users to their own Tape account from your backend.
 
-This guide is for integrations and partners registered by Tape. It covers a product with a *backend*, such as a "Sign in with Tape" button, a sync, or any integration that keeps working while the user is away. It builds on [the authorization flow](/docs/api/oauth/authorization-flow).
+This guide is for an app with a confidential client: a [developer connection](/docs/api/oauth/clients#developer-connection) that members of your organization connect, or a client that Tape registers for a product used by several organizations. It covers a product with a *backend*, such as a "Sign in with Tape" button, a sync, or any integration that keeps working while the user is away. It builds on [the authorization flow](/docs/api/oauth/authorization-flow).
 
 Do you call the API directly from your own code, including on a user's behalf? You don't need any of this. Use a [personal access token](/docs/api/personal-access-tokens).
 
 ## Step 1: Request a client {#1-request-a-client}
 
-Ask Tape for a [confidential client](/docs/api/oauth/clients#a-client-registered-by-tape) with exact `https` redirect URIs.
+Get a confidential client with exact `https` redirect URIs:
 
-Mention whether your app keeps *one* connection per Tape user. With that setting, a new sign-in replaces that Tape user's previous connection, even when it comes from a different account in your product. Two of your accounts linked to the same Tape user can't both stay connected.
+- **Your users are members of your Tape organization?** Create a [developer connection](/docs/api/oauth/clients#developer-connection). Its connections end a year after approval, so plan for a yearly sign-in.
+- **Users of several Tape organizations connect your product?** Ask Tape for a [confidential client](/docs/api/oauth/clients#a-client-registered-by-tape).
+
+For a client registered by Tape, mention whether your app keeps *one* connection per Tape user. With that setting, a new sign-in replaces that Tape user's previous connection, even when it comes from a different account in your product. Two of your accounts linked to the same Tape user can't both stay connected.
 
 A confidential client registered by Tape has no yearly reconnect. Its connections last as long as you refresh them at least once every 90 days.
 
@@ -151,7 +154,7 @@ When a refresh fails with `invalid_grant`, the default failure handler of Spring
 ## Next steps
 
 - [Authorization flow](/docs/api/oauth/authorization-flow): look up every request and reason ID behind these steps.
-- [Register a client](/docs/api/oauth/clients#a-client-registered-by-tape): send Tape the details for your confidential client.
+- [Register a client](/docs/api/oauth/clients): create a developer connection, or send Tape the details for your confidential client.
 - [Capabilities](/docs/api/capabilities): choose the scopes your integration requests.
 - [User](/docs/api/resource/user#retrieve-the-current-user): get the name and email of a connected user.
 - [Request limits](/docs/api/request-limits): plan a sync within the user's per-user budget.

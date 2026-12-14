@@ -48,7 +48,7 @@ https://api.tapeapp.com/oauth/authorize
 | `code_challenge`        | Yes         | The challenge from step 1.                                                                                                               |
 | `code_challenge_method` | Recommended | `S256`. If omitted, Tape assumes `S256`. Tape refuses `plain`.                                                                          |
 | `state`                 | Recommended | An unguessable value bound to the user's browser session. Tape returns it unchanged. Check it on the way back to prevent CSRF.          |
-| `scope`                 | No          | Space-separated [scopes](/docs/api/capabilities#requesting-scopes-with-oauth). Defaults to `apps:read records:read`.                    |
+| `scope`                 | No          | Space-separated [scopes](/docs/api/capabilities#requesting-scopes-with-oauth). Defaults to `apps:read records:read`, and for a [developer connection](/docs/api/oauth/clients#developer-connection) to all of its capabilities. |
 | `resource`              | No          | `https://api.tapeapp.com/v1` or `https://mcp.tapeapp.com/mcp`, and may repeat. Accepted for compatibility. The token works at both either way. |
 
 Tape ignores other parameters, such as `nonce`.
@@ -57,16 +57,17 @@ Tape ignores other parameters, such as `nonce`.
 
 Tape asks the user to sign in if needed. The **Connect with Tape** consent screen then shows the organization to connect under **Select organization**, and:
 
-- Your app's name. For a [self-registered](/docs/api/oauth/clients#register-a-client-yourself) client, it shows the client ID URL or the redirect host instead. A client Tape can't tie to a website carries the badge **Unverified**: one with a custom URL scheme shows that scheme, one that returns to a loopback address shows its `software_id` or the `client_name` it registered with, in lowercase. For a self-registered client, the screen reads **Connect with Tape MCP**.
+- Your app's name. For a [developer connection](/docs/api/oauth/clients#developer-connection), the connection's name with the badge **Unverified**. For a [self-registered](/docs/api/oauth/clients#register-a-client-yourself) client, it shows the client ID URL or the redirect host instead. A client Tape can't tie to a website carries the badge **Unverified**: one with a custom URL scheme shows that scheme, one that returns to a loopback address shows its `software_id` or the `client_name` it registered with, in lowercase. For a self-registered client, the screen reads **Connect with Tape MCP**.
 - What your app can do, one line per scope you requested.
 
-<MediaFrame><img src={ConsentUnverifiedPng} alt="Connect with Tape MCP consent screen for a self-registered client: the line Grant acme sales sync access to Tape with the badge Unverified, Select organization, the scopes, Continue and Cancel" /></MediaFrame>
+<MediaFrame caption="A client Tape can't tie to a website carries the badge Unverified."><img src={ConsentUnverifiedPng} alt="Connect with Tape MCP consent screen for a self-registered client: the line Grant acme sales sync access to Tape with the badge Unverified, Select organization, the scopes, Continue and Cancel" /></MediaFrame>
 
 The user approves *all* the requested scopes with **Continue**, or declines with **Cancel**. An authorization request expires if the user doesn't decide in time.
 
 :::info Why can't some users approve?
 - **Organization guests** can't connect apps.
 - **An organization can restrict apps.** Owners and admins can allow only approved apps for new connections, or limit an app to owners and admins. The consent screen tells a blocked member why, and the member can ask an admin.
+- **A developer connection serves one organization.** Only members of the organization that created it can connect it. Under **Approved only**, an owner or admin connects it once first.
 :::
 
 ## Step 4: Handle the callback {#4-handle-the-callback}
@@ -182,7 +183,7 @@ Send `scope` to get an access token with *fewer* scopes than the connection hold
 ### General behavior
 
 - Every refresh keeps the connection alive. A connection that gets no new token for 90 days expires.
-- A connection also ends 365 days after the user approved it, however active it is. This doesn't apply when Tape registered your client as a confidential one.
+- A connection also ends 365 days after the user approved it, however active it is. This doesn't apply when Tape registered your client as a confidential one. It does apply to a developer connection.
 - When a refresh fails with `invalid_grant`, the connection is gone. Send the user through the authorization flow again.
 
 ## Asking for more scopes
@@ -199,6 +200,8 @@ To get the missing scope:
 2. Set `scope` to the scopes you *already hold plus the missing one*. If you ask for the missing scope alone, you end up with only that scope.
 3. The user approves the new set. You get a new connection with exactly those scopes.
 4. Store the new tokens, then [revoke](#disconnecting) the old refresh token. The new approval doesn't end the earlier connection, so the user would otherwise keep an unused one.
+
+A [developer connection](/docs/api/oauth/clients#developer-connection) also caps the scopes. When a call needs a scope outside the connection's capabilities, the `403` says that the connection doesn't have the capability, and `WWW-Authenticate` names no `scope`. Authorizing again doesn't add it: add the capability on the connection's page in Tape first, then send the user through the flow again.
 
 Ask for everything you need up front, so you don't send the user back to the consent screen. See [Insufficient capabilities](/docs/api/capabilities#insufficient-capabilities).
 
@@ -222,6 +225,7 @@ A connection also ends when:
 - the user disconnects your app in Tape, under **Preferences** → **Connections**, or an organization admin disconnects it for them or for everyone,
 - the user is deactivated or removed from the organization, or becomes a guest,
 - an organization admin blocks your app for the user, for example by restricting it to **Owners and admins**,
+- your [developer connection](/docs/api/oauth/clients#developer-connection) is deleted,
 - it expires, as described under [Refreshing](#refreshing-an-access-token).
 
 Changing a password doesn't end connections.
@@ -262,6 +266,7 @@ The reason IDs you are most likely to meet:
 | `AUTHORIZE_CIMD_DOCUMENT_INVALID`                             | Tape couldn't fetch your [client ID metadata document](/docs/api/oauth/clients#client-id-metadata-document), or it is invalid.         |
 | `AUTHORIZE_PKCE_INVALID`                                      | No code challenge, a method other than `S256`, or a malformed challenge.                                                              |
 | `AUTHORIZE_SCOPE_UNKNOWN`                                     | A requested scope doesn't exist. Check for typos, and separate scopes with single spaces.                                             |
+| `AUTHORIZE_SCOPE_OUTSIDE_CAPABILITIES`                        | None of the requested scopes is among the [developer connection](/docs/api/oauth/clients#developer-connection)'s capabilities.                                                  |
 | `AUTHORIZE_RESOURCE_INVALID`                                  | `resource` is neither `https://api.tapeapp.com/v1` nor `https://mcp.tapeapp.com/mcp`.                                                 |
 | `CLIENT_AUTH_FAILED`                                          | Unknown client, wrong or missing secret, or a public client sending a secret.                                                          |
 | `CLIENT_AUTH_AMBIGUOUS`                                       | More than one client authentication method in one request.                                                                            |
@@ -303,11 +308,11 @@ Tape follows OAuth 2.1 and the related RFCs, with these deliberate differences:
 - **A missing `code_challenge_method` means `S256`**, not `plain`.
 - **Revoking another client's token answers `200`** and revokes nothing. Nobody can use the endpoint to find out whose token it is.
 - **Tape doesn't support `private_key_jwt`.** Tape accepts a client ID metadata document that prefers it as a public client, if the document also lists `none`. Tape ignores `jwks_uri`.
-- **Tape can waive PKCE** for a confidential client it registered, on request. A code issued without PKCE requires `redirect_uri` at the token endpoint.
+- **Tape can waive PKCE** for a confidential client it registered, on request, never for a developer connection. A code issued without PKCE requires `redirect_uri` at the token endpoint.
 
 ## Next steps
 
-- [Register a client](/docs/api/oauth/clients): get the client ID this flow needs.
+- [Register a client](/docs/api/oauth/clients): create a developer connection, or get the client ID this flow needs another way.
 - [Integration guide](/docs/api/oauth/sign-in-with-tape): run this flow safely from your backend.
 - [Capabilities](/docs/api/capabilities): pick the scopes to request in step 2.
 - [Errors](/docs/api/errors): read the error format of the Developer API.
