@@ -38,7 +38,8 @@ curl https://api.tapeapp.com/v1/record/1 \
 | --- | --- |
 | A developer calling the API directly: a script, an internal tool, an integration you build and run, including one that works in Tape on a user's behalf | A personal access token |
 | Connecting an AI assistant or another MCP client to Tape | OAuth: the client [signs in with Tape](https://developers.tapeapp.com/docs/mcp/connect) |
-| Building an integration or partner product that Tape registers, with a "Connect to Tape" or "Sign in with Tape" button | OAuth, with a [client registered by Tape](https://developers.tapeapp.com/docs/api/oauth/clients#a-client-registered-by-tape) |
+| Building an app that members of your organization connect with their own Tape account | OAuth, with a [developer connection](https://developers.tapeapp.com/docs/api/oauth/clients#developer-connection) |
+| Building an integration or partner product that users of several organizations connect, with a "Connect to Tape" or "Sign in with Tape" button | OAuth, with a [client registered by Tape](https://developers.tapeapp.com/docs/api/oauth/clients#a-client-registered-by-tape) |
 | Maintaining an integration built on a user API key | Keep it running, and move it to a personal access token when you next work on it |
 
 **Personal access tokens are the default.** Use one whenever you write code that calls the Tape API. A personal access token:
@@ -52,20 +53,20 @@ The user your integration should act as creates the token and hands it to your i
 
 Coming from the Podio API? Instead of app authentication, use a [personal access token limited to that app](https://developers.tapeapp.com/docs/guide/api/coming-from-podio#switch-authentication).
 
-**OAuth is for MCP clients and registered integrations.** With OAuth, a person connects an app by signing in to Tape, without handling a secret. MCP clients use it to connect to the [Tape MCP server](https://developers.tapeapp.com/docs/mcp/overview). Integrations and partners registered by Tape use it for their sign-in. Building such an integration? [Ask Tape to register a client](https://developers.tapeapp.com/docs/api/oauth/clients#a-client-registered-by-tape).
+**OAuth is for MCP clients, developer connections and registered integrations.** With OAuth, a person connects an app by signing in to Tape, without handling a secret. MCP clients use it to connect to the [Tape MCP server](https://developers.tapeapp.com/docs/mcp/overview). Building an app for the members of your organization? [Create a developer connection](https://developers.tapeapp.com/docs/api/oauth/clients#developer-connection). Building one that users of several organizations connect? [Ask Tape to register a client](https://developers.tapeapp.com/docs/api/oauth/clients#a-client-registered-by-tape).
 
 ## Comparing the credentials
 
 |  | Personal access token | OAuth access token | User API key |
 | --- | --- | --- | --- |
-| Used by | Developers calling the API directly | MCP clients, and integrations registered by Tape | Existing integrations |
+| Used by | Developers calling the API directly | MCP clients, developer connections, and integrations registered by Tape | Existing integrations |
 | Prefix | `tape_pat_` | `tape_oat_` | `user_key_` |
 | Obtained by | Creating it in your Tape settings | The user approving your app on Tape's consent screen | Copying it from your Tape settings |
 | What it may do | Only the capabilities you grant it | Only the capabilities the user approved | Everything your user account can do |
 | What it may reach | All, or only the workspaces and apps you select | Everything the user can reach | Everything you can reach |
 | Lifetime | Until revoked | Access tokens last one hour and are renewed with a refresh token; the connection ends after 90 days unused, and for most apps a year after approval | Until deleted |
 | Revoking | Individually, at any time | By the user, an organization admin, or the app | Only by deleting the single key |
-| Status | Recommended | For MCP clients and registered integrations | Deprecated, existing integrations only |
+| Status | Recommended | For MCP clients, developer connections and registered integrations | Deprecated, existing integrations only |
 
 > User API keys are deprecated
 > 
@@ -83,6 +84,8 @@ Each Tape user has one user API key. It acts as a bearer token for the API.
 > 4.  Open its **⋯** menu and select **Copy API key** or **Delete**.
 
 ![Developer page in the settings window, selected under Features, with the table of personal access tokens and the New token button](https://developers.tapeapp.com/assets/images/developer-settings-00d5c9b8a127339f7ba33d92ce84f86a.png)
+
+The Developer page lists your personal access tokens.
 
 > Keep your user API key secret
 > 

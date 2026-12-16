@@ -1,6 +1,6 @@
 # Capabilities and scopes
 
-> The 17 capabilities a personal access token or an OAuth access token can hold, how they are requested, and how Tape enforces them.
+> The capabilities a personal access token, an OAuth access token or a developer connection can hold, how they are requested, and how Tape enforces them.
 
 Grant a credential only the capabilities it needs.
 
@@ -72,7 +72,8 @@ scope=apps:read records:read records:edit
 ### General behavior
 
 -   **Separate scopes with a single space** (`%20` in a URL). Tabs, line breaks and other whitespace make the value unknown. Use the scope strings from the table above.
--   **Omitting `scope` grants the read tier**, `apps:read records:read`. So does a `scope` that's empty once Tape removes ignored values.
+-   **Omitting `scope` grants the read tier**, `apps:read records:read`. So does a `scope` that's empty once Tape removes ignored values. For a [developer connection](https://developers.tapeapp.com/docs/api/oauth/clients#developer-connection), it grants every capability of the connection instead.
+-   **A developer connection caps the scopes.** Tape grants only the requested scopes that are among the connection's capabilities. A request with none of them fails with `invalid_scope`.
 -   **Tape ignores OpenID Connect values.** It drops `openid`, `profile`, `email`, `address`, `phone` and `offline_access` without an error, because many client libraries send them unasked. Tape isn't an OpenID provider, and it issues a refresh token without `offline_access`.
 -   **Any other unknown value fails the request** with `invalid_scope`.
 -   **The user approves all requested scopes or none.** The consent screen lists the requested scopes one per line, so sending email, managing webhooks and inviting organization members each get their own line. An MCP client that requests exactly the scopes the Tape MCP server advertises sees a short fixed summary instead.
@@ -97,6 +98,8 @@ A credential that authenticates but lacks a capability the endpoint requires get
 
 For an OAuth access token, the message reads `This OAuth access token is missing the required scope(s): records:edit.` Some endpoints accept any one of several capabilities, such as [`/v1/search`](https://developers.tapeapp.com/docs/api/resource/search). They refuse a credential that holds none of them with a message that lists them all.
 
+When the capability is missing from a [developer connection](https://developers.tapeapp.com/docs/api/oauth/clients#developer-connection) itself, the message reads `This connection does not have the capability(s) required by this endpoint: records:edit. Authorizing again does not add a capability; it has to be added to the connection in Tape first.` The `WWW-Authenticate` header then names no `scope`.
+
 The response also carries a standard `WWW-Authenticate` header that names what the endpoint needs:
 
 ```http
@@ -113,6 +116,7 @@ The `scope` value lists what the *endpoint requires*, not what your credential h
 
 -   **Personal access token.** A token's capabilities are fixed when you create it. You can only change its name afterwards. Create a new token with the capabilities your integration needs, switch to it, and revoke the old one.
 -   **OAuth access token.** Send the user through a new [authorization request](https://developers.tapeapp.com/docs/api/oauth/authorization-flow) whose `scope` names the scopes the app already holds *plus* the missing one (*step-up authorization*). Approval creates a new connection with exactly those scopes. Revoke the earlier connection's refresh token once you've stored the new tokens; see [Asking for more scopes](https://developers.tapeapp.com/docs/api/oauth/authorization-flow#asking-for-more-scopes). The [Tape MCP server](https://developers.tapeapp.com/docs/mcp/overview) answers a missing scope with a `403` whose `scope` already names the full set.
+-   **Developer connection.** If the message says the connection doesn't have the capability, add it on the connection's page in Tape, under **Capabilities**. Then send the user through a new authorization request. Removing a capability there takes effect at once for every connected user.
 
 ### `403` and `404` mean different things
 

@@ -20,12 +20,12 @@
 ## API Reference
 
 - [Authentication](https://developers.tapeapp.com/docs/api/authentication.md): Send a bearer token in the Authorization header of every request to authenticate with the Tape API.
-- [Capabilities and scopes](https://developers.tapeapp.com/docs/api/capabilities.md): The 17 capabilities a personal access token or an OAuth access token can hold, how they are requested, and how Tape enforces them.
+- [Capabilities and scopes](https://developers.tapeapp.com/docs/api/capabilities.md): The capabilities a personal access token, an OAuth access token or a developer connection can hold, how they are requested, and how Tape enforces them.
 - [Date & timezone](https://developers.tapeapp.com/docs/api/date-timezone.md): Read, write and filter dates and datetimes in the Tape API, in your timezone or in UTC.
 - [Errors](https://developers.tapeapp.com/docs/api/errors.md): Use the HTTP status and the error_code of a response to find out why a request failed.
 - [Tape Developer API](https://developers.tapeapp.com/docs/api/introduction.md): Use the Tape API to read and change records, apps and workspaces, and to connect other services to Tape.
 - [The OAuth authorization flow](https://developers.tapeapp.com/docs/api/oauth/authorization-flow.md): Connect a user's Tape account step by step. PKCE, the authorization request, consent, the code exchange, refreshing, step-up, disconnecting, and errors.
-- [Register an OAuth client](https://developers.tapeapp.com/docs/api/oauth/clients.md): Get an OAuth client ID for Tape. Registered by Tape for integrations, or self-registered through a client ID metadata document or dynamic client registration.
+- [Register an OAuth client](https://developers.tapeapp.com/docs/api/oauth/clients.md): Get an OAuth client ID for Tape. Create a developer connection for an app your organization uses, let an MCP client register itself, or have Tape register an integration for several organizations.
 - [OAuth](https://developers.tapeapp.com/docs/api/oauth/overview.md): Let other Tape users connect your app to their account with OAuth 2.1. When to use it, supported flows, endpoints, and what an access token can do.
 - [Build a Tape integration with OAuth](https://developers.tapeapp.com/docs/api/oauth/sign-in-with-tape.md): Connect each of your product's users to their Tape account from your backend, with a "Sign in with Tape" button or a sync, and keep the connection healthy.
 - [Pagination](https://developers.tapeapp.com/docs/api/pagination.md): Use a cursor to page through endpoints that return long collections.

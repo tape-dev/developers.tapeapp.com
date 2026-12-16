@@ -49,7 +49,7 @@ The HTTP status gives the class of the error. The response body adds detail in `
 
 **403 error**
 
-Check the `WWW-Authenticate` header. With `insufficient_scope`, [fix the missing capability](https://developers.tapeapp.com/docs/api/capabilities#fix-a-missing-capability): create a new token, or ask the user of an OAuth app to approve it. Without that header, the user's own permissions in Tape refuse the request.
+Check the `WWW-Authenticate` header. With `insufficient_scope`, [fix the missing capability](https://developers.tapeapp.com/docs/api/capabilities#fix-a-missing-capability): create a new token, or ask the user of an OAuth app to approve it. If the message says that a [developer connection](https://developers.tapeapp.com/docs/api/oauth/clients#developer-connection) doesn't have the capability, add it to the connection in Tape first. Without that header, the user's own permissions in Tape refuse the request.
 
 ## Next steps
 

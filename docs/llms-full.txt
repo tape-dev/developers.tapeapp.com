@@ -38,7 +38,8 @@ curl https://api.tapeapp.com/v1/record/1 \
 | --- | --- |
 | A developer calling the API directly: a script, an internal tool, an integration you build and run, including one that works in Tape on a user's behalf | A personal access token |
 | Connecting an AI assistant or another MCP client to Tape | OAuth: the client [signs in with Tape](https://developers.tapeapp.com/docs/mcp/connect) |
-| Building an integration or partner product that Tape registers, with a "Connect to Tape" or "Sign in with Tape" button | OAuth, with a [client registered by Tape](https://developers.tapeapp.com/docs/api/oauth/clients#a-client-registered-by-tape) |
+| Building an app that members of your organization connect with their own Tape account | OAuth, with a [developer connection](https://developers.tapeapp.com/docs/api/oauth/clients#developer-connection) |
+| Building an integration or partner product that users of several organizations connect, with a "Connect to Tape" or "Sign in with Tape" button | OAuth, with a [client registered by Tape](https://developers.tapeapp.com/docs/api/oauth/clients#a-client-registered-by-tape) |
 | Maintaining an integration built on a user API key | Keep it running, and move it to a personal access token when you next work on it |
 
 **Personal access tokens are the default.** Use one whenever you write code that calls the Tape API. A personal access token:
@@ -52,20 +53,20 @@ The user your integration should act as creates the token and hands it to your i
 
 Coming from the Podio API? Instead of app authentication, use a [personal access token limited to that app](https://developers.tapeapp.com/docs/guide/api/coming-from-podio#switch-authentication).
 
-**OAuth is for MCP clients and registered integrations.** With OAuth, a person connects an app by signing in to Tape, without handling a secret. MCP clients use it to connect to the [Tape MCP server](https://developers.tapeapp.com/docs/mcp/overview). Integrations and partners registered by Tape use it for their sign-in. Building such an integration? [Ask Tape to register a client](https://developers.tapeapp.com/docs/api/oauth/clients#a-client-registered-by-tape).
+**OAuth is for MCP clients, developer connections and registered integrations.** With OAuth, a person connects an app by signing in to Tape, without handling a secret. MCP clients use it to connect to the [Tape MCP server](https://developers.tapeapp.com/docs/mcp/overview). Building an app for the members of your organization? [Create a developer connection](https://developers.tapeapp.com/docs/api/oauth/clients#developer-connection). Building one that users of several organizations connect? [Ask Tape to register a client](https://developers.tapeapp.com/docs/api/oauth/clients#a-client-registered-by-tape).
 
 ## Comparing the credentials
 
 |  | Personal access token | OAuth access token | User API key |
 | --- | --- | --- | --- |
-| Used by | Developers calling the API directly | MCP clients, and integrations registered by Tape | Existing integrations |
+| Used by | Developers calling the API directly | MCP clients, developer connections, and integrations registered by Tape | Existing integrations |
 | Prefix | `tape_pat_` | `tape_oat_` | `user_key_` |
 | Obtained by | Creating it in your Tape settings | The user approving your app on Tape's consent screen | Copying it from your Tape settings |
 | What it may do | Only the capabilities you grant it | Only the capabilities the user approved | Everything your user account can do |
 | What it may reach | All, or only the workspaces and apps you select | Everything the user can reach | Everything you can reach |
 | Lifetime | Until revoked | Access tokens last one hour and are renewed with a refresh token; the connection ends after 90 days unused, and for most apps a year after approval | Until deleted |
 | Revoking | Individually, at any time | By the user, an organization admin, or the app | Only by deleting the single key |
-| Status | Recommended | For MCP clients and registered integrations | Deprecated, existing integrations only |
+| Status | Recommended | For MCP clients, developer connections and registered integrations | Deprecated, existing integrations only |
 
 > User API keys are deprecated
 > 
@@ -83,6 +84,8 @@ Each Tape user has one user API key. It acts as a bearer token for the API.
 > 4.  Open its **⋯** menu and select **Copy API key** or **Delete**.
 
 ![Developer page in the settings window, selected under Features, with the table of personal access tokens and the New token button](https://developers.tapeapp.com/assets/images/developer-settings-00d5c9b8a127339f7ba33d92ce84f86a.png)
+
+The Developer page lists your personal access tokens.
 
 > Keep your user API key secret
 > 
@@ -229,7 +232,7 @@ handle all error codes.
 
 # Capabilities and scopes
 
-> The 17 capabilities a personal access token or an OAuth access token can hold, how they are requested, and how Tape enforces them.
+> The capabilities a personal access token, an OAuth access token or a developer connection can hold, how they are requested, and how Tape enforces them.
 
 Grant a credential only the capabilities it needs.
 
@@ -301,7 +304,8 @@ scope=apps:read records:read records:edit
 ### General behavior
 
 -   **Separate scopes with a single space** (`%20` in a URL). Tabs, line breaks and other whitespace make the value unknown. Use the scope strings from the table above.
--   **Omitting `scope` grants the read tier**, `apps:read records:read`. So does a `scope` that's empty once Tape removes ignored values.
+-   **Omitting `scope` grants the read tier**, `apps:read records:read`. So does a `scope` that's empty once Tape removes ignored values. For a [developer connection](https://developers.tapeapp.com/docs/api/oauth/clients#developer-connection), it grants every capability of the connection instead.
+-   **A developer connection caps the scopes.** Tape grants only the requested scopes that are among the connection's capabilities. A request with none of them fails with `invalid_scope`.
 -   **Tape ignores OpenID Connect values.** It drops `openid`, `profile`, `email`, `address`, `phone` and `offline_access` without an error, because many client libraries send them unasked. Tape isn't an OpenID provider, and it issues a refresh token without `offline_access`.
 -   **Any other unknown value fails the request** with `invalid_scope`.
 -   **The user approves all requested scopes or none.** The consent screen lists the requested scopes one per line, so sending email, managing webhooks and inviting organization members each get their own line. An MCP client that requests exactly the scopes the Tape MCP server advertises sees a short fixed summary instead.
@@ -326,6 +330,8 @@ A credential that authenticates but lacks a capability the endpoint requires get
 
 For an OAuth access token, the message reads `This OAuth access token is missing the required scope(s): records:edit.` Some endpoints accept any one of several capabilities, such as [`/v1/search`](https://developers.tapeapp.com/docs/api/resource/search). They refuse a credential that holds none of them with a message that lists them all.
 
+When the capability is missing from a [developer connection](https://developers.tapeapp.com/docs/api/oauth/clients#developer-connection) itself, the message reads `This connection does not have the capability(s) required by this endpoint: records:edit. Authorizing again does not add a capability; it has to be added to the connection in Tape first.` The `WWW-Authenticate` header then names no `scope`.
+
 The response also carries a standard `WWW-Authenticate` header that names what the endpoint needs:
 
 ```http
@@ -342,6 +348,7 @@ The `scope` value lists what the *endpoint requires*, not what your credential h
 
 -   **Personal access token.** A token's capabilities are fixed when you create it. You can only change its name afterwards. Create a new token with the capabilities your integration needs, switch to it, and revoke the old one.
 -   **OAuth access token.** Send the user through a new [authorization request](https://developers.tapeapp.com/docs/api/oauth/authorization-flow) whose `scope` names the scopes the app already holds *plus* the missing one (*step-up authorization*). Approval creates a new connection with exactly those scopes. Revoke the earlier connection's refresh token once you've stored the new tokens; see [Asking for more scopes](https://developers.tapeapp.com/docs/api/oauth/authorization-flow#asking-for-more-scopes). The [Tape MCP server](https://developers.tapeapp.com/docs/mcp/overview) answers a missing scope with a `403` whose `scope` already names the full set.
+-   **Developer connection.** If the message says the connection doesn't have the capability, add it on the connection's page in Tape, under **Capabilities**. Then send the user through a new authorization request. Removing a capability there takes effect at once for every connected user.
 
 ### `403` and `404` mean different things
 
@@ -744,7 +751,7 @@ The HTTP status gives the class of the error. The response body adds detail in `
 
 **403 error**
 
-Check the `WWW-Authenticate` header. With `insufficient_scope`, [fix the missing capability](https://developers.tapeapp.com/docs/api/capabilities#fix-a-missing-capability): create a new token, or ask the user of an OAuth app to approve it. Without that header, the user's own permissions in Tape refuse the request.
+Check the `WWW-Authenticate` header. With `insufficient_scope`, [fix the missing capability](https://developers.tapeapp.com/docs/api/capabilities#fix-a-missing-capability): create a new token, or ask the user of an OAuth app to approve it. If the message says that a [developer connection](https://developers.tapeapp.com/docs/api/oauth/clients#developer-connection) doesn't have the capability, add it to the connection in Tape first. Without that header, the user's own permissions in Tape refuse the request.
 
 ## Next steps
 
@@ -866,7 +873,7 @@ https://api.tapeapp.com/oauth/authorize
 | `code_challenge` | Yes | The challenge from step 1. |
 | `code_challenge_method` | Recommended | `S256`. If omitted, Tape assumes `S256`. Tape refuses `plain`. |
 | `state` | Recommended | An unguessable value bound to the user's browser session. Tape returns it unchanged. Check it on the way back to prevent CSRF. |
-| `scope` | No | Space-separated [scopes](https://developers.tapeapp.com/docs/api/capabilities#requesting-scopes-with-oauth). Defaults to `apps:read records:read`. |
+| `scope` | No | Space-separated [scopes](https://developers.tapeapp.com/docs/api/capabilities#requesting-scopes-with-oauth). Defaults to `apps:read records:read`, and for a [developer connection](https://developers.tapeapp.com/docs/api/oauth/clients#developer-connection) to all of its capabilities. |
 | `resource` | No | `https://api.tapeapp.com/v1` or `https://mcp.tapeapp.com/mcp`, and may repeat. Accepted for compatibility. The token works at both either way. |
 
 Tape ignores other parameters, such as `nonce`.
@@ -875,10 +882,12 @@ Tape ignores other parameters, such as `nonce`.
 
 Tape asks the user to sign in if needed. The **Connect with Tape** consent screen then shows the organization to connect under **Select organization**, and:
 
--   Your app's name. For a [self-registered](https://developers.tapeapp.com/docs/api/oauth/clients#register-a-client-yourself) client, it shows the client ID URL or the redirect host instead. A client Tape can't tie to a website carries the badge **Unverified**: one with a custom URL scheme shows that scheme, one that returns to a loopback address shows its `software_id` or the `client_name` it registered with, in lowercase. For a self-registered client, the screen reads **Connect with Tape MCP**.
+-   Your app's name. For a [developer connection](https://developers.tapeapp.com/docs/api/oauth/clients#developer-connection), the connection's name with the badge **Unverified**. For a [self-registered](https://developers.tapeapp.com/docs/api/oauth/clients#register-a-client-yourself) client, it shows the client ID URL or the redirect host instead. A client Tape can't tie to a website carries the badge **Unverified**: one with a custom URL scheme shows that scheme, one that returns to a loopback address shows its `software_id` or the `client_name` it registered with, in lowercase. For a self-registered client, the screen reads **Connect with Tape MCP**.
 -   What your app can do, one line per scope you requested.
 
 ![Connect with Tape MCP consent screen for a self-registered client: the line Grant acme sales sync access to Tape with the badge Unverified, Select organization, the scopes, Continue and Cancel](https://developers.tapeapp.com/assets/images/consent-unverified-db1b2cac035d369597fe147b326b9016.png)
+
+A client Tape can't tie to a website carries the badge Unverified.
 
 The user approves *all* the requested scopes with **Continue**, or declines with **Cancel**. An authorization request expires if the user doesn't decide in time.
 
@@ -886,6 +895,7 @@ The user approves *all* the requested scopes with **Continue**, or declines with
 > 
 > -   **Organization guests** can't connect apps.
 > -   **An organization can restrict apps.** Owners and admins can allow only approved apps for new connections, or limit an app to owners and admins. The consent screen tells a blocked member why, and the member can ask an admin.
+> -   **A developer connection serves one organization.** Only members of the organization that created it can connect it. Under **Approved only**, an owner or admin connects it once first.
 
 ## Step 4: Handle the callback
 
@@ -1006,7 +1016,7 @@ Send `scope` to get an access token with *fewer* scopes than the connection hold
 ### General behavior
 
 -   Every refresh keeps the connection alive. A connection that gets no new token for 90 days expires.
--   A connection also ends 365 days after the user approved it, however active it is. This doesn't apply when Tape registered your client as a confidential one.
+-   A connection also ends 365 days after the user approved it, however active it is. This doesn't apply when Tape registered your client as a confidential one. It does apply to a developer connection.
 -   When a refresh fails with `invalid_grant`, the connection is gone. Send the user through the authorization flow again.
 
 ## Asking for more scopes
@@ -1023,6 +1033,8 @@ To get the missing scope:
 2.  Set `scope` to the scopes you *already hold plus the missing one*. If you ask for the missing scope alone, you end up with only that scope.
 3.  The user approves the new set. You get a new connection with exactly those scopes.
 4.  Store the new tokens, then [revoke](#disconnecting) the old refresh token. The new approval doesn't end the earlier connection, so the user would otherwise keep an unused one.
+
+A [developer connection](https://developers.tapeapp.com/docs/api/oauth/clients#developer-connection) also caps the scopes. When a call needs a scope outside the connection's capabilities, the `403` says that the connection doesn't have the capability, and `WWW-Authenticate` names no `scope`. Authorizing again doesn't add it: add the capability on the connection's page in Tape first, then send the user through the flow again.
 
 Ask for everything you need up front, so you don't send the user back to the consent screen. See [Insufficient capabilities](https://developers.tapeapp.com/docs/api/capabilities#insufficient-capabilities).
 
@@ -1046,6 +1058,7 @@ A connection also ends when:
 -   the user disconnects your app in Tape, under **Preferences** → **Connections**, or an organization admin disconnects it for them or for everyone,
 -   the user is deactivated or removed from the organization, or becomes a guest,
 -   an organization admin blocks your app for the user, for example by restricting it to **Owners and admins**,
+-   your [developer connection](https://developers.tapeapp.com/docs/api/oauth/clients#developer-connection) is deleted,
 -   it expires, as described under [Refreshing](#refreshing-an-access-token).
 
 Changing a password doesn't end connections.
@@ -1086,6 +1099,7 @@ The reason IDs you are most likely to meet:
 | `AUTHORIZE_CIMD_DOCUMENT_INVALID` | Tape couldn't fetch your [client ID metadata document](https://developers.tapeapp.com/docs/api/oauth/clients#client-id-metadata-document), or it is invalid. |
 | `AUTHORIZE_PKCE_INVALID` | No code challenge, a method other than `S256`, or a malformed challenge. |
 | `AUTHORIZE_SCOPE_UNKNOWN` | A requested scope doesn't exist. Check for typos, and separate scopes with single spaces. |
+| `AUTHORIZE_SCOPE_OUTSIDE_CAPABILITIES` | None of the requested scopes is among the [developer connection](https://developers.tapeapp.com/docs/api/oauth/clients#developer-connection)'s capabilities. |
 | `AUTHORIZE_RESOURCE_INVALID` | `resource` is neither `https://api.tapeapp.com/v1` nor `https://mcp.tapeapp.com/mcp`. |
 | `CLIENT_AUTH_FAILED` | Unknown client, wrong or missing secret, or a public client sending a secret. |
 | `CLIENT_AUTH_AMBIGUOUS` | More than one client authentication method in one request. |
@@ -1127,7 +1141,7 @@ Tape follows OAuth 2.1 and the related RFCs, with these deliberate differences:
 -   **A missing `code_challenge_method` means `S256`**, not `plain`.
 -   **Revoking another client's token answers `200`** and revokes nothing. Nobody can use the endpoint to find out whose token it is.
 -   **Tape doesn't support `private_key_jwt`.** Tape accepts a client ID metadata document that prefers it as a public client, if the document also lists `none`. Tape ignores `jwks_uri`.
--   **Tape can waive PKCE** for a confidential client it registered, on request. A code issued without PKCE requires `redirect_uri` at the token endpoint.
+-   **Tape can waive PKCE** for a confidential client it registered, on request, never for a developer connection. A code issued without PKCE requires `redirect_uri` at the token endpoint.
 
 ## Next steps
 
@@ -1135,7 +1149,7 @@ Tape follows OAuth 2.1 and the related RFCs, with these deliberate differences:
 
 Register a client
 
-get the client ID this flow needs.
+create a developer connection, or get the client ID this flow needs another way.
 
 ](https://developers.tapeapp.com/docs/api/oauth/clients)[
 
@@ -1174,21 +1188,84 @@ compare OAuth with personal access tokens.
 
 # Register an OAuth client
 
-> Get an OAuth client ID for Tape. Registered by Tape for integrations, or self-registered through a client ID metadata document or dynamic client registration.
+> Get an OAuth client ID for Tape. Create a developer connection for an app your organization uses, let an MCP client register itself, or have Tape register an integration for several organizations.
 
 Get the client ID that every [OAuth](https://developers.tapeapp.com/docs/api/oauth/overview) app needs.
 
-There are three ways to get a client ID:
+There are four ways to get a client ID:
 
 | How | Best for | Client secret | On the consent screen |
 | --- | --- | --- | --- |
-| [Registered by Tape](#a-client-registered-by-tape) | Integrations and partner products | Optional | Your app's name |
+| [Developer connection](#developer-connection) | An app you build that members of your organization connect | Yes, shown once | The connection's name, with the badge **Unverified** |
 | [Client ID metadata document](#client-id-metadata-document) | MCP clients and AI platforms | None, public client | Its client ID URL, or its name if Tape recognizes it |
 | [Dynamic client registration](#dynamic-client-registration) | MCP clients that support it | None, public client | Its redirect host, or the badge **Unverified** |
+| [Registered by Tape](#a-client-registered-by-tape) | Integrations and partner products that users of several organizations connect | Optional | Your app's name |
 
 Do you only call the API from your own code? You need no client at all. Use a [personal access token](https://developers.tapeapp.com/docs/api/personal-access-tokens).
 
+## Create a developer connection
+
+A developer connection is an OAuth client that you create yourself in Tape. Your app gets a client ID and a client secret, and every member of your organization can connect it with their own Tape account.
+
+Organization owners, organization admins and members can create developer connections on every plan. Guests can't. Step by step with screenshots: [Developer connections](https://help.tapeapp.com/en/articles/19006129-developer-connections) in the Help Center.
+
+1.  Select your organization name at the top of the sidebar, then select **Settings**. You can also select your profile picture, then **Preferences**.
+2.  Under **Features**, select **Developer**, then select the **Developer connections** tab.
+3.  Select **New connection**.
+4.  Enter a **Connection name**. Members see it on the consent screen.
+5.  Under **Redirect URIs**, enter each URL that Tape may send members back to, and press Enter after each one. See [Where Tape may redirect](#redirect-uris).
+6.  Under **Capabilities**, clear what your app doesn't need. **All** is selected to start with.
+7.  Select **Create connection**.
+
+The dialog closes and the connection's page opens. Under **OAuth connection**, it shows what your app needs:
+
+| Field | Use it for |
+| --- | --- |
+| **Client ID** | `client_id` in the [authorization request](https://developers.tapeapp.com/docs/api/oauth/authorization-flow#2-send-the-user-to-tape) and at the token endpoint. |
+| **Client secret** | [Client authentication](#client-authentication) at the token and revocation endpoints. Select the eye button (**Show client secret**), then **Copy and close**. |
+| **Authorization URL** | `https://api.tapeapp.com/oauth/authorize`, where your app sends members to connect. Add the query parameters of the [authorization request](https://developers.tapeapp.com/docs/api/oauth/authorization-flow#2-send-the-user-to-tape). |
+
+> Tape shows the client secret only once
+> 
+> Copy it before you leave or reload the connection's page. Store it in your backend's secret store. Never ship it in a browser, mobile, or desktop app.
+
+### General behavior
+
+-   **Confidential, with PKCE.** Every developer connection has a client secret, and every authorization needs [PKCE](https://developers.tapeapp.com/docs/api/oauth/authorization-flow#1-create-a-pkce-verifier-and-challenge) with `S256`. Send the secret with `client_secret_basic` or `client_secret_post`.
+-   **Only your organization can connect it.** Members of the organization it was created in can connect it. A user of another organization sees a message on the consent screen asking them to switch to an account of that organization.
+-   **The capabilities are a ceiling.** Each member's own Tape permissions still apply on top. See [Capabilities of a developer connection](#capabilities-of-a-developer-connection).
+-   **On the consent screen,** Tape shows the connection's name with the badge **Unverified**. Every member approves it themselves.
+-   **Approved only.** With this policy, members can connect the developer connection after an organization owner or admin has connected it once. Owners and admins set this policy under **Connections** in the settings window.
+-   **Its connections expire** like those of every client except a confidential one that Tape registered. See [How it works](https://developers.tapeapp.com/docs/api/oauth/overview#how-it-works). As a confidential client, it keeps the refresh token from the code exchange for the whole connection.
+-   **It belongs to the organization.** Members see and manage the developer connections they created. Organization owners and admins see and manage every one. A developer connection keeps working when its creator leaves the organization.
+-   **Each person can have a limited number of active developer connections.** When you reach it, Tape shows `The connection couldn’t be created.` Delete a connection you no longer need.
+
+### Capabilities of a developer connection
+
+The capabilities on the connection's page are the most your app can ever get. They're the [capabilities](https://developers.tapeapp.com/docs/api/capabilities) of a personal access token, without a choice of workspaces and apps.
+
+-   **An authorization request that asks for more** gets only the scopes the connection allows. The consent screen and the token response's `scope` show what the member granted.
+-   **An authorization request without `scope`** gets every capability of the connection.
+-   **An authorization request with no scope in common** fails with `AUTHORIZE_SCOPE_OUTSIDE_CAPABILITIES`.
+-   **A removed capability** stops working at once for every member already connected.
+-   **An added capability** applies only to members who connect afterwards.
+-   **A call outside the capabilities** gets a `403` that names the missing capability. Authorizing again doesn't add it. See [Insufficient capabilities](https://developers.tapeapp.com/docs/api/capabilities#insufficient-capabilities).
+
+### Refresh the client secret
+
+1.  On the connection's page, under **OAuth connection**, select the arrows button next to **Client secret** (**Refresh client secret**).
+2.  Select **Refresh**.
+3.  Select **Copy and close**, and deploy the new secret.
+
+The old secret stops working at once, with no transition period. Until your app has the new secret, it can't connect members or refresh tokens. Members who already connected your app stay connected.
+
+### Delete a developer connection
+
+On the connection's page, under **Danger zone**, select **Delete**, then confirm with **Delete**. Everyone who connected your app is disconnected at once. You can't undo this.
+
 ## A client registered by Tape
+
+A developer connection serves only the organization it was created in. Does your integration or partner product need users of *several* Tape organizations to connect it? Then Tape registers its client.
 
 Email [team@tapeapp.com](mailto:team@tapeapp.com) with:
 
@@ -1224,6 +1301,8 @@ Tape treats a client that registers itself as an MCP client:
 -   Organization owners and admins manage it under **Tape MCP** in their settings.
 
 ![Consent screen titled Connect with Tape MCP for a self-registered client, with Select organization, the scopes, Continue and Cancel](https://developers.tapeapp.com/assets/images/consent-tape-mcp-daf71db289716b866f258dc1c3f7fc7e.png)
+
+A self-registered client asks to connect with Tape MCP.
 
 ### Client ID metadata document
 
@@ -1333,6 +1412,8 @@ The same rules apply to every kind of client. A redirect URI may be:
 
 A redirect URI must contain no credentials and no fragment, be in canonical form, and be at most 2048 characters long. The authorization request's `redirect_uri` must match a registered one *exactly*, apart from a loopback URI's port.
 
+In a developer connection, the **Redirect URIs** field checks each URI as you type and says why one isn't allowed. It suggests the canonical form, for example `https://example.com/callback` when you type `example.com/callback`, and adds a URI only once.
+
 ## Client authentication
 
 The token and revocation endpoints identify the client in one of three ways. Use exactly one per request.
@@ -1345,7 +1426,7 @@ The token and revocation endpoints identify the client in one of three ways. Use
 
 ### General behavior
 
--   A confidential client may use either secret method, regardless of which one it registered.
+-   A confidential client may use either secret method, regardless of which one it registered. This includes every developer connection.
 -   Tape refuses a secret sent both ways, or a body `client_id` that differs from the Basic username, with `invalid_request`.
 -   Tape treats a public client that sends Basic authentication with an empty password as `none`.
 
@@ -1361,13 +1442,19 @@ use your client ID to connect a user.
 
 Integration guide
 
-set up a confidential client for a "Sign in with Tape" backend.
+run a confidential client from your backend, for a "Sign in with Tape" button or a sync.
 
 ](https://developers.tapeapp.com/docs/api/oauth/sign-in-with-tape)[
 
+Capabilities
+
+choose the capabilities of a developer connection and the scopes your app requests.
+
+](https://developers.tapeapp.com/docs/api/capabilities)[
+
 Connect to Tape MCP
 
-how MCP clients connect with a self-registered client.
+how MCP clients connect, including Gemini Enterprise with a developer connection.
 
 ](https://developers.tapeapp.com/docs/mcp/connect)[
 
@@ -1396,13 +1483,14 @@ Tape is an OAuth 2.1 authorization server. An access token calls the [Developer 
 
 ## When to use OAuth
 
-OAuth is mainly for *MCP clients* and for *integrations and partners registered by Tape*.
+OAuth is mainly for *MCP clients*, for *apps that members of your organization connect*, and for *integrations and partners registered by Tape*.
 
 | You are building | Use |
 | --- | --- |
 | A script, internal tool or integration that calls the API directly, including on a user's behalf | A [personal access token](https://developers.tapeapp.com/docs/api/personal-access-tokens) |
 | An MCP client or AI platform | OAuth, with a client that [registers itself](https://developers.tapeapp.com/docs/api/oauth/clients#register-a-client-yourself) |
-| An integration or partner product with a "Connect to Tape" or "Sign in with Tape" button | OAuth, with a [client registered by Tape](https://developers.tapeapp.com/docs/api/oauth/clients#a-client-registered-by-tape). See the [integration guide](https://developers.tapeapp.com/docs/api/oauth/sign-in-with-tape) |
+| An app that members of your organization connect with their own Tape account | OAuth, with a [developer connection](https://developers.tapeapp.com/docs/api/oauth/clients#developer-connection) that you create in Tape. See the [integration guide](https://developers.tapeapp.com/docs/api/oauth/sign-in-with-tape) |
+| An integration or partner product that users of several organizations connect, with a "Connect to Tape" or "Sign in with Tape" button | OAuth, with a [client registered by Tape](https://developers.tapeapp.com/docs/api/oauth/clients#a-client-registered-by-tape). See the [integration guide](https://developers.tapeapp.com/docs/api/oauth/sign-in-with-tape) |
 
 A personal access token can do everything an OAuth token can do, and more. It needs no client registration, no redirect, no consent screen and no refreshing. You can limit it to selected workspaces and apps. See [Which credential to use](https://developers.tapeapp.com/docs/api/authentication#which-credential-to-use).
 
@@ -1428,6 +1516,8 @@ Each approval creates a *connection* between the user and your app. A connection
 > In Tape, users select their profile picture, then select **Preferences** → **Connections**. MCP clients appear under **Tape MCP** instead. Organization owners and admins manage connections for everyone on the **Manage** tab of the same pages.
 
 ![Connections page in the settings window with the tabs Browse Connections and Manage](https://developers.tapeapp.com/assets/images/connections-settings-c03ee32c778cabd969ac188e67b18bc5.png)
+
+Connections in the settings window, with the tabs Browse Connections and Manage.
 
 ## Supported flows
 
@@ -1518,11 +1608,11 @@ Every OAuth credential has a recognizable prefix. The prefix is part of the valu
 | Refresh token | `tape_ort_` | Public client: single use, each refresh returns a new one. Confidential client: as long as its connection. See [Refreshing](https://developers.tapeapp.com/docs/api/oauth/authorization-flow#refreshing-an-access-token) |
 | Authorization code | `tape_oac_` | 60 seconds, single use |
 | Client ID | `tape_oc_` | None. A [metadata document](https://developers.tapeapp.com/docs/api/oauth/clients#client-id-metadata-document) client uses its URL instead |
-| Client secret | `tape_ocs_` | Until Tape rotates it |
+| Client secret | `tape_ocs_` | Until it's refreshed on the [developer connection](https://developers.tapeapp.com/docs/api/oauth/clients#developer-connection)'s page, or until Tape rotates it |
 
 ## Next steps
 
--   [Register a client](https://developers.tapeapp.com/docs/api/oauth/clients): get a `client_id`, and a secret if your app has a backend.
+-   [Register a client](https://developers.tapeapp.com/docs/api/oauth/clients): create a developer connection, or get a `client_id` another way.
 -   [Authorization flow](https://developers.tapeapp.com/docs/api/oauth/authorization-flow): send each request step by step, then refresh, ask for more scopes, and disconnect.
 -   [Integration guide](https://developers.tapeapp.com/docs/api/oauth/sign-in-with-tape): connect your product's users to Tape from your backend.
 -   [Capabilities](https://developers.tapeapp.com/docs/api/capabilities): every scope you can request.
@@ -1539,15 +1629,18 @@ Every OAuth credential has a recognizable prefix. The prefix is part of the valu
 
 Connect each of your product's users to their own Tape account from your backend.
 
-This guide is for integrations and partners registered by Tape. It covers a product with a *backend*, such as a "Sign in with Tape" button, a sync, or any integration that keeps working while the user is away. It builds on [the authorization flow](https://developers.tapeapp.com/docs/api/oauth/authorization-flow).
+This guide is for an app with a confidential client: a [developer connection](https://developers.tapeapp.com/docs/api/oauth/clients#developer-connection) that members of your organization connect, or a client that Tape registers for a product used by several organizations. It covers a product with a *backend*, such as a "Sign in with Tape" button, a sync, or any integration that keeps working while the user is away. It builds on [the authorization flow](https://developers.tapeapp.com/docs/api/oauth/authorization-flow).
 
 Do you call the API directly from your own code, including on a user's behalf? You don't need any of this. Use a [personal access token](https://developers.tapeapp.com/docs/api/personal-access-tokens).
 
 ## Step 1: Request a client
 
-Ask Tape for a [confidential client](https://developers.tapeapp.com/docs/api/oauth/clients#a-client-registered-by-tape) with exact `https` redirect URIs.
+Get a confidential client with exact `https` redirect URIs:
 
-Mention whether your app keeps *one* connection per Tape user. With that setting, a new sign-in replaces that Tape user's previous connection, even when it comes from a different account in your product. Two of your accounts linked to the same Tape user can't both stay connected.
+-   **Your users are members of your Tape organization?** Create a [developer connection](https://developers.tapeapp.com/docs/api/oauth/clients#developer-connection). Its connections end a year after approval, so plan for a yearly sign-in.
+-   **Users of several Tape organizations connect your product?** Ask Tape for a [confidential client](https://developers.tapeapp.com/docs/api/oauth/clients#a-client-registered-by-tape).
+
+For a client registered by Tape, mention whether your app keeps *one* connection per Tape user. With that setting, a new sign-in replaces that Tape user's previous connection, even when it comes from a different account in your product. Two of your accounts linked to the same Tape user can't both stay connected.
 
 A confidential client registered by Tape has no yearly reconnect. Its connections last as long as you refresh them at least once every 90 days.
 
@@ -1692,9 +1785,9 @@ look up every request and reason ID behind these steps.
 
 Register a client
 
-send Tape the details for your confidential client.
+create a developer connection, or send Tape the details for your confidential client.
 
-](https://developers.tapeapp.com/docs/api/oauth/clients#a-client-registered-by-tape)[
+](https://developers.tapeapp.com/docs/api/oauth/clients)[
 
 Capabilities
 
@@ -1821,7 +1914,7 @@ Unlike the [user API key](https://developers.tapeapp.com/docs/api/authentication
 
 Tokens start with the prefix `tape_pat_`.
 
-Use a personal access token when you call the API directly, for yourself or to act in Tape on a user's behalf. [OAuth](https://developers.tapeapp.com/docs/api/oauth/overview) is mainly for MCP clients and for integrations registered by Tape. See [Which credential to use](https://developers.tapeapp.com/docs/api/authentication#which-credential-to-use).
+Use a personal access token when you call the API directly, for yourself or to act in Tape on a user's behalf. [OAuth](https://developers.tapeapp.com/docs/api/oauth/overview) is mainly for MCP clients, for apps that members of your organization connect through a [developer connection](https://developers.tapeapp.com/docs/api/oauth/clients#developer-connection), and for integrations registered by Tape. See [Which credential to use](https://developers.tapeapp.com/docs/api/authentication#which-credential-to-use).
 
 > Can a token reach more than you can?
 > 
@@ -1829,11 +1922,15 @@ Use a personal access token when you call the API directly, for yourself or to a
 
 ## Create a token
 
+Create a personal access token on the Developer page.
+
 1.  Select your profile picture, then select **Preferences**.
-2.  In the settings window, select **Developer** (under **Features**).
+2.  In the settings window, select **Developer** (under **Features**). The **Personal access tokens** tab opens.
 3.  Under **Personal access tokens (PATs)**, select **New token**.
 
 ![Developer page in the settings window with the New token button](https://developers.tapeapp.com/assets/images/developer-new-token-988178e3a3fafc65b0b0cc06f1a768e8.png)
+
+Select New token to create a token.
 
 4.  Enter a **Token name**, for example "Monthly sales report".
 5.  Under **Content access**, keep **All** or select only the workspaces and apps the integration needs.
@@ -1841,6 +1938,8 @@ Use a personal access token when you call the API directly, for yourself or to a
 7.  Select **Create token** and copy the token.
 
 ![New personal access token dialog with one workspace and the capability Read records](https://developers.tapeapp.com/assets/images/new-token-dialog-ef7422cf400c95911d7ed57c025bdf45.png)
+
+Choose the content access and capabilities, then create the token.
 
 > Tape shows the token only once
 > 
@@ -30247,7 +30346,7 @@ Choose the credential that matches your Podio flow:
 | Podio flow | Use in Tape |
 | --- | --- |
 | Server-side flow, for your own scripts | [Personal access token](https://developers.tapeapp.com/docs/api/personal-access-tokens). It can also act on a user's behalf when that user creates it |
-| Server-side flow, for a product other Tape users connect | [OAuth](https://developers.tapeapp.com/docs/api/oauth/authorization-flow) with PKCE and a [client registered by Tape](https://developers.tapeapp.com/docs/api/oauth/clients#a-client-registered-by-tape) |
+| Server-side flow, for a product other Tape users connect | [OAuth](https://developers.tapeapp.com/docs/api/oauth/authorization-flow) with PKCE and a [developer connection](https://developers.tapeapp.com/docs/api/oauth/clients#developer-connection) for members of your organization, or a [client registered by Tape](https://developers.tapeapp.com/docs/api/oauth/clients#a-client-registered-by-tape) for users of several organizations |
 | Client-side flow | [OAuth](https://developers.tapeapp.com/docs/api/oauth/authorization-flow) with PKCE and a public client registered by Tape, no client secret needed |
 | Username and password flow | [Personal access token](https://developers.tapeapp.com/docs/api/personal-access-tokens) |
 | App authentication | [Personal access token](https://developers.tapeapp.com/docs/api/personal-access-tokens) with its [content access](https://developers.tapeapp.com/docs/api/personal-access-tokens#content-selection) limited to that app and only the [capabilities](https://developers.tapeapp.com/docs/api/capabilities) your script needs. Tape has no token per app. Records, comments and revisions show the token's user as the author, so create the token from a dedicated user for the integration. See [Attribution](https://developers.tapeapp.com/docs/api/personal-access-tokens#attribution) |
@@ -31004,6 +31103,8 @@ https://mcp.tapeapp.com/mcp
 
 Add this URL to your client as a remote MCP server. Sign in to Tape when the client asks. You don't create or paste a token: the client opens Tape in your browser, you [approve the connection](#how-signing-in-works), and the client does the rest.
 
+Add an MCP client shows the Tape MCP server URL for your client.
+
 Pick your client below, follow its steps, then [check the result](#verify-the-connection). Prefer to give the client a [personal access token](https://developers.tapeapp.com/docs/mcp/connect-with-token)? Use a token for read-only access, for a server without a browser, or to limit the client to some of your workspaces.
 
 ## Claude
@@ -31131,31 +31232,33 @@ Client documentation: [Codex MCP](https://learn.chatgpt.com/docs/extend/mcp).
 
 Client documentation: [Set up a custom MCP server](https://docs.cloud.google.com/gemini/enterprise/docs/connectors/custom-mcp-server/set-up-custom-mcp-server).
 
-Gemini Enterprise doesn't discover Tape's sign-in by itself. A Google admin sets up the connection once, with a client ID and secret that Tape issues for your organization.
+Gemini Enterprise doesn't discover Tape's sign-in by itself. Someone in your Tape organization creates a [developer connection](https://developers.tapeapp.com/docs/api/oauth/clients#developer-connection) for it, and a Google admin enters its details in the Google Cloud console once.
 
-1.  Email [team@tapeapp.com](mailto:team@tapeapp.com) to request a Gemini Enterprise client for your Tape organization. Say whether you use Gemini Enterprise in the Google Cloud console or Gemini Business.
+1.  In Tape, create a developer connection. Enter `https://vertexaisearch.cloud.google.com/oauth-redirect` as its *only* redirect URI. The connection then shows the badge **Gemini Enterprise**, and its page also shows the **Token URL** and the **MCP server URL**.
     
-2.  In Gemini Enterprise, add a *custom MCP server* with **OAuth 2.0** authentication:
+2.  On the connection's page, under **OAuth connection**, copy the **Client ID**. Select the eye button next to **Client secret**, then **Copy and close**. Tape shows the secret only once.
+    
+3.  In the Google Cloud console, add a *custom MCP server* to Gemini Enterprise with **OAuth 2.0** authentication:
     
     | Field | Value |
     | --- | --- |
-    | MCP Server URL | `https://mcp.tapeapp.com/mcp` |
-    | Authorization URL | `https://api.tapeapp.com/oauth/authorize` |
-    | Token URL | `https://api.tapeapp.com/oauth/token` |
-    | Client ID | The client ID Tape sent you |
-    | Client Secret | The client secret Tape sent you |
+    | MCP Server URL | `https://mcp.tapeapp.com/mcp`, the connection's **MCP server URL** |
+    | Authorization URL | `https://api.tapeapp.com/oauth/authorize`, the connection's **Authorization URL** |
+    | Token URL | `https://api.tapeapp.com/oauth/token`, the connection's **Token URL** |
+    | Client ID | The connection's **Client ID** |
+    | Client Secret | The connection's **Client secret** |
     | Scopes | See below |
     
-    In the Google Cloud console, also select **Enable PKCE Support**.
+    Also select **Enable PKCE Support**. Every developer connection requires PKCE, so without it, connecting fails.
     
-3.  In the Google Cloud console, wait until the data store is active. Then connect it to your Gemini Enterprise app.
+4.  Wait until the data store is active. Then connect it to your Gemini Enterprise app.
     
-4.  The admin, then each user, authorizes the connector once in the Gemini Enterprise web app and approves the connection in Tape.
+5.  The admin, then each user, authorizes the connector once in the Gemini Enterprise web app and approves the connection in Tape.
     
-5.  Only then, in the Google Cloud console, open the data store and select **Actions** → **Reload custom actions**. Select the Tape tools and select **Enable actions**. No action is enabled by default.
+6.  Only then, in the Google Cloud console, open the data store and select **Actions** → **Reload custom actions**. Select the Tape tools and select **Enable actions**. No action is enabled by default.
     
 
-Gemini can't ask for more scopes later, so *the scopes you enter are all it ever gets*. Fill them in even where the form marks the field optional; left empty, the connector can only read apps and records. For the full set of Tape MCP tools, enter them on one line, separated by single spaces:
+Gemini can't ask for more scopes later, so *the scopes you enter are all it ever gets*. Tape also limits them to the developer connection's capabilities. Left empty, the field gives Gemini every capability of the connection. To name the scopes for the full set of Tape MCP tools, enter them on one line, separated by single spaces:
 
 ```text
 organization:read workspaces:read workspaces:edit apps:read apps:edit records:read records:edit records.comments:read records.comments:edit automations:read automations:edit automations:run
@@ -31170,8 +31273,20 @@ organization:read workspaces:read apps:read records:read records.comments:read a
 Keep these points in mind:
 
 -   **Google Cloud console prerequisites.** The admin needs Google's Discovery Engine Editor role. The organization policy must allow custom MCP data stores, and the egress hosts `mcp.tapeapp.com` and `api.tapeapp.com` must be allowed. Users need Google Identity (Google Workspace or Cloud Identity) or workforce identity federation. See Google's guide.
--   **Gemini Business** can't edit a connector's OAuth settings afterwards. To change them, delete the connector and create it again.
--   **No yearly reconnect.** Connections through the client Tape issued last as long as Gemini uses them at least once every 90 days.
+-   **One Tape organization per connection.** Only members of the organization that created the developer connection can connect it. For several Tape organizations, create a developer connection, and in Google a data store, in each one.
+-   **Changing the capabilities.** A capability you remove on the connection's page stops working for Gemini at once. One you add reaches only users who authorize again, and only if the **Scopes** field in Gemini is empty or includes it.
+-   **Refreshing the secret** stops the connector until you paste the new secret into it in the Google Cloud console.
+-   **Who manages it in Tape.** Members find the connection under **Connections** → **Connected** in the settings window, not under **Tape MCP**. If your organization allows only approved apps under **Connections**, an owner or admin connects it once first.
+-   **Users sign in again** when the connection expires, as for other clients. See [How signing in works](#how-signing-in-works).
+
+> Using Gemini Business?
+> 
+> Gemini Business sends no PKCE, so it can't use a developer connection. It uses a client that Tape issues for your organization instead:
+> 
+> 1.  Email [team@tapeapp.com](mailto:team@tapeapp.com) to request a Gemini Business client for your Tape organization.
+> 2.  Add Tape as a custom MCP server with the same fields as above. Enter the client ID and client secret Tape sent you, and fill in **Scopes**: left empty, the connector can only read apps and records.
+> 
+> Gemini Business can't edit a connector's OAuth settings afterwards. To change them, delete the connector and create it again. Connections through the client Tape issued have no yearly reconnect: they last as long as Gemini uses them at least once every 90 days.
 
 ## Other MCP clients
 
@@ -31192,6 +31307,8 @@ Tape has no SSE endpoint. Wherever a client offers a transport, choose Streamabl
 In Tape, select your profile picture, then select **Preferences** → **Tape MCP**. Select **Add an MCP client** to see the URL there too.
 
 ![Tape MCP page in the settings window with the Add an MCP client button and the clients ChatGPT, Claude, Cursor, Gemini Enterprise and Visual Studio Code](https://developers.tapeapp.com/assets/images/tape-mcp-add-client-5555696c5f000af9d5e05f253419e568.png)
+
+Add an MCP client is at the top of the Tape MCP page.
 
 **Clients that only run local servers** reach Tape through the [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) bridge. This includes Claude Desktop's `claude_desktop_config.json`. The bridge runs on your computer, opens the sign-in in your browser, and needs Node.js.
 
@@ -31253,7 +31370,7 @@ The connection acts *as you*: it reaches only what you can reach in Tape, and ev
 
 **Who can connect.** Every member of a Tape organization can connect a client. Guests can't. Owners and admins of an organization can also [limit which clients members may connect](#for-organization-admins). If your organization does, the sign-in screen tells you why it can't continue.
 
-**How long it lasts.** Your client renews its access in the background. A connection ends after 90 days unused, and one year after you approved it; the client then asks you to sign in again. [Gemini Enterprise](#gemini-enterprise) connections have no one-year limit.
+**How long it lasts.** Your client renews its access in the background. A connection ends after 90 days unused, and one year after you approved it; the client then asks you to sign in again. Connections through a client Tape issued, as for [Gemini Business](#gemini-enterprise), have no one-year limit.
 
 Each client and each device gets its own connection, so connecting a second laptop doesn't disconnect the first. You can hold up to 10 connections to the same client; an eleventh ends the oldest.
 
@@ -31265,6 +31382,8 @@ To disconnect a client on every device, select it and select **Remove**. It stop
 
 ![Connected tab of the Tape MCP page with the details of Claude, the dates First connected and Last used, and the Remove button](https://developers.tapeapp.com/assets/images/connected-client-remove-838adb20cf7e1cad3f302a068270d291.png)
 
+Select a connected client to see when you first connected it and last used it. You can remove it there.
+
 **In the client**, removing the server or connector deletes the client's copy of your sign-in. Most clients don't tell Tape, so the connection stays listed in Tape until it expires after 90 days unused. Remove it in Tape as well to end it right away.
 
 ### For organization admins
@@ -31274,6 +31393,8 @@ Owners and admins manage clients for the whole organization under **Tape MCP** �
 **Which clients members can connect:** **All MCP clients** or **Approved MCP clients only**.
 
 ![Manage tab of the Tape MCP page with the setting Which clients members can connect open, showing All MCP clients and Approved MCP clients only](https://developers.tapeapp.com/assets/images/manage-which-clients-af8b316feb458c75d26833f119ffd510.png)
+
+Choose All MCP clients or Approved MCP clients only.
 
 -   Switching to **Approved MCP clients only** disconnects no one. Tape approves every MCP client that someone in your organization is connected to at that moment. Review the **Approved MCP clients** list afterwards, and remove or restrict what you don't want.
 -   Removing a client from that list disconnects everyone from it.
@@ -31297,13 +31418,17 @@ These controls apply to signed-in clients. A member can still connect a client w
 
 -   For `mcp-remote`, also delete its stored registrations with `rm -rf ~/.mcp-auth`.
 -   In VS Code, run **Authentication: Remove Dynamic Authentication Providers**, select Tape, and connect again.
--   For Gemini Enterprise, the message means the client ID is wrong or no longer valid. Check it, or ask Tape for a new client.
+-   For Gemini Enterprise, the message means the client ID is wrong or the developer connection was deleted. Compare it with the **Client ID** on the connection's page, or create a new developer connection. For Gemini Business, ask Tape for a new client.
 
 **The sign-in page says "This request has expired".** Complete a sign-in soon after you start it, in the browser where the sign-in page first opened. The page also shows this message when the request was already answered, for example after you went back in the browser, or when you opened its address in another browser. Start the connection again from your client and complete it in one browser.
 
 **The sign-in page doesn't let you continue.** It names the reason: guests can't connect clients, your organization allows only approved clients, or it limits this client to owners and admins. Ask an owner or admin of your organization.
 
 **The sign-in page says the connection couldn't be completed, with reason `AUTHORIZE_SCOPE_UNKNOWN`.** A scope is misspelled or contains an invisible character. This happens when you type scopes by hand, as in Gemini Enterprise. Recreate the connector with the one-line list under [Gemini Enterprise](#gemini-enterprise).
+
+**Gemini Enterprise fails at sign-in with reason `AUTHORIZE_PKCE_INVALID`.** The connector sends no PKCE. In the Google Cloud console, select **Enable PKCE Support** for the connector. Gemini Business can't send PKCE; use [a client Tape issues](#gemini-enterprise).
+
+**A tool returns `403` saying the connection doesn't have a capability.** The [developer connection](https://developers.tapeapp.com/docs/api/oauth/clients#developer-connection) lacks it. Add the capability on the connection's page in Tape first, then authorize the client again. Authorizing again without that step doesn't add it.
 
 **The client keeps asking you to approve more access.** A connection with fewer scopes asks again the first time a tool needs one it lacks. Approve it, and the client continues with a new connection that includes it.
 

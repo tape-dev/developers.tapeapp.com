@@ -8,13 +8,14 @@ Tape is an OAuth 2.1 authorization server. An access token calls the [Developer 
 
 ## When to use OAuth
 
-OAuth is mainly for *MCP clients* and for *integrations and partners registered by Tape*.
+OAuth is mainly for *MCP clients*, for *apps that members of your organization connect*, and for *integrations and partners registered by Tape*.
 
 | You are building | Use |
 | --- | --- |
 | A script, internal tool or integration that calls the API directly, including on a user's behalf | A [personal access token](https://developers.tapeapp.com/docs/api/personal-access-tokens) |
 | An MCP client or AI platform | OAuth, with a client that [registers itself](https://developers.tapeapp.com/docs/api/oauth/clients#register-a-client-yourself) |
-| An integration or partner product with a "Connect to Tape" or "Sign in with Tape" button | OAuth, with a [client registered by Tape](https://developers.tapeapp.com/docs/api/oauth/clients#a-client-registered-by-tape). See the [integration guide](https://developers.tapeapp.com/docs/api/oauth/sign-in-with-tape) |
+| An app that members of your organization connect with their own Tape account | OAuth, with a [developer connection](https://developers.tapeapp.com/docs/api/oauth/clients#developer-connection) that you create in Tape. See the [integration guide](https://developers.tapeapp.com/docs/api/oauth/sign-in-with-tape) |
+| An integration or partner product that users of several organizations connect, with a "Connect to Tape" or "Sign in with Tape" button | OAuth, with a [client registered by Tape](https://developers.tapeapp.com/docs/api/oauth/clients#a-client-registered-by-tape). See the [integration guide](https://developers.tapeapp.com/docs/api/oauth/sign-in-with-tape) |
 
 A personal access token can do everything an OAuth token can do, and more. It needs no client registration, no redirect, no consent screen and no refreshing. You can limit it to selected workspaces and apps. See [Which credential to use](https://developers.tapeapp.com/docs/api/authentication#which-credential-to-use).
 
@@ -40,6 +41,8 @@ Each approval creates a *connection* between the user and your app. A connection
 > In Tape, users select their profile picture, then select **Preferences** → **Connections**. MCP clients appear under **Tape MCP** instead. Organization owners and admins manage connections for everyone on the **Manage** tab of the same pages.
 
 ![Connections page in the settings window with the tabs Browse Connections and Manage](https://developers.tapeapp.com/assets/images/connections-settings-c03ee32c778cabd969ac188e67b18bc5.png)
+
+Connections in the settings window, with the tabs Browse Connections and Manage.
 
 ## Supported flows
 
@@ -130,11 +133,11 @@ Every OAuth credential has a recognizable prefix. The prefix is part of the valu
 | Refresh token | `tape_ort_` | Public client: single use, each refresh returns a new one. Confidential client: as long as its connection. See [Refreshing](https://developers.tapeapp.com/docs/api/oauth/authorization-flow#refreshing-an-access-token) |
 | Authorization code | `tape_oac_` | 60 seconds, single use |
 | Client ID | `tape_oc_` | None. A [metadata document](https://developers.tapeapp.com/docs/api/oauth/clients#client-id-metadata-document) client uses its URL instead |
-| Client secret | `tape_ocs_` | Until Tape rotates it |
+| Client secret | `tape_ocs_` | Until it's refreshed on the [developer connection](https://developers.tapeapp.com/docs/api/oauth/clients#developer-connection)'s page, or until Tape rotates it |
 
 ## Next steps
 
--   [Register a client](https://developers.tapeapp.com/docs/api/oauth/clients): get a `client_id`, and a secret if your app has a backend.
+-   [Register a client](https://developers.tapeapp.com/docs/api/oauth/clients): create a developer connection, or get a `client_id` another way.
 -   [Authorization flow](https://developers.tapeapp.com/docs/api/oauth/authorization-flow): send each request step by step, then refresh, ask for more scopes, and disconnect.
 -   [Integration guide](https://developers.tapeapp.com/docs/api/oauth/sign-in-with-tape): connect your product's users to Tape from your backend.
 -   [Capabilities](https://developers.tapeapp.com/docs/api/capabilities): every scope you can request.

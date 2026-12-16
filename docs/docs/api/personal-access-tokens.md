@@ -11,7 +11,7 @@ Unlike the [user API key](https://developers.tapeapp.com/docs/api/authentication
 
 Tokens start with the prefix `tape_pat_`.
 
-Use a personal access token when you call the API directly, for yourself or to act in Tape on a user's behalf. [OAuth](https://developers.tapeapp.com/docs/api/oauth/overview) is mainly for MCP clients and for integrations registered by Tape. See [Which credential to use](https://developers.tapeapp.com/docs/api/authentication#which-credential-to-use).
+Use a personal access token when you call the API directly, for yourself or to act in Tape on a user's behalf. [OAuth](https://developers.tapeapp.com/docs/api/oauth/overview) is mainly for MCP clients, for apps that members of your organization connect through a [developer connection](https://developers.tapeapp.com/docs/api/oauth/clients#developer-connection), and for integrations registered by Tape. See [Which credential to use](https://developers.tapeapp.com/docs/api/authentication#which-credential-to-use).
 
 > Can a token reach more than you can?
 > 
@@ -19,11 +19,15 @@ Use a personal access token when you call the API directly, for yourself or to a
 
 ## Create a token
 
+Create a personal access token on the Developer page.
+
 1.  Select your profile picture, then select **Preferences**.
-2.  In the settings window, select **Developer** (under **Features**).
+2.  In the settings window, select **Developer** (under **Features**). The **Personal access tokens** tab opens.
 3.  Under **Personal access tokens (PATs)**, select **New token**.
 
 ![Developer page in the settings window with the New token button](https://developers.tapeapp.com/assets/images/developer-new-token-988178e3a3fafc65b0b0cc06f1a768e8.png)
+
+Select New token to create a token.
 
 4.  Enter a **Token name**, for example "Monthly sales report".
 5.  Under **Content access**, keep **All** or select only the workspaces and apps the integration needs.
@@ -31,6 +35,8 @@ Use a personal access token when you call the API directly, for yourself or to a
 7.  Select **Create token** and copy the token.
 
 ![New personal access token dialog with one workspace and the capability Read records](https://developers.tapeapp.com/assets/images/new-token-dialog-ef7422cf400c95911d7ed57c025bdf45.png)
+
+Choose the content access and capabilities, then create the token.
 
 > Tape shows the token only once
 > 
