@@ -21,7 +21,7 @@ https://mcp.tapeapp.com/mcp
 
 Add this URL to your client as a remote MCP server. Sign in to Tape when the client asks. You don't create or paste a token: the client opens Tape in your browser, you [approve the connection](#how-signing-in-works), and the client does the rest.
 
-<MediaFrame>
+<MediaFrame caption="Add an MCP client shows the Tape MCP server URL for your client.">
 <video width="100%" controls muted preload="metadata" src={ConnectMcpClientMp4} aria-label="Tape MCP page in the settings window: Add an MCP client opens the server URL https://mcp.tapeapp.com/mcp"></video>
 </MediaFrame>
 
@@ -139,27 +139,28 @@ Client documentation: [Codex MCP](https://learn.chatgpt.com/docs/extend/mcp).
 
 Client documentation: [Set up a custom MCP server](https://docs.cloud.google.com/gemini/enterprise/docs/connectors/custom-mcp-server/set-up-custom-mcp-server).
 
-Gemini Enterprise doesn't discover Tape's sign-in by itself. A Google admin sets up the connection once, with a client ID and secret that Tape issues for your organization.
+Gemini Enterprise doesn't discover Tape's sign-in by itself. Someone in your Tape organization creates a [developer connection](/docs/api/oauth/clients#developer-connection) for it, and a Google admin enters its details in the Google Cloud console once.
 
-1. Email [team@tapeapp.com](mailto:team@tapeapp.com) to request a Gemini Enterprise client for your Tape organization. Say whether you use Gemini Enterprise in the Google Cloud console or Gemini Business.
-2. In Gemini Enterprise, add a *custom MCP server* with **OAuth 2.0** authentication:
+1. In Tape, create a developer connection. Enter `https://vertexaisearch.cloud.google.com/oauth-redirect` as its *only* redirect URI. The connection then shows the badge **Gemini Enterprise**, and its page also shows the **Token URL** and the **MCP server URL**.
+2. On the connection's page, under **OAuth connection**, copy the **Client ID**. Select the eye button next to **Client secret**, then **Copy and close**. Tape shows the secret only once.
+3. In the Google Cloud console, add a *custom MCP server* to Gemini Enterprise with **OAuth 2.0** authentication:
 
-   | Field             | Value                                       |
-   | ----------------- | ------------------------------------------- |
-   | MCP Server URL    | `https://mcp.tapeapp.com/mcp`               |
-   | Authorization URL | `https://api.tapeapp.com/oauth/authorize`   |
-   | Token URL         | `https://api.tapeapp.com/oauth/token`       |
-   | Client ID         | The client ID Tape sent you                 |
-   | Client Secret     | The client secret Tape sent you             |
-   | Scopes            | See below                                   |
+   | Field             | Value                                                    |
+   | ----------------- | -------------------------------------------------------- |
+   | MCP Server URL    | `https://mcp.tapeapp.com/mcp`, the connection's **MCP server URL** |
+   | Authorization URL | `https://api.tapeapp.com/oauth/authorize`, the connection's **Authorization URL** |
+   | Token URL         | `https://api.tapeapp.com/oauth/token`, the connection's **Token URL** |
+   | Client ID         | The connection's **Client ID**                           |
+   | Client Secret     | The connection's **Client secret**                       |
+   | Scopes            | See below                                                |
 
-   In the Google Cloud console, also select **Enable PKCE Support**.
+   Also select **Enable PKCE Support**. Every developer connection requires PKCE, so without it, connecting fails.
 
-3. In the Google Cloud console, wait until the data store is active. Then connect it to your Gemini Enterprise app.
-4. The admin, then each user, authorizes the connector once in the Gemini Enterprise web app and approves the connection in Tape.
-5. Only then, in the Google Cloud console, open the data store and select **Actions** → **Reload custom actions**. Select the Tape tools and select **Enable actions**. No action is enabled by default.
+4. Wait until the data store is active. Then connect it to your Gemini Enterprise app.
+5. The admin, then each user, authorizes the connector once in the Gemini Enterprise web app and approves the connection in Tape.
+6. Only then, in the Google Cloud console, open the data store and select **Actions** → **Reload custom actions**. Select the Tape tools and select **Enable actions**. No action is enabled by default.
 
-Gemini can't ask for more scopes later, so *the scopes you enter are all it ever gets*. Fill them in even where the form marks the field optional; left empty, the connector can only read apps and records. For the full set of Tape MCP tools, enter them on one line, separated by single spaces:
+Gemini can't ask for more scopes later, so *the scopes you enter are all it ever gets*. Tape also limits them to the developer connection's capabilities. Left empty, the field gives Gemini every capability of the connection. To name the scopes for the full set of Tape MCP tools, enter them on one line, separated by single spaces:
 
 ```text
 organization:read workspaces:read workspaces:edit apps:read apps:edit records:read records:edit records.comments:read records.comments:edit automations:read automations:edit automations:run
@@ -174,8 +175,20 @@ organization:read workspaces:read apps:read records:read records.comments:read a
 Keep these points in mind:
 
 - **Google Cloud console prerequisites.** The admin needs Google's Discovery Engine Editor role. The organization policy must allow custom MCP data stores, and the egress hosts `mcp.tapeapp.com` and `api.tapeapp.com` must be allowed. Users need Google Identity (Google Workspace or Cloud Identity) or workforce identity federation. See Google's guide.
-- **Gemini Business** can't edit a connector's OAuth settings afterwards. To change them, delete the connector and create it again.
-- **No yearly reconnect.** Connections through the client Tape issued last as long as Gemini uses them at least once every 90 days.
+- **One Tape organization per connection.** Only members of the organization that created the developer connection can connect it. For several Tape organizations, create a developer connection, and in Google a data store, in each one.
+- **Changing the capabilities.** A capability you remove on the connection's page stops working for Gemini at once. One you add reaches only users who authorize again, and only if the **Scopes** field in Gemini is empty or includes it.
+- **Refreshing the secret** stops the connector until you paste the new secret into it in the Google Cloud console.
+- **Who manages it in Tape.** Members find the connection under **Connections** → **Connected** in the settings window, not under **Tape MCP**. If your organization allows only approved apps under **Connections**, an owner or admin connects it once first.
+- **Users sign in again** when the connection expires, as for other clients. See [How signing in works](#how-signing-in-works).
+
+:::note Using Gemini Business?
+Gemini Business sends no PKCE, so it can't use a developer connection. It uses a client that Tape issues for your organization instead:
+
+1. Email [team@tapeapp.com](mailto:team@tapeapp.com) to request a Gemini Business client for your Tape organization.
+2. Add Tape as a custom MCP server with the same fields as above. Enter the client ID and client secret Tape sent you, and fill in **Scopes**: left empty, the connector can only read apps and records.
+
+Gemini Business can't edit a connector's OAuth settings afterwards. To change them, delete the connector and create it again. Connections through the client Tape issued have no yearly reconnect: they last as long as Gemini uses them at least once every 90 days.
+:::
 
 ## Other MCP clients
 
@@ -195,7 +208,7 @@ Tape has no SSE endpoint. Wherever a client offers a transport, choose Streamabl
 
 In Tape, select your profile picture, then select **Preferences** → **Tape MCP**. Select **Add an MCP client** to see the URL there too.
 
-<MediaFrame><img src={TapeMcpAddClientPng} alt="Tape MCP page in the settings window with the Add an MCP client button and the clients ChatGPT, Claude, Cursor, Gemini Enterprise and Visual Studio Code" /></MediaFrame>
+<MediaFrame caption="Add an MCP client is at the top of the Tape MCP page."><img src={TapeMcpAddClientPng} alt="Tape MCP page in the settings window with the Add an MCP client button and the clients ChatGPT, Claude, Cursor, Gemini Enterprise and Visual Studio Code" /></MediaFrame>
 
 **Clients that only run local servers** reach Tape through the [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) bridge. This includes Claude Desktop's `claude_desktop_config.json`. The bridge runs on your computer, opens the sign-in in your browser, and needs Node.js.
 
@@ -250,7 +263,7 @@ The connection acts *as you*: it reaches only what you can reach in Tape, and ev
 
 **Who can connect.** Every member of a Tape organization can connect a client. Guests can't. Owners and admins of an organization can also [limit which clients members may connect](#for-organization-admins). If your organization does, the sign-in screen tells you why it can't continue.
 
-**How long it lasts.** Your client renews its access in the background. A connection ends after 90 days unused, and one year after you approved it; the client then asks you to sign in again. [Gemini Enterprise](#gemini-enterprise) connections have no one-year limit.
+**How long it lasts.** Your client renews its access in the background. A connection ends after 90 days unused, and one year after you approved it; the client then asks you to sign in again. Connections through a client Tape issued, as for [Gemini Business](#gemini-enterprise), have no one-year limit.
 
 Each client and each device gets its own connection, so connecting a second laptop doesn't disconnect the first. You can hold up to 10 connections to the same client; an eleventh ends the oldest.
 
@@ -260,7 +273,7 @@ Each client and each device gets its own connection, so connecting a second lapt
 
 To disconnect a client on every device, select it and select **Remove**. It stops working on its next request.
 
-<MediaFrame><img src={ConnectedClientRemovePng} alt="Connected tab of the Tape MCP page with the details of Claude, the dates First connected and Last used, and the Remove button" /></MediaFrame>
+<MediaFrame caption="Select a connected client to see when you first connected it and last used it. You can remove it there."><img src={ConnectedClientRemovePng} alt="Connected tab of the Tape MCP page with the details of Claude, the dates First connected and Last used, and the Remove button" /></MediaFrame>
 
 **In the client**, removing the server or connector deletes the client's copy of your sign-in. Most clients don't tell Tape, so the connection stays listed in Tape until it expires after 90 days unused. Remove it in Tape as well to end it right away.
 
@@ -270,7 +283,7 @@ Owners and admins manage clients for the whole organization under **Tape MCP** �
 
 **Which clients members can connect:** **All MCP clients** or **Approved MCP clients only**.
 
-<MediaFrame><img src={ManageWhichClientsPng} alt="Manage tab of the Tape MCP page with the setting Which clients members can connect open, showing All MCP clients and Approved MCP clients only" /></MediaFrame>
+<MediaFrame caption="Choose All MCP clients or Approved MCP clients only."><img src={ManageWhichClientsPng} alt="Manage tab of the Tape MCP page with the setting Which clients members can connect open, showing All MCP clients and Approved MCP clients only" /></MediaFrame>
 
 - Switching to **Approved MCP clients only** disconnects no one. Tape approves every MCP client that someone in your organization is connected to at that moment. Review the **Approved MCP clients** list afterwards, and remove or restrict what you don't want.
 - Removing a client from that list disconnects everyone from it.
@@ -295,7 +308,7 @@ Tape removes a self-registered client if no one connects it within 25 hours. Rem
 
 - For `mcp-remote`, also delete its stored registrations with `rm -rf ~/.mcp-auth`.
 - In VS Code, run **Authentication: Remove Dynamic Authentication Providers**, select Tape, and connect again.
-- For Gemini Enterprise, the message means the client ID is wrong or no longer valid. Check it, or ask Tape for a new client.
+- For Gemini Enterprise, the message means the client ID is wrong or the developer connection was deleted. Compare it with the **Client ID** on the connection's page, or create a new developer connection. For Gemini Business, ask Tape for a new client.
 
 **The sign-in page says "This request has expired".**
 Complete a sign-in soon after you start it, in the browser where the sign-in page first opened. The page also shows this message when the request was already answered, for example after you went back in the browser, or when you opened its address in another browser. Start the connection again from your client and complete it in one browser.
@@ -305,6 +318,12 @@ It names the reason: guests can't connect clients, your organization allows only
 
 **The sign-in page says the connection couldn't be completed, with reason `AUTHORIZE_SCOPE_UNKNOWN`.**
 A scope is misspelled or contains an invisible character. This happens when you type scopes by hand, as in Gemini Enterprise. Recreate the connector with the one-line list under [Gemini Enterprise](#gemini-enterprise).
+
+**Gemini Enterprise fails at sign-in with reason `AUTHORIZE_PKCE_INVALID`.**
+The connector sends no PKCE. In the Google Cloud console, select **Enable PKCE Support** for the connector. Gemini Business can't send PKCE; use [a client Tape issues](#gemini-enterprise).
+
+**A tool returns `403` saying the connection doesn't have a capability.**
+The [developer connection](/docs/api/oauth/clients#developer-connection) lacks it. Add the capability on the connection's page in Tape first, then authorize the client again. Authorizing again without that step doesn't add it.
 
 **The client keeps asking you to approve more access.**
 A connection with fewer scopes asks again the first time a tool needs one it lacks. Approve it, and the client continues with a new connection that includes it.
