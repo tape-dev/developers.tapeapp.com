@@ -222,6 +222,7 @@ Changes field values on one existing record. This is a partial update: fields yo
 
 - **Any field that holds a list of entries is replaced as a whole.** What you send becomes the entire value, and everything you leave out is deleted, without notice, at HTTP `200`. This covers users, categories, phone, email, link, relations, attachments, images, and checklists. "Add Juliet as an assignee" means reading the record first and sending the existing assignees back plus Juliet. There is no undo.
 - **Updating a record reads the app's schema only when you set a field that has no value yet.** So a token without `apps:read` updates many records successfully and then fails on one. Grant `apps:read` alongside.
+- **A bare link to a record, an app or a dashboard of Tape in a rich text field becomes a badge.** This also applies to `tape-create-records`. Tape stores the link as a link mention, and a later read returns it as `<span class="t5s-link-mention">URL</span>`. To keep a plain link, write it as `<a href="URL">label</a>`. See [Text field value](/docs/api/resource/field-value/text#links-to-records-apps-and-dashboards).
 
 ### Upload a file
 
@@ -281,6 +282,7 @@ Posts a comment on a record, optionally with @mentions. A comment is not a field
 
 - **Mentions are the main reason to use this tool instead of plain text.** Write `@[Full Name](user:123)`, with the ID from `tape-get-users`. A bare `@Jane` notifies nobody.
 - **`silent` suppresses every notification for the comment**, including the one an @mention would send. If the point is to get someone's attention, leave `silent` unset.
+- **A bare link to a record, an app or a dashboard of Tape becomes a badge** with its title. To keep a link with your own label, write `[label](https://tapeapp.com/acme/record/1243)`. `tape-get-comments` returns a badge as its URL and a labeled link as its label only. See [Create a record comment](/docs/api/resource/record-comment#create-a-record-comment).
 
 ## Structure
 

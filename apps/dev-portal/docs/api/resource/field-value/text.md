@@ -38,6 +38,22 @@ The value of a [text field](/docs/api/resource/field/text) is a `string`. For a 
 
 Each field in a record response also contains the field's `config`. The examples on this page leave it out.
 
+### Links to records, apps and dashboards
+
+In a `multi_text` value with the text format `html`, a link to a record, an app or a dashboard of Tape can be a link mention. Tape shows a link mention as a badge with the title of what it links to. In the HTML, a link mention is a `span` with the class `t5s-link-mention`, and its text is the URL, as in this value.
+
+```html title="Link mention in a value"
+<p>Follow up on <span class="t5s-link-mention">https://tapeapp.com/acme/record/1243</span>.</p>
+```
+
+- **When you write a value**, Tape turns every bare URL of a record, an app or a dashboard of Tape into a link mention. This applies to every write through the API, so also to automations and to the [MCP server](/docs/mcp/overview).
+- **A link to a comment thread** of a record also becomes a link mention. Its text stays the URL of the thread, and Tape shows it as a badge of that record.
+- **Tape leaves some links as they are.** These are a link (`<a href="…">label</a>`) with its label, a URL in `code`, `pre`, `kbd` or `samp`, a URL of a workspace or of another website, and the text of a `multi_text` field whose text format is `plain`.
+- **A punctuation mark right after the URL**, such as the full stop at the end of a sentence, stays outside the link mention.
+- **If the link mentions would make the value longer than the field allows**, Tape keeps all URLs of the value as text.
+- **When you read a value**, a link mention comes back as the `span` above, also when someone added it in Tape. To find the URLs a value links to, read the text of each `span` with the class `t5s-link-mention`. `unformatted_value` holds the URL as plain text.
+- **A link mention you read and write back** stays one link mention.
+
 ## Record creation
 
 Use the [create record endpoint](/docs/api/resource/record#create-a-record) to set text values on a new record.
@@ -115,6 +131,7 @@ Use the field IDs and slugs of your app. A renamed field keeps its first slug, s
 - Send the text as a string. Tape also accepts `{ "value": "..." }` or an array with one of these.
 - Tape removes spaces at the start and the end of the text.
 - A `single_text` value holds up to 500 characters, a `multi_text` value up to 150000 characters.
+- In a `multi_text` value, a bare URL of a record, an app or a dashboard of Tape becomes a link mention. See [Links to records, apps and dashboards](#links-to-records-apps-and-dashboards).
 
 **Requirements:** `records:edit`. Works with a personal access token, an OAuth access token or a user API key.
 
@@ -244,6 +261,7 @@ The example changes the "First Name" field (slug `first_name`) and the "Notes" f
 - Tape doesn't stop you from clearing a required `single_text` field through the API. Send a value instead.
 - Clearing a required `multi_text` field returns `400`.
 - Fields that aren't in the request keep their values.
+- A bare URL of a record, an app or a dashboard of Tape becomes a link mention. See [Links to records, apps and dashboards](#links-to-records-apps-and-dashboards).
 
 ```json title="Request: clear the field"
 {
@@ -254,6 +272,67 @@ The example changes the "First Name" field (slug `first_name`) and the "Notes" f
 ```
 
 A cleared field isn't in the `fields` of the response.
+
+The next example writes a bare URL of a record into the "Notes" field. Tape stores it as a link mention, and the full stop stays outside it. See [Links to records, apps and dashboards](#links-to-records-apps-and-dashboards).
+
+<Tabs defaultValue="curl">
+
+<TabItem value="curl" label="cURL">
+<ContextCodeBlock language="shell" title='Request'>
+{`curl -X PUT #BASE_URL/v1/record/1 \\
+  -H "Authorization: Bearer $TAPE_TOKEN" \\
+  -H "Content-Type: application/json" \\
+  --data '{
+    "fields": {
+      "notes": "<p>Follow up on https://tapeapp.com/acme/record/1243.</p>"
+    }
+  }'
+`}
+</ContextCodeBlock>
+</TabItem>
+
+<TabItem value="json" label="JSON">
+
+```json title="Request"
+{
+  "fields": {
+    "notes": "<p>Follow up on https://tapeapp.com/acme/record/1243.</p>"
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+```json title="Response"
+{
+  "record_id": 1,
+  "title": "Andrea Lim",
+  "fields": [
+    {
+      "field_id": 1,
+      "external_id": "first_name",
+      "label": "First Name",
+      "type": "text",
+      "field_type": "single_text",
+      "values": [{ "value": "Andrea Lim" }]
+    },
+    {
+      "field_id": 2,
+      "external_id": "notes",
+      "label": "Notes",
+      "type": "text",
+      "field_type": "multi_text",
+      "values": [
+        {
+          "value": "<p>Follow up on <span class=\"t5s-link-mention\">https://tapeapp.com/acme/record/1243</span>.</p>",
+          "unformatted_value": "Follow up on https://tapeapp.com/acme/record/1243."
+        }
+      ]
+    }
+  ]
+}
+```
 
 **Requirements:** `records:edit`. Works with a personal access token, an OAuth access token or a user API key.
 

@@ -61,7 +61,7 @@ The example comes from a user whose timezone is one hour ahead of UTC.
 | Property | Type | Description | Example value |
 | --- | --- | --- | --- |
 | `comment_id` | number | The comment ID. | `1000` |
-| `value` | string | Text of the comment, as plain text. Line breaks are `\n`. Mentions use the same syntax as in [Create a record comment](#create-a-record-comment). | `"The contract is attached."` |
+| `value` | string | Text of the comment, as plain text. Line breaks are `\n`. Mentions use the same syntax as in [Create a record comment](#create-a-record-comment). A badge for a link to Tape comes back as its URL. | `"The contract is attached."` |
 | `ref` | object | What the comment belongs to. `type` is `record`, `id` is the record ID. | `{ "type": "record", "id": 1 }` |
 | `files` | array | Files attached to the comment. Empty when there are none. See [Comment files](#comment-files). | `[]` |
 | `created_on` | string | When the comment was written, as `YYYY-MM-DD HH:mm:ss` in your timezone. See [Date & timezone](/docs/api/date-timezone). | `"2022-03-01 12:00:00"` |
@@ -144,7 +144,43 @@ Send the text of the comment in `value`. The example adds a plain text comment t
 - `value` supports plain text with a few formatting options:
   - Force a line break with `\n`.
   - Mention a user with the ID and name of the user, for example `@[Juliet Adams](user:123)` for the user with ID `123`. To find a user ID, see [Retrieve organization users](/docs/api/resource/user#retrieve-organization-users).
+  - Link to a record, an app or a dashboard of Tape with its bare URL, for example `https://tapeapp.com/acme/record/1243`. Tape shows it as a badge with the title of what it links to. A link to a comment thread of a record shows as a badge of that record.
+  - Write a link with your own label as `[the contract](https://tapeapp.com/acme/record/1243)`. It stays a link and shows no badge. A read returns only its label.
+- A punctuation mark right after a URL, such as the full stop at the end of a sentence, stays outside the badge. A URL of a workspace or of another website stays as it is.
+- If the badges would make the comment too long to store, Tape keeps all URLs of the comment as text.
 - To attach files, send their temporary file IDs in `file_ids`, like for the attachment field type. See [File](/docs/api/resource/file).
+
+The next request links to the record with ID `1243`. Tape shows a badge in the comment, and the response returns the URL as text.
+
+```json title="Request"
+{
+  "value": "The signed contract is in https://tapeapp.com/acme/record/1243."
+}
+```
+
+```json title="Response"
+{
+  "comment_id": 1002,
+  "value": "The signed contract is in https://tapeapp.com/acme/record/1243.",
+  "created_on": "2022-03-01 12:00:00",
+  "ref": { "type": "record", "id": 1 },
+  "files": [],
+  "created_by": {
+    "user_id": 600,
+    "mail": ["juliet@acme.com"],
+    "name": "Juliet Adams",
+    "org_id": 1,
+    "type": "user"
+  },
+  "user": {
+    "user_id": 600,
+    "mail": ["juliet@acme.com"],
+    "name": "Juliet Adams",
+    "org_id": 1,
+    "type": "user"
+  }
+}
+```
 
 **Requirements:** `records.comments:edit`. Works with a personal access token, an OAuth access token, a user API key or an automation API key.
 
@@ -372,7 +408,8 @@ Send the text of the reply in `value`. The example replies to the comment with I
 
 **General behavior**
 
-- `value` supports the same formatting as a comment: line breaks with `\n` and user mentions.
+- `value` supports the same formatting as a comment. That covers line breaks with `\n`, user mentions, and badges for bare URLs of records, apps and dashboards of Tape.
+- Like a comment, a reply reads a badge back as its URL in `value`.
 - To attach files, send their temporary file IDs in `file_ids`.
 - Replies have one level. A reply to a reply goes to the same parent as the reply you answer.
 - `created_by` and `user` are `null` if Tape can't show the author, for example when an automation wrote the reply.
