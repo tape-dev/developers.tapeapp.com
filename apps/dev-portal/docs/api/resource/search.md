@@ -119,6 +119,7 @@ The `record` payload is the same as a record preview from [`GET /v1/record/field
 | `deleted_on` | `string` | Only for a record in the trash. In your timezone. | `"2026-08-12 10:00:00"` |
 | `deleted_on_utc` | `string` | The same moment as `deleted_on`, in UTC. | `"2026-08-12 08:00:00"` |
 | `created_by` | `object` \| `null` | The user or automation that created the record. | `{ "type": "user", "user_id": 5501, … }` |
+| `created_via` | `string` | How the record came into its app, `"email"`, `"form"` or `"other"`. See [The record object](/docs/api/resource/record#the-record-object). | `"other"` |
 | `current_revision` | `object` \| `null` | The record's latest revision. | `{ "type": "update", "revision": 7, … }` |
 | `initial_revision` | `object` \| `null` | The record's first revision. | `{ "type": "creation", "revision": 0, … }` |
 
@@ -206,6 +207,7 @@ Send `text` to start a search, or `cursor` to continue one.
           "email": "juliet@acme.com",
           "name": "Juliet Adams"
         },
+        "created_via": "other",
         "current_revision": {
           "type": "update",
           "revision": 7,

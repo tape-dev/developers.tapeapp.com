@@ -136,7 +136,7 @@ The example reads an employee record with three calculation fields: "Vacation Da
 
 - Tape computes calculation values. It ignores them in create and update requests and returns no error. See [Read-only field values](/docs/api/resource/field-value/overview#field-type).
 - A calculation that never had a result isn't in `fields`. One whose result became empty, for example after you clear a value it uses, stays in `fields` with an empty `values` array.
-- A number result of 0 also comes back with an empty `values` array.
+- A number result of 0 comes back as the value `0`, not as an empty `values` array.
 - Tape computes the result after the write. The response to a create or update can still show the previous result, so read the record again for the new one.
 - For a date result, `value` holds the date and the time without seconds.
 
