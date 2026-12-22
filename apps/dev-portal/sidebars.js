@@ -74,11 +74,18 @@ const sidebars = {
       'api/resource/record-permissions',
       'api/resource/record-follow',
     ])),
-    group('Apps and views', pick(resources, ['api/resource/app', 'api/resource/view', 'Field'])),
+    group('Apps and views', pick(resources, [
+      'api/resource/app',
+      'api/resource/view',
+      'Field',
+      'Block (beta)',
+      'Record layout (beta)',
+    ])),
     group('Organization', pick(resources, [
       'api/resource/workspace',
       'api/resource/organization',
       'api/resource/user',
+      'User group (beta)',
     ])),
     group('Automation API', [
       ...automation,

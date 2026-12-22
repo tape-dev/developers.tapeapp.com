@@ -14,9 +14,9 @@ Use a relation field to link a record to records of other database apps.
 Tape has two relation field types. Both are the **Relation** field in Tape:
 
 - `single_relation` holds one related record.
-- `multi_relation` holds several related records.
+- `multi_relation` holds several related records. Set `only_allow_single_entry` to limit it to one record in Tape.
 
-A relation field has the [common field properties](/docs/api/resource/field/overview#common-properties) and `settings` with the apps it can link to. To read and write the related records of a record, see [Relation field value](/docs/api/resource/field-value/relation).
+A relation field has the [common field properties](/docs/api/resource/field/overview#common-properties) and `settings`. They hold the apps it can link to, how the linked records look and which records a new record links by default. To read and write the related records of a record, see [Relation field value](/docs/api/resource/field-value/relation).
 
 ```json title="Relation field object"
 {
@@ -35,15 +35,17 @@ A relation field has the [common field properties](/docs/api/resource/field/over
     "required": true,
     "always_hidden": false,
     "hidden_if_empty": false,
-    "primary": false,
+    "primary": true,
     "settings": {
       "multiple": false,
+      "sorting": "custom",
+      "default_value": [],
       "referenced_apps": [
         {
           "app_id": 2,
           "app": {
             "app_id": 2,
-            "icon": "event_available",
+            "icon": "assignment",
             "name": "Epics",
             "slug": "epics",
             "external_id": "epics",
@@ -52,10 +54,15 @@ A relation field has the [common field properties](/docs/api/resource/field/over
             "workspace_id": 1,
             "config": {
               "name": "Epics",
-              "icon": "event_available",
+              "icon": "assignment",
               "record_name": "Epic",
               "workspace_id": 1
             }
+          },
+          "display": {
+            "title_first": true,
+            "show_labels": true,
+            "field_ids": [5, 6]
           }
         }
       ]
@@ -68,13 +75,35 @@ A relation field has the [common field properties](/docs/api/resource/field/over
 | :-- | :-- | :-- | :-- |
 | `type` | `string` | `"app"` for both relation field types. | `"app"` |
 | `field_type` | `string` | `"single_relation"` or `"multi_relation"`. | `"single_relation"` |
-| `config.settings.multiple` (read-only) | `boolean` | `false` for `single_relation`, `true` for `multi_relation`. | `false` |
+| `config.settings.multiple` (read-only) | `boolean` | Whether the field holds several records. `false` for `single_relation`, and for a `multi_relation` field with `"only_allow_single_entry": true`. | `false` |
+| `config.settings.only_allow_single_entry` | `boolean` | `multi_relation` only. Whether the Tape app lets the field hold at most one record. Record requests through the API aren't checked, see [Rules the Tape app enforces](/docs/api/resource/field/overview#rules-the-tape-app-enforces). Default: `false`. | `false` |
+| `config.settings.sorting` | `string` | Order in which Tape lists the linked apps: `"custom"` (the order of `referenced_apps`, default), `"alphabetical"` or `"alphabetical_reverse"` (by app name). | `"custom"` |
+| `config.settings.default_value` | `array` | IDs of the records that a record created in the Tape app links to, `[]` for none. Each record belongs to one of the linked apps, is visible to you, and isn't a record template or a draft. At most one record for `single_relation` and for a field limited to one entry. See [Default values](/docs/api/resource/field/overview#default-values). | `[]` |
 | `config.settings.referenced_apps` | `array` | The apps whose records the field can link to. | |
 | `config.settings.referenced_apps[].app_id` | `number` | ID of a linked app. Required when you create or change the field. See [Where do I find the app ID?](/docs/api/resource/app#find-app-and-field-ids). | `2` |
 | `config.settings.referenced_apps[].view_id` | `number` | ID of a view of the linked app. Its filters limit the records you can select in Tape. Appears only if the field has a view. | `5` |
-| `config.settings.referenced_apps[].app` (read-only) | `object` | A short preview of the linked app with `app_id`, `icon`, `name`, `slug`, `record_name`, `workspace_id` and `config`. `external_id` and `item_name` repeat `slug` and `record_name` for older integrations. | |
+| `config.settings.referenced_apps[].app` (read-only) | `object` | A short preview of the linked app with `app_id`, `icon`, `name`, `slug`, `record_name`, `workspace_id` and `config`. `external_id` and `item_name` repeat `slug` and `record_name` for older integrations. Its `icon` is a plain string from an older icon setting, see [Icon of a record's app](/docs/api/resource/icon#icon-of-a-records-app). | |
+| `config.settings.referenced_apps[].display` | `object` | How Tape shows the linked records of this database app in the field. Missing when the database app uses Tape's defaults. See [Display settings](#display-settings). | `{ "show_labels": true }` |
 
 Find the view IDs with [Retrieve views for an app](/docs/api/resource/app#retrieve-views-for-an-app). Create and change views with the [view endpoints](/docs/api/resource/view) or in Tape.
+
+### Display settings
+
+`display` describes one linked app. Every property is optional. A property you leave out uses Tape's default.
+
+| Property | Type | Description |
+| :-- | :-- | :-- |
+| `title_first` | `boolean` | Whether Tape shows the primary field of the linked app first, also after the app's primary field changes. Default: `true`. |
+| `show_labels` | `boolean` | Whether Tape labels each shown value with the name of its field. Default: `false`. |
+| `field_ids` | `array` | IDs of the fields of the linked app that Tape shows for each linked record. |
+| `field_order` | `array` | The order in which Tape shows the fields of the linked app. |
+| `full_line_field_ids` | `array` | Shown fields that take a whole line. The first shown field never does. |
+
+Every field ID belongs to the linked app. Sending `display` replaces the display setting of that app as a whole. In an update, leaving out `display` keeps it, and `null` resets it to Tape's defaults.
+
+### Not in the API
+
+The search filters of a relation field and the record template of a linked app aren't part of the API. You can't read or write them through it. Set them in the field settings in Tape. An update through the API keeps them, except for a linked app you remove. Its search filters and its record template go with it.
 
 ## App creation
 
@@ -82,7 +111,7 @@ Use the [create app endpoint](/docs/api/resource/app#create-an-app) to create re
 
 <EndpointBadge method="POST" url="https://api.tapeapp.com/v1/app" />
 
-The example creates an issues app in the workspace with ID `1`. The app gets a `single_relation` field "Belongs to Epic" that links to the "Epics" app with ID `2`. Create a `multi_relation` field the same way.
+The example creates an issues app in the workspace with ID `1`. The app gets a `single_relation` field "Belongs to Epic" that links to the "Epics" app with ID `2`. Each linked epic shows the fields with IDs `5` and `6` of the "Epics" app, with their labels. Create a `multi_relation` field the same way.
 
 Find the workspace ID with [Retrieve workspaces](/docs/api/resource/workspace#retrieve-workspaces).
 
@@ -108,7 +137,12 @@ curl -X POST #BASE_URL/v1/app/ \\
           "settings": {
             "referenced_apps": [
               {
-                "app_id": 2
+                "app_id": 2,
+                "display": {
+                  "title_first": true,
+                  "show_labels": true,
+                  "field_ids": [5, 6]
+                }
               }
             ]
           }
@@ -137,7 +171,12 @@ curl -X POST #BASE_URL/v1/app/ \\
         "settings": {
           "referenced_apps": [
             {
-              "app_id": 2
+              "app_id": 2,
+              "display": {
+                "title_first": true,
+                "show_labels": true,
+                "field_ids": [5, 6]
+              }
             }
           ]
         }
@@ -154,12 +193,14 @@ curl -X POST #BASE_URL/v1/app/ \\
 {
   "app_id": 1,
   "workspace_id": 1,
+  "workspace_name": "Product",
   "slug": "development-issues",
   "external_id": "development-issues",
   "name": "Development-Issues",
   "record_name": "Issue",
   "item_name": "Issue",
   "type": "database",
+  "position": 0,
   "config": {
     "item_name": "Issue",
     "name": "Development-Issues"
@@ -177,19 +218,21 @@ curl -X POST #BASE_URL/v1/app/ \\
         "slug": "belongs_to_epic",
         "external_id": "belongs_to_epic",
         "description": "The epic this issue belongs to.",
-        "show_description": false,
+        "show_description": true,
         "required": true,
         "always_hidden": false,
         "hidden_if_empty": false,
         "primary": true,
         "settings": {
           "multiple": false,
+          "sorting": "custom",
+          "default_value": [],
           "referenced_apps": [
             {
               "app_id": 2,
               "app": {
                 "app_id": 2,
-                "icon": "event_available",
+                "icon": "assignment",
                 "name": "Epics",
                 "slug": "epics",
                 "external_id": "epics",
@@ -198,31 +241,45 @@ curl -X POST #BASE_URL/v1/app/ \\
                 "workspace_id": 1,
                 "config": {
                   "name": "Epics",
-                  "icon": "event_available",
+                  "icon": "assignment",
                   "record_name": "Epic",
                   "workspace_id": 1
                 }
+              },
+              "display": {
+                "title_first": true,
+                "show_labels": true,
+                "field_ids": [5, 6]
               }
             }
           ]
         }
       }
     }
-  ]
+  ],
+  "root_block_id": null,
+  "form": null,
+  "hide_name": true,
+  "hide_name_sidebar_navigation": false
 }
 ```
 
 **General behavior**
 
-- Each object in `referenced_apps` needs an `app_id`. `view_id` is optional and must be a number.
+- Each object in `referenced_apps` needs an `app_id`. `view_id` and `display` are optional, and linked apps with and without `view_id` can be mixed. `view_id` must be a number.
+- Without `sorting`, the field uses `"custom"`. Without `only_allow_single_entry`, a new `multi_relation` field holds several records.
+- `default_value` applies to records created in the Tape app. Records you create through the API don't get it.
 - Without `primary`, Tape makes the first field of the request the primary field. Here, that's "Belongs to Epic".
-- A new relation field doesn't show its `description` as help text yet (`show_description` is `false`). To show it, send the `description` again in a field update.
+- A new field with a `description` shows it as help text (`show_description` is `true`). Send `"show_description": false` to hide it.
 
 **Requirements:** `apps:edit`, a workspace role that may edit apps in the workspace, and at least **Can view** access to the linked apps. Works with a personal access token, an OAuth access token or a user API key.
 
 **Errors**
 
-- A mix of linked apps with and without `view_id` in `referenced_apps` returns `400` with the message `View with id undefined does not exist`. If one linked app has a `view_id`, every linked app needs one.
+- A `view_id` that doesn't exist, belongs to another app, was deleted, or is a private view of another user returns `400`. The message reads, for example, `View with id 5 does not belong to App with id 2`.
+- A field ID in `display` that isn't a field of the linked app returns `400`.
+- A record in `default_value` that isn't in a linked app, isn't visible to you, or is a record template or a draft returns `400`. More than one record on a field limited to one record returns `400`.
+- The same ID twice in `default_value`, `field_ids`, `field_order` or `full_line_field_ids` returns `400`.
 
 ## App update
 
@@ -230,7 +287,7 @@ Use the [update app endpoint](/docs/api/resource/app#update-an-app) to create ne
 
 <EndpointBadge method="PUT" url="https://api.tapeapp.com/v1/app/{appId}" />
 
-The example changes the field "Belongs to Epic" (ID `1`) of the issues app. It renames the field to "Belongs to" and adds the "Sprints" app with ID `3`. The views with ID `4` for "Epics" and ID `5` for "Sprints" limit the records you can select.
+The example changes the field "Belongs to Epic" (ID `1`) of the issues app. It renames the field to "Belongs to", adds the "Sprints" app with ID `3` and lists the linked apps by name. The views with ID `4` for "Epics" and ID `5` for "Sprints" limit the records you can select. The request leaves out `display` for "Epics", so its display setting stays.
 
 Change a `multi_relation` field the same way. Find the app ID and the field IDs in the [Developer view of the app](/docs/api/resource/app#find-app-and-field-ids).
 
@@ -251,6 +308,7 @@ curl -X PUT #BASE_URL/v1/app/1 \\
           "description": "The epic or sprint this issue belongs to.",
           "required": true,
           "settings": {
+            "sorting": "alphabetical",
             "referenced_apps": [
               {
                 "app_id": 2,
@@ -282,6 +340,7 @@ curl -X PUT #BASE_URL/v1/app/1 \\
         "description": "The epic or sprint this issue belongs to.",
         "required": true,
         "settings": {
+          "sorting": "alphabetical",
           "referenced_apps": [
             {
               "app_id": 2,
@@ -306,12 +365,14 @@ curl -X PUT #BASE_URL/v1/app/1 \\
 {
   "app_id": 1,
   "workspace_id": 1,
+  "workspace_name": "Product",
   "slug": "development-issues",
   "external_id": "development-issues",
   "name": "Development-Issues",
   "record_name": "Issue",
   "item_name": "Issue",
   "type": "database",
+  "position": 0,
   "config": {
     "item_name": "Issue",
     "name": "Development-Issues"
@@ -336,13 +397,15 @@ curl -X PUT #BASE_URL/v1/app/1 \\
         "primary": true,
         "settings": {
           "multiple": false,
+          "sorting": "alphabetical",
+          "default_value": [],
           "referenced_apps": [
             {
               "app_id": 2,
               "view_id": 4,
               "app": {
                 "app_id": 2,
-                "icon": "event_available",
+                "icon": "assignment",
                 "name": "Epics",
                 "slug": "epics",
                 "external_id": "epics",
@@ -351,10 +414,15 @@ curl -X PUT #BASE_URL/v1/app/1 \\
                 "workspace_id": 1,
                 "config": {
                   "name": "Epics",
-                  "icon": "event_available",
+                  "icon": "assignment",
                   "record_name": "Epic",
                   "workspace_id": 1
                 }
+              },
+              "display": {
+                "title_first": true,
+                "show_labels": true,
+                "field_ids": [5, 6]
               }
             },
             {
@@ -362,7 +430,7 @@ curl -X PUT #BASE_URL/v1/app/1 \\
               "view_id": 5,
               "app": {
                 "app_id": 3,
-                "icon": "event_available",
+                "icon": "assignment",
                 "name": "Sprints",
                 "slug": "sprints",
                 "external_id": "sprints",
@@ -371,7 +439,7 @@ curl -X PUT #BASE_URL/v1/app/1 \\
                 "workspace_id": 1,
                 "config": {
                   "name": "Sprints",
-                  "icon": "event_available",
+                  "icon": "assignment",
                   "record_name": "Sprint",
                   "workspace_id": 1
                 }
@@ -381,17 +449,24 @@ curl -X PUT #BASE_URL/v1/app/1 \\
         }
       }
     }
-  ]
+  ],
+  "root_block_id": null,
+  "form": null,
+  "hide_name": true,
+  "hide_name_sidebar_navigation": false
 }
 ```
 
 **General behavior**
 
 - A field with `field_id` updates that field. A field without `field_id` creates a new field and needs a `field_type`.
-- Send all linked apps in `referenced_apps`, not only the ones you add. Tape removes linked apps that aren't in the request.
-- Without `settings`, Tape removes all linked apps of the field.
+- When you send `referenced_apps`, send all linked apps, not only the ones you add. Tape removes linked apps that aren't in the list, together with their display settings. Send `[]` or `null` to remove all linked apps.
+- Without `referenced_apps`, or without `settings`, the linked apps and their display settings stay as they are.
+- For each linked app, `display` replaces its display setting, `null` resets it, and leaving it out keeps it.
+- A linked app that stays in the list keeps its view when you leave out `view_id` or send `null`. To remove the view of a linked app, remove the app in one request and add it again without `view_id` in the next.
+- Settings you leave out, such as `sorting`, `only_allow_single_entry` and `default_value`, stay as they are. Sending `default_value` replaces the whole list. Send `null` or `[]` to remove it.
 - Renaming a field keeps its `slug`. The renamed field "Belongs to" still has the slug `belongs_to_epic`.
-- Send `required`, `always_hidden`, `hidden_if_empty` and `description` with every field you update. Tape sets left-out switches to `false` and hides the help text without `description`. See [Create and update fields](/docs/api/resource/field/overview#create-and-update-fields).
+- Send `required`, `always_hidden` and `hidden_if_empty` with every field you update. Tape sets left-out switches to `false`. Without `description` and `show_description`, the help text stays as it is. See [Create and update fields](/docs/api/resource/field/overview#create-and-update-fields).
 - Fields that aren't in the request stay unchanged.
 
 **Requirements:** `apps:edit`, **Full access** to the app, and at least **Can view** access to the linked apps. Works with a personal access token, an OAuth access token or a user API key.
@@ -399,7 +474,10 @@ curl -X PUT #BASE_URL/v1/app/1 \\
 **Errors**
 
 - Every field you update needs `config.label`, even if the label stays the same. Without it, Tape rejects the request with `400` and `input_validation`. The message reads, for example, `Invalid input: data/fields/0/config must have required property 'label'`.
-- A mix of linked apps with and without `view_id` in `referenced_apps` returns `400` with the message `View with id undefined does not exist`. If one linked app has a `view_id`, every linked app needs one.
+- A `view_id` that doesn't exist, belongs to another app, was deleted, or is a private view of another user returns `400`. The message reads, for example, `View with id 5 does not belong to App with id 2`.
+- A field ID that a request adds to `display` and that isn't a field of the linked app returns `400`.
+- A record that a request adds to `default_value` and that isn't in a linked app, isn't visible to you, or is a record template or a draft returns `400`.
+- The same ID twice in `default_value`, `field_ids`, `field_order` or `full_line_field_ids` returns `400`.
 
 ## Next steps
 

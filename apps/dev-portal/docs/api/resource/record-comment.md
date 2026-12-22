@@ -31,6 +31,9 @@ Every comment endpoint returns comments in this format. The example comment has 
     {
       "file_id": "comment-file-5001",
       "name": "contract.pdf",
+      "link": "https://s3.eu-central-1.amazonaws.com/tape-attachments/9d43730ffad8d249e3ac313193cd83?Expires=1772442000&Signature=VzrbvlfI35hp4iU7jMa%2BK%2FnutPU%3D",
+      "download_url": "https://s3.eu-central-1.amazonaws.com/tape-attachments/9d43730ffad8d249e3ac313193cd83?Expires=1772442000&Signature=VzrbvlfI35hp4iU7jMa%2BK%2FnutPU%3D",
+      "view_url": "https://s3.eu-central-1.amazonaws.com/tape-attachments/9d43730ffad8d249e3ac313193cd83?Expires=1772442000&Signature=Hk2c8vQx1pLm9sTnW4yR%2FaB7dEo%3D",
       "mimetype": "application/pdf",
       "size": 48213,
       "created_on": "2022-03-01 12:00:00",
@@ -73,14 +76,21 @@ The author object has `user_id`, `type` (`"user"`), `org_id`, `mail` (a list wit
 
 ### Comment files
 
+Each file of a comment or a reply has these properties:
+
 | Property | Type | Description | Example value |
 | --- | --- | --- | --- |
 | `file_id` | string | ID of the file, with the prefix `comment-file-`. Use it in `attachment_ids` of the [Email resource](/docs/api/resource/email#attachments). | `"comment-file-5001"` |
 | `name` | string | File name. | `"contract.pdf"` |
+| `download_url` | string | Signed URL that downloads the file. | |
+| `view_url` | string | Signed URL that opens the file in the browser. | |
+| `link` | string | *Deprecated.* Same as `download_url`. | |
 | `mimetype` | string | MIME type of the file. | `"application/pdf"` |
 | `size` | number | File size in bytes. | `48213` |
 | `created_on` | string | When the file was uploaded, in your timezone. | `"2022-03-01 12:00:00"` |
 | `created_on_utc` | string | The same moment as `created_on`, in UTC. | `"2022-03-01 11:00:00"` |
+
+The signed URLs expire after some time. Don't store them. Read the comment or the replies again to get new ones.
 
 ## Create a record comment
 
@@ -410,7 +420,7 @@ Send the text of the reply in `value`. The example replies to the comment with I
 
 - `value` supports the same formatting as a comment. That covers line breaks with `\n`, user mentions, and badges for bare URLs of records, apps and dashboards of Tape.
 - Like a comment, a reply reads a badge back as its URL in `value`.
-- To attach files, send their temporary file IDs in `file_ids`.
+- To attach files, send their temporary file IDs in `file_ids`. The response returns them in `files`, see [Comment files](#comment-files).
 - Replies have one level. A reply to a reply goes to the same parent as the reply you answer.
 - `created_by` and `user` are `null` if Tape can't show the author, for example when an automation wrote the reply.
 - Unlike a comment, a reply runs webhooks and automations only if you set `hook` and `workflow` to `true`.

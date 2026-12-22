@@ -46,7 +46,7 @@ In a `multi_text` value with the text format `html`, a link to a record, an app 
 <p>Follow up on <span class="t5s-link-mention">https://tapeapp.com/acme/record/1243</span>.</p>
 ```
 
-- **When you write a value**, Tape turns every bare URL of a record, an app or a dashboard of Tape into a link mention. This applies to every write through the API, so also to automations and to the [MCP server](/docs/mcp/overview).
+- **When you write a value**, Tape turns every bare URL of a record, an app or a dashboard of Tape into a link mention. This applies to every write through the API, so also to automations and to the [Tape MCP Server](/docs/mcp/overview).
 - **A link to a comment thread** of a record also becomes a link mention. Its text stays the URL of the thread, and Tape shows it as a badge of that record.
 - **Tape leaves some links as they are.** These are a link (`<a href="…">label</a>`) with its label, a URL in `code`, `pre`, `kbd` or `samp`, a URL of a workspace or of another website, and the text of a `multi_text` field whose text format is `plain`.
 - **A punctuation mark right after the URL**, such as the full stop at the end of a sentence, stays outside the link mention.
@@ -130,7 +130,7 @@ Use the field IDs and slugs of your app. A renamed field keeps its first slug, s
 - Use the field ID or the field's slug (returned as `external_id` in records) as the key in `fields`.
 - Send the text as a string. Tape also accepts `{ "value": "..." }` or an array with one of these.
 - Tape removes spaces at the start and the end of the text.
-- A `single_text` value holds up to 500 characters, a `multi_text` value up to 150000 characters.
+- A `single_text` value holds up to 500 characters, a `multi_text` value with rich text up to 150000 characters. A `multi_text` field with the format `"plain"` takes longer values.
 - In a `multi_text` value, a bare URL of a record, an app or a dashboard of Tape becomes a link mention. See [Links to records, apps and dashboards](#links-to-records-apps-and-dashboards).
 
 **Requirements:** `records:edit`. Works with a personal access token, an OAuth access token or a user API key.

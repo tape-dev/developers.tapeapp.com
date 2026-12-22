@@ -13,7 +13,7 @@ Use a calculation field to compute a value from other fields of a record or from
 
 <a id="what-is-a-calculation-field"></a>
 
-Tape has one calculation field type: `calculation` is the **Calculation** field. It has a JavaScript `script` that Tape runs for every new record and whenever one of the referenced values changes.
+Tape has one calculation field type. `calculation` is the **Calculation** field. It has a JavaScript `script` that Tape runs for every new record and whenever one of the referenced values changes.
 
 The script returns text, a number or a date. The [Calculation field documentation](https://help.tapeapp.com/en/articles/18449157-calculation-syntax-examples) shows how to write scripts.
 
@@ -56,7 +56,15 @@ A calculation field has the [common field properties](/docs/api/resource/field/o
       "unit": "€/m²",
       "time": "enabled",
       "trigger_webhooks": false,
-      "trigger_automations": false
+      "trigger_automations": false,
+      "suffix": "€/m²",
+      "number_format": "number",
+      "hide_thousand_separator": false,
+      "colors": {
+        "enabled": false,
+        "static_color": null,
+        "rules": []
+      }
     }
   }
 }
@@ -69,10 +77,16 @@ A calculation field has the [common field properties](/docs/api/resource/field/o
 | `config.settings.script` | `string` | The JavaScript code Tape runs to compute the value. It references fields with tokens, see [Writing scripts](#writing-scripts-for-calculation-fields-via-the-api). | `"@[Price](field_1) / @[Living Area](field_2)"` |
 | `config.settings.return_type` | `string` | What the script returns: `"text"`, `"number"` or `"date"`. Tape works it out from the script when you create or update the field. | `"number"` |
 | `config.settings.decimals` | `number` | Number results only. Number of decimal places. | `2` |
-| `config.settings.unit` | `string` | Number results only. Unit shown with the value. | `"€/m²"` |
-| `config.settings.unit_location` | `string` | Number results only. Where Tape shows the unit: `"prefix"` or `"suffix"`. Responses can show `"prefix_and_suffix"` for fields set up in Tape. `unit` then holds only the prefix. The API can't set a prefix and a suffix together. | `"suffix"` |
-| `config.settings.calendar` | `boolean` | Date results only. Whether Tape shows the records in the calendar sidebar and includes them in the iCal export. | `false` |
-| `config.settings.time` | `string` | Date results only. Whether the date has a time: `"disabled"`, `"enabled"` or `"required"`. | `"enabled"` |
+| `config.settings.prefix` | `string` | Number results only. Text shown before the value. A text that is too long returns `400`. Missing when the field has none. Send `null` to remove it. | `"$"` |
+| `config.settings.suffix` | `string` | Number results only. Text shown after the value. A text that is too long returns `400`. Missing when the field has none. Send `null` to remove it. | `"€/m²"` |
+| `config.settings.unit` | `string` | Number results only. Older single-label setting, kept for compatibility. With both a prefix and a suffix, `unit` holds only the prefix. Tape ignores `unit` when the request has `prefix` or `suffix`. | `"€/m²"` |
+| `config.settings.unit_location` | `string` | Number results only. Where Tape shows the labels: `"prefix"`, `"suffix"` or `"prefix_and_suffix"`. Without it, Tape sets it from the labels when you send `prefix` or `suffix`. | `"suffix"` |
+| `config.settings.number_format` | `string` | Number results only. `"number"` (default), `"percent"`, `"currency"` or `"compact"`. Works as on a [number field](/docs/api/resource/field/number). | `"number"` |
+| `config.settings.hide_thousand_separator` | `boolean` | Number results only. Whether Tape shows the value without thousands separators. | `false` |
+| `config.settings.colors` | `object` | Number results only. How Tape colors the values. Same shape as on a [number field](/docs/api/resource/field/number#colors). | |
+| `config.settings.date_format` | `string` | Date results only. How Tape shows the date. See [Shared setting values](/docs/api/resource/field/overview#shared-setting-values). Missing when the field uses Tape's default format. | `"long"` |
+| `config.settings.calendar` | `boolean` | Date results only. Whether Tape shows the records in the Tape calendar and includes them in the iCal export. | `false` |
+| `config.settings.time` | `string` | Date results only. Whether the date has a time. Send `"disabled"`, `"enabled"` (default) or `"required"` when you create the field. Missing in responses when the time is off. An update can set `"enabled"` or `"required"`, but it can't switch the time off. | `"enabled"` |
 | `config.settings.trigger_webhooks` | `boolean` | Whether a change of the computed value triggers webhooks. A field you create through the API starts with `false`. | `false` |
 | `config.settings.trigger_automations` | `boolean` | Whether a change of the computed value triggers automations. A field you create through the API starts with `false`. | `false` |
 | `config.settings.script_created_at` (read-only) | `string` | When the script was created, in your timezone. `null` for fields that are older than this property. | `"2026-11-11 10:30:00"` |
@@ -112,11 +126,12 @@ The calculation editor shows this as `Price`. Spaces in field names become under
 
 - For a **Date** field with an end date, add `_start_date` or `_end_date`, for example `@[Sprint](field_5_end_date)`. The calculation editor shows `Sprint.start` and `Sprint.end`.
 - To reference the ID of the record, use `@[Record ID](meta_recordId)`. The calculation editor shows `Record_ID`.
+- To use the current date, use `@[Today](global_today)`. The calculation editor shows `Today`. Tape also runs these scripts again each day, in the timezone of the organization. This daily run triggers no webhooks and no automations.
 - Relation fields can't be referenced with `field_`. Use the tokens below to read the related records.
 
 ### Referencing fields of related records {#referencing-fields-of-a-different-app-than-the-calculation-field-via-an-outgoing-relation-field}
 
-If the app has a relation field (`single_relation` or `multi_relation`), the script can read fields of the related records. These tokens carry two IDs: first the field on the related records, then the relation field.
+If the app has a relation field (`single_relation` or `multi_relation`), the script can read fields of the related records. These tokens carry two IDs. The first is the field on the related records, the second is the relation field.
 
 The examples use a projects app with the calculation field. Its relation field "Tasks" (ID `654`) links each project to task records. The tasks app has a field "Title" (ID `123`) and a field "Hours" (ID `321`).
 
@@ -178,7 +193,7 @@ The token becomes an array with one entry per relating record, with `null` for r
 
 #### Referencing a number field of all related records (incoming or outgoing)
 
-For `number` fields, a token can return the sum, the average, the minimum or the maximum of all values instead of an array. Add the aggregation after `out_` or `in_`:
+For `number` fields and calculation fields with a number result, a token can return the sum, the average, the minimum or the maximum of all values instead of an array. Add the aggregation after `out_` or `in_`:
 
 | Aggregation | Outgoing relation | Incoming relation | Calculation editor |
 | :-- | :-- | :-- | :-- |
@@ -187,7 +202,7 @@ For `number` fields, a token can return the sum, the average, the minimum or the
 | Minimum | `@[Minimum of Hours](out_min_321_654)` | `@[Minimum of Hours](in_min_321_655)` | `Tasks.Hours.min` |
 | Maximum | `@[Maximum of Hours](out_max_321_654)` | `@[Maximum of Hours](in_max_321_655)` | `Tasks.Hours.max` |
 
-Date fields support the minimum and the maximum. Tokens with nulls (`outn_`, `inn_`) don't take an aggregation. An aggregation on another field type, for example `out_sum_` on a text field, returns `500` with `unknown`.
+Date fields, **Created on**, **Last edited on** and calculation fields with a date result support the minimum and the maximum. Tokens with nulls (`outn_`, `inn_`) don't take an aggregation. An aggregation on another field type, for example `out_sum_` on a text field, returns `500` with `unknown`.
 
 The example script returns the hours of all tasks of the project as text:
 
@@ -209,7 +224,7 @@ Use the [update app endpoint](/docs/api/resource/app#update-an-app) to create ne
 
 <EndpointBadge method="PUT" url="https://api.tapeapp.com/v1/app/{appId}" />
 
-The example adds a calculation field to a listings app with ID `1`. The app has two `number` fields: "Price" (ID `1`) and "Living Area" (ID `2`). The new field "Price per Square Meter" divides the price by the living area.
+The example adds a calculation field to a listings app with ID `1`. The app has two `number` fields: "Price" (ID `1`) and "Living Area" (ID `2`). The new field "Price per Square Meter" divides the price by the living area and shows values above `10000` in red.
 
 Find the app ID and the field IDs in the [Developer view of the app](/docs/api/resource/app#find-app-and-field-ids).
 
@@ -231,8 +246,13 @@ curl -X PUT #BASE_URL/v1/app/1 \\
           "settings": {
             "script": "@[Price](field_1) / @[Living Area](field_2)",
             "decimals": 2,
-            "unit": "€/m²",
-            "unit_location": "suffix"
+            "suffix": "€/m²",
+            "colors": {
+              "enabled": true,
+              "rules": [
+                { "color": "red", "comparison": "greater_than", "value": 10000 }
+              ]
+            }
           }
         }
       }
@@ -255,8 +275,13 @@ curl -X PUT #BASE_URL/v1/app/1 \\
         "settings": {
           "script": "@[Price](field_1) / @[Living Area](field_2)",
           "decimals": 2,
-          "unit": "€/m²",
-          "unit_location": "suffix"
+          "suffix": "€/m²",
+          "colors": {
+            "enabled": true,
+            "rules": [
+              { "color": "red", "comparison": "greater_than", "value": 10000 }
+            ]
+          }
         }
       }
     }
@@ -271,12 +296,14 @@ curl -X PUT #BASE_URL/v1/app/1 \\
 {
   "app_id": 1,
   "workspace_id": 1,
+  "workspace_name": "Real estate",
   "slug": "listings",
   "external_id": "listings",
   "name": "Listings",
   "record_name": "Listing",
   "item_name": "Listing",
   "type": "database",
+  "position": 0,
   "config": {
     "item_name": "Listing",
     "name": "Listings"
@@ -303,7 +330,17 @@ curl -X PUT #BASE_URL/v1/app/1 \\
           "unit_location": "suffix",
           "decimals": 0,
           "unit_label": "€",
-          "unit": "€"
+          "unit": "€",
+          "suffix": "€",
+          "number_format": "number",
+          "disallow_negative_values": false,
+          "hide_thousand_separator": false,
+          "default_value": null,
+          "colors": {
+            "enabled": false,
+            "static_color": null,
+            "rules": []
+          }
         }
       }
     },
@@ -328,7 +365,17 @@ curl -X PUT #BASE_URL/v1/app/1 \\
           "unit_location": "suffix",
           "decimals": 0,
           "unit_label": "m²",
-          "unit": "m²"
+          "unit": "m²",
+          "suffix": "m²",
+          "number_format": "number",
+          "disallow_negative_values": false,
+          "hide_thousand_separator": false,
+          "default_value": null,
+          "colors": {
+            "enabled": false,
+            "static_color": null,
+            "rules": []
+          }
         }
       }
     },
@@ -344,7 +391,7 @@ curl -X PUT #BASE_URL/v1/app/1 \\
         "slug": "price_per_square_meter",
         "external_id": "price_per_square_meter",
         "description": "Asking price divided by living area.",
-        "show_description": false,
+        "show_description": true,
         "required": false,
         "always_hidden": false,
         "hidden_if_empty": false,
@@ -364,11 +411,30 @@ curl -X PUT #BASE_URL/v1/app/1 \\
           "unit": "€/m²",
           "time": "enabled",
           "trigger_webhooks": false,
-          "trigger_automations": false
+          "trigger_automations": false,
+          "suffix": "€/m²",
+          "number_format": "number",
+          "hide_thousand_separator": false,
+          "colors": {
+            "enabled": true,
+            "static_color": null,
+            "rules": [
+              {
+                "id": "8d3e5b21-6f4a-4c09-b7e2-1a9c0d5f3e72",
+                "color": "red",
+                "comparison": "greater_than",
+                "value": 10000
+              }
+            ]
+          }
         }
       }
     }
-  ]
+  ],
+  "root_block_id": null,
+  "form": null,
+  "hide_name": true,
+  "hide_name_sidebar_navigation": false
 }
 ```
 
@@ -377,10 +443,12 @@ curl -X PUT #BASE_URL/v1/app/1 \\
 - Tape runs the script with sample values to work out `return_type`. Here, the script returns a number.
 - Tape computes the values of the existing records in the background.
 - A new calculation field doesn't trigger webhooks or automations. Set `trigger_webhooks` or `trigger_automations` to `true` to change that. In a field update, leaving them out keeps their values.
-- An empty script or a script that fails to run doesn't fail the request. Tape saves the field and marks it as invalid.
-- A new calculation field doesn't show its `description` as help text yet (`show_description` is `false`). To show it, send the `description` again in a field update.
-- A field with `field_id` updates that field. In a field update, a `script` you leave out stays as it is.
-- Send `always_hidden`, `hidden_if_empty` and `description` with every field you update. Tape sets left-out switches to `false` and hides the help text without `description`. See [Create and update fields](/docs/api/resource/field/overview#create-and-update-fields).
+- An empty script or a script that fails to run doesn't fail the request. Tape saves the field and marks it as invalid. Its `return_type` is then `"text"`, whatever you sent. A token with a misspelled variable name has the same effect.
+- `prefix`, `suffix`, `unit` and `unit_location` work as on a [number field](/docs/api/resource/field/number). Here, the field has only a suffix, so `unit_location` is `"suffix"`.
+- Sending `colors` replaces the whole setting. Tape creates an `id` for each new rule.
+- A new field with a `description` shows it as help text (`show_description` is `true`). Send `"show_description": false` to hide it.
+- A field with `field_id` updates that field. In a field update, settings you leave out, including `script`, stay as they are.
+- Send `always_hidden` and `hidden_if_empty` with every field you update. Tape sets left-out switches to `false`. Without `description` and `show_description`, the help text stays as it is. See [Create and update fields](/docs/api/resource/field/overview#create-and-update-fields).
 - Fields that aren't in the request stay unchanged.
 
 **Requirements:** `apps:edit`, and **Full access** to the app. Works with a personal access token, an OAuth access token or a user API key.
@@ -390,12 +458,14 @@ curl -X PUT #BASE_URL/v1/app/1 \\
 - Every field you update needs `config.label`, even if the label stays the same. Without it, Tape rejects the request with `400` and `input_validation`. The message reads, for example, `Invalid input: data/fields/0/config must have required property 'label'`.
 - A `return_type` that doesn't match the result of the script returns `400` with the message `inferred result type from script execution does not match provided return type`.
 - A script that references fields that don't exist, or calculation fields that reference each other in a loop, returns `400`.
+- A script that is too long returns `400`.
+- An unknown `number_format`, `date_format`, color or comparison returns `400`.
 
 ## Next steps
 
 - [Calculation field value](/docs/api/resource/field-value/calculation): read the computed values of a record.
 - [Calculation field documentation](https://help.tapeapp.com/en/articles/18449157-calculation-syntax-examples): write scripts, with examples.
-- [Editors](https://help.tapeapp.com/en/articles/18449157-calculation-syntax-examples): the calculation editor and its syntax.
+- [Number field](/docs/api/resource/field/number): the display settings a number result shares.
 - [Field](/docs/api/resource/field/overview): the properties all field types share.
 - [App](/docs/api/resource/app#update-an-app): add calculation fields to an app.
 - [Capabilities](/docs/api/capabilities): what `apps:edit` allows.
