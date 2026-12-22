@@ -6,11 +6,13 @@ sidebar_label: Overview
 
 Use fields to define the structure of the records of a database app.
 
-A field belongs to one app. A field is the definition: its name, type and settings. A field value is what one record holds for that field, see [Field value](/docs/api/resource/field-value/overview).
+A field belongs to one app. A field is the definition, with its name, type and settings. A field value is what one record holds for that field, see [Field value](/docs/api/resource/field-value/overview).
 
 A "Contacts" app could have the fields "First Name" (**Single line text**), "Last Name" (**Single line text**) and "Phone" (**Phone**). Every record then has values for these fields.
 
 You create, update and delete fields through the app endpoints, see [Create and update fields](#create-and-update-fields). Responses that return a full app also return its fields.
+
+The API reads and writes most settings of the field types in Tape, such as default values, number formats and colors, date formats, custom labels and field icons. The page of each field type lists its settings. Field permissions, and the search filters and the record template of a relation field, aren't part of the API. Set them in Tape.
 
 ```json title="Field object"
 {
@@ -30,9 +32,14 @@ You create, update and delete fields through the app endpoints, see [Create and 
     "always_hidden": false,
     "hidden_if_empty": false,
     "primary": false,
+    "icon": {
+      "type": "graphic",
+      "id": "contacts"
+    },
     "settings": {
       "formatted": true,
-      "format": "html"
+      "format": "html",
+      "default_value": null
     }
   }
 }
@@ -54,20 +61,23 @@ All field types share these properties:
 | `config.slug` | `string` | Same as `slug`. | `"notes"` |
 | `config.external_id` | `string` | Deprecated. Same as `slug`, kept for backwards compatibility. Use `slug`. | `"notes"` |
 | `config.description` | `string` | Help text of the field. | `"Notes about the contact."` |
-| `config.show_description` (read-only) | `boolean` | Whether Tape shows the `description` as help text inside the record. | `true` |
+| `config.show_description` | `boolean` | Whether Tape shows the `description` as help text inside the record. See [Create and update fields](#create-and-update-fields). | `true` |
 | `config.required` | `boolean` | Whether a record needs a value for this field. You can still clear `single_text`, `number`, relation, checklist, email, link and phone fields in an update. | `false` |
 | `config.hidden_if_empty` | `boolean` | Whether Tape hides the field inside the record when it has no value. | `false` |
 | `config.always_hidden` | `boolean` | Whether Tape hides the field inside the record, even when it has a value. | `false` |
 | `config.primary` | `boolean` | Whether the field is the primary field of the app. The value of the primary field names a record wherever Tape refers to it. Any field type can be the primary field. An app has at most one primary field, and some apps have none. | `false` |
-| `config.settings` | `object` | Settings of the field type. The structure depends on `field_type`. See the page of each field type. | `{ "formatted": true, "format": "html" }` |
+| `config.icon` | `object` | Icon of the field. Missing when the field has no icon or uses an uploaded image. See [Field icon](#field-icon). | `{ "type": "graphic", "id": "contacts" }` |
+| `config.settings` | `object` | Settings of the field type. The structure depends on `field_type`. See the page of each field type. | `{ "formatted": true, "format": "html", "default_value": null }` |
 
 ## Field type
 
 Each field has a `field_type` and a `type`. The `field_type` is the exact type of the field. The `type` is the kind of data it holds, so several field types share one `type`.
 
-For field types that can hold one value or several values, the prefix of the `field_type` says which: `single_category` holds one option, `multi_category` holds several.
+For field types that can hold one value or several values, the prefix of the `field_type` says which. `single_category` holds one option, `multi_category` holds several.
 
-A `single_category` field value never has more than one option. Switching a field from `single_category` to `multi_category` converts the field and all its values.
+A `single_category` field value never has more than one option. In Tape, you can switch a field from `single_category` to `multi_category`, which converts the field and all its values. The API can't change the type of a field. It ignores a `field_type` you send for an existing field.
+
+A `multi_user`, `multi_attachment`, `multi_image` or `multi_relation` field can also be limited to one entry with `only_allow_single_entry`. Its `config.settings.multiple` then reads `false`. `multiple` says how many entries the field takes in Tape, whatever its `field_type`.
 
 | `field_type` | Field in Tape | `type` |
 | :-- | :-- | :-- |
@@ -110,9 +120,9 @@ Find the Tape field type for each Podio field type. The Podio `external_id` of a
 | :-- | :-- | :-- |
 | `text` | [`single_text`, `multi_text`](/docs/api/resource/field/text) | `multi_text` holds rich text (HTML). |
 | `number` | [`number`](/docs/api/resource/field/number) | |
-| `money` | [`number`](/docs/api/resource/field/number) | No money type. The currency is the field's `unit`, not part of the value. |
+| `money` | [`number`](/docs/api/resource/field/number) | No money type. The currency is the field's `prefix` or `suffix`, not part of the value. Set `number_format` to `"currency"`. |
 | `duration` | [`number`](/docs/api/resource/field/number) | No duration type. Store the duration as a number, for example in seconds. |
-| `progress` | [`number`](/docs/api/resource/field/number) | No progress type. Store 0 to 100, for example with the unit `%`. |
+| `progress` | [`number`](/docs/api/resource/field/number) | No progress type. Store a fraction from 0 to 1 with `number_format` `"percent"` and `decimals` `2` or higher, or `null`. |
 | `category` | [`single_category`, `multi_category`](/docs/api/resource/field/category), [`status`](/docs/api/resource/field/status) | |
 | `date` | [`single_date`, `range_date`](/docs/api/resource/field/date) | |
 | `contact` | [`single_user`, `multi_user`](/docs/api/resource/field/user) | Users of your organization only, guests included. Keep external contacts without a Tape account as records and link them with a relation field. |
@@ -125,7 +135,64 @@ Find the Tape field type for each Podio field type. The Podio `external_id` of a
 | `email` | [`multi_email`](/docs/api/resource/field/email) | |
 | Files of an item | [`single_attachment`, `multi_attachment`](/docs/api/resource/field/attachment) | A record has no file list of its own. Add an attachment field. |
 
-The `type` keeps the Podio names `app`, `contact` and `embed`. New in Tape: `status`, `checklist`, `unique_id` and the fields for creation and last edit.
+The `type` keeps the Podio names `app`, `contact` and `embed`. The types `status`, `checklist`, `unique_id` and the fields for creation and last edit are new in Tape.
+
+## Field icon {#field-icon}
+
+Every field type can have an icon. Send it in `config.icon` as an [icon object](/docs/api/resource/icon). That is a graphic icon `{ "type": "graphic", "id": "contacts" }`, optionally with a `color`, or an emoji icon `{ "type": "emoji", "emoji": "..." }`. Tape also accepts an emoji or the ID of a graphic icon as a plain string.
+
+- On create, a field without `icon` has no icon.
+- On update, leaving out `icon` keeps the icon. Send `null` to remove it.
+- A field with an uploaded image as its icon returns no `icon`. You can't set an uploaded image through the API.
+- A graphic icon ID Tape doesn't support returns `400`.
+
+## Default values {#default-values}
+
+Most field types have a `default_value` in `config.settings`. It's the value a field starts with when someone creates a record **in the Tape app**. A record that you create through the API, or through the Tape MCP Server, gets exactly the values you send and no default values.
+
+The shape of `default_value` depends on the field type, and the page of each field type describes it. Date and user fields share these shapes.
+
+### Date default value {#date-default-value}
+
+Used by `single_date` and `range_date` fields and by the `due_date` of a checklist default. `default_value` is `null` or one of these objects:
+
+| `type` | Properties | Meaning |
+| :-- | :-- | :-- |
+| `"exact"` | `start`, `end` (`range_date` only, optional) | A fixed date. Send `YYYY-MM-DD` for a day or `YYYY-MM-DD HH:mm:ss` for a date with a time. Tape reads a time in your timezone. `start` and `end` both have a time or both have none, and `end` is on or after `start`. Responses add `start_utc` and `end_utc` for values with a time. |
+| `"relative_to_today"` | `start_offset`, `end_offset` (`range_date` only, optional) | A day counted from the day the record is created. `{ "amount": 0, "unit": "day" }` is today. |
+| `"relative_to_now"` | `offset` (optional) | A date and time counted from the moment the record is created. Without `offset`, it's now. |
+
+An offset is `{ "amount": <whole number>, "unit": "day" | "week" | "month" }`. A negative `amount` counts backwards. An `amount` that is too large returns `400`.
+
+```json title="Date default value"
+{
+  "type": "relative_to_today",
+  "start_offset": { "amount": 7, "unit": "day" }
+}
+```
+
+### User default value {#user-default-value}
+
+Used by `single_user` and `multi_user` fields. `default_value` is a list of entries. A `single_user` field takes at most one entry. Send `null` or `[]` to remove the default. The same entry twice returns `400`.
+
+| Entry | Meaning |
+| :-- | :-- |
+| `{ "type": "user", "user_id": 12 }` | One user of your organization. |
+| `{ "type": "user_group", "user_group_id": 3 }` | Every member of a user group of your organization. |
+| `{ "type": "workspace_members" }` | Every member of the app's workspace. |
+| `{ "type": "workspace_admins" }` | Every admin of the app's workspace. |
+| `{ "type": "created_by" }` | The user who creates the record. |
+
+## Rules the Tape app enforces {#rules-the-tape-app-enforces}
+
+The Tape app checks two settings when a person enters a value, `only_allow_single_entry` and `disallow_negative_values` (number). Record requests through the API don't check them. If your integration writes records, respect these rules yourself.
+
+## Shared setting values
+
+| Setting | Values |
+| :-- | :-- |
+| `sorting` | `"custom"` keeps the order you defined, `"alphabetical"` sorts A to Z, `"alphabetical_reverse"` sorts Z to A. Category and status fields sort their options, relation fields sort their linked apps by name. |
+| `date_format` | `"full"`, `"long"`, `"short"`, `"numeric"` or `"relative"` (relative to today). A field without `date_format` uses Tape's default format. A field that still uses an older display returns `"visual"`. You can't set `"visual"`, but sending it back changes nothing, so you can send a field you read back unchanged. Send `null` to go back to the default format. |
 
 ## Create and update fields
 
@@ -138,11 +205,14 @@ To change the order of the fields, use [Update an app's field order](/docs/api/r
 **General behavior**
 
 - A field with `field_id` updates that field. A field without `field_id` creates a new field and needs a `field_type`.
+- If no field with the `field_id` exists, Tape creates a new field when you also send a `field_type`, and returns `400` when you don't. The `field_id` of a field in another app returns `400`, also with a `field_type`. To create a field, leave out `field_id`.
 - Every field you update needs `config.label`, even if the label stays the same.
 - Send `required`, `always_hidden` and `hidden_if_empty` with every field update. Tape sets the ones you leave out to `false`. A **Status** field is the exception: without `required`, it stays required.
-- A new `single_text` or `multi_text` field with a `description` shows it as help text. A new field of another type starts with `show_description` set to `false`.
-- Send `description` with every field update to show the help text or keep it visible. Without `description`, Tape sets `show_description` to `false`. **Single select**, **Multiple select** and **Status** fields keep their `show_description` as it is in both cases.
-- To change one property, read the field first with [Retrieve a single app](/docs/api/resource/app#retrieve-a-single-app) and send back what you keep. A relation field without `settings` loses its linked apps.
+- `show_description` works the same for every field type. On create, without `show_description`, Tape shows the help text if the field has a `description`. On update, `show_description` sets it. Without it, a `description` you send shows the help text, and without both, the setting stays as it is. You can't remove a `description` through the API. Send `"show_description": false` to hide it.
+- Settings you leave out of `config.settings` in an update keep their values. Some field types have exceptions, which their pages list.
+- A setting that holds a list, such as `default_value`, `custom_labels` or the color `rules` of a number field, is replaced as a whole when you send it. Leave it out to keep it. The `options` of category and status fields are the exception. Options you leave out stay.
+- Tape ignores unknown keys in `config.settings`.
+- To change one property, read the field first with [Retrieve a single app](/docs/api/resource/app#retrieve-a-single-app) and send back what you keep. You can send the `config` of a field you read back to Tape. It ignores read-only properties.
 - Without `primary`, Tape makes the first field of a new app the primary field. It skips `unique_id`, `created_on`, `created_by`, `last_modified_on` and `last_modified_by` fields, unless the request has only fields of these types. Adding fields to an app that has fields leaves its primary field unchanged.
 - Set `primary` to `true` to make a field the primary field. The field that was the primary field before loses the role. In a field update, leaving out `primary` keeps the primary field as it is.
 - Fields that aren't in the request stay unchanged.
@@ -155,10 +225,13 @@ To change the order of the fields, use [Update an app's field order](/docs/api/r
 - A field update without `config` returns `400` with `validation`.
 - A request that sets `primary` to `true` on more than one field returns `400`.
 - A field update that sets `primary` to `false` on the primary field, without a new primary field, returns `400`. An app with a primary field keeps one.
+- A setting with a value of the wrong type, or outside its allowed values, returns `400`. The message names the setting, for example `settings.number_format needs to be one of number, percent, currency, compact.`
+- A setting that refers to something that doesn't fit returns `400`. Examples are a user or user group outside your organization, an option of another field, a record outside the linked apps, or a field of another app.
 
 ## Next steps
 
 - [Text field](/docs/api/resource/field/text): an example of a field type with all endpoints.
 - [Field value](/docs/api/resource/field-value/overview): read and write the values of fields in a record.
 - [App](/docs/api/resource/app): create, update and delete apps with their fields.
+- [Icon](/docs/api/resource/icon): the icon object of apps, workspaces, fields and options.
 - [Capabilities](/docs/api/capabilities): what `apps:edit` allows.

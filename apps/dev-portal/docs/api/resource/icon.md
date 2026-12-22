@@ -9,17 +9,25 @@ import EndpointBadge from '@site/src/components/endpoint-badge/endpoint-badge.co
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 
-Use an icon object to set the icon of an app or a workspace.
+Use an icon object to set the icon of an app, of the records of a database app, of a workspace, of a field, or of an option of a category or status field.
 
-Icons represent records, apps and workspaces in the Tape web and mobile apps. Set them when you [create or update an app](/docs/api/resource/app#create-an-app) or [create or update a workspace](/docs/api/resource/workspace#create-a-workspace).
+Icons represent apps, records, workspaces, fields and options in the Tape web and mobile apps. This is where the API reads and writes them:
+
+| Icon of | Request key | Where responses return it |
+| :-- | :-- | :-- |
+| An app | `icon` when you [create](/docs/api/resource/app#create-an-app) or [update](/docs/api/resource/app#update-an-app) an app | `config.icon` of the app |
+| The records of a database app | `item_icon` when you create or update an app | `config.item_icon` of the app |
+| A workspace | `icon` when you [create](/docs/api/resource/workspace#create-a-workspace) or [update](/docs/api/resource/workspace#update-a-workspace) a workspace | `icon` of the workspace |
+| A field | `config.icon` of the field, see [Field icon](/docs/api/resource/field/overview#field-icon) | `config.icon` of the field |
+| An option | `icon` of an option of a [category](/docs/api/resource/field/category) or [status](/docs/api/resource/field/status) field | `icon` of the option |
 
 Tape has three types of icons:
 
-- graphic icons
+- graphic icons, built into Tape, each in one of ten colors
 - emoji icons
-- custom icons
+- custom icons, images uploaded in Tape
 
-The API supports graphic icons and emoji icons. Set custom icons in the Tape web app. An app or workspace with a custom icon returns no `icon` in the API.
+The API reads and writes graphic icons and emoji icons. Upload custom icons in the Tape web app. An app, workspace, field or option with a custom icon returns no `icon` in the API. Sending an icon replaces a custom icon.
 
 ## Graphic icons
 
@@ -34,7 +42,8 @@ Send this object to set a graphic icon:
 ```json title="Icon"
 {
   "id": "hourglass_empty",
-  "type": "graphic"
+  "type": "graphic",
+  "color": "blue"
 }
 ```
 
@@ -42,6 +51,12 @@ Send this object to set a graphic icon:
 | :-- | :-- | :-- | :-- |
 | `type` | `string` | `"graphic"` for a graphic icon. | `"graphic"` |
 | `id` | `string` | ID of the icon in the Material Design icon library. | `"hourglass_empty"` |
+| `color` | `string` | Optional. Color of the icon: `"blue"`, `"brown"`, `"gray"`, `"green"`, `"lightgray"`, `"orange"`, `"pink"`, `"purple"`, `"red"` or `"yellow"`. Responses return `color` when the icon has one. | `"blue"` |
+
+**Colors**
+
+- For an app, the records of a database app and a workspace, send one of the ten names in lowercase. Any other value returns `400` with `input_validation`.
+- For a field and an option, Tape reads the name without case and uses `"gray"` for a name it doesn't know.
 
 ## Emoji icons
 
@@ -65,8 +80,19 @@ Send this object to set an emoji icon, here the telephone receiver emoji (U+1F4D
 Yes. Tape reads an emoji as an emoji icon and any other text as the `id` of a graphic icon.
 :::
 
+## Remove an icon
+
+- For a field, send `"icon": null` in `config`. For an option, send `"icon": null` in the option.
+- For an app or a workspace, `null` changes nothing. The app or workspace keeps its icon.
+
+## Icon of a record's app {#icon-of-a-records-app}
+
+A [record](/docs/api/resource/record) returns its app as `app`, and a [relation field](/docs/api/resource/field/relation) returns each linked app as `referenced_apps[].app`. The `icon` of these previews is a plain string from an older icon setting, for example `"assignment"`. It doesn't follow the icon object of the app. Read the icon of an app from `config.icon` with [Retrieve a single app](/docs/api/resource/app#retrieve-a-single-app).
+
 ## Next steps
 
 - [App](/docs/api/resource/app): set the icon when you create or update an app.
 - [Workspace](/docs/api/resource/workspace): set the icon when you create or update a workspace.
-- [Record](/docs/api/resource/record): read the icon of a record's app in `app.icon`, as a plain string instead of an icon object.
+- [Field](/docs/api/resource/field/overview#field-icon): set the icon of a field.
+- [Category field](/docs/api/resource/field/category): set the icon of an option.
+- [Status field](/docs/api/resource/field/status): set the icon of a status option.

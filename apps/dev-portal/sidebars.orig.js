@@ -60,6 +60,45 @@ module.exports = {
             'api/resource/view',
             {
               type: 'category',
+              label: 'Block (beta)',
+              collapsed: true,
+              items: [
+                'api/resource/block',
+                'api/resource/block/append-block-children',
+                'api/resource/block/retrieve-a-block',
+                'api/resource/block/retrieve-block-children',
+                'api/resource/block/update-a-block',
+                'api/resource/block/delete-a-block',
+                'api/resource/block/retrieve-the-page-of-an-app',
+                'api/resource/block/retrieve-a-record-layout',
+                'api/resource/block/move-a-block',
+                'api/resource/block/restore-a-block',
+                'api/resource/block/batch-update-blocks'
+              ]
+            },
+            {
+              type: 'category',
+              label: 'Record layout (beta)',
+              collapsed: true,
+              items: [
+                'api/resource/record-layout',
+                'api/resource/record-layout/create-a-record-layout',
+                'api/resource/record-layout/retrieve-a-record-layout',
+                'api/resource/record-layout/retrieve-record-layouts',
+                'api/resource/record-layout/update-a-record-layout',
+                'api/resource/record-layout/delete-a-record-layout',
+                'api/resource/record-layout/set-the-default-record-layout',
+                'api/resource/record-layout/pin-a-record-layout',
+                'api/resource/record-layout/unpin-a-record-layout',
+                'api/resource/record-layout/retrieve-assignments',
+                'api/resource/record-layout/add-assignments',
+                'api/resource/record-layout/remove-a-user-assignment',
+                'api/resource/record-layout/remove-a-user-group-assignment',
+                'api/resource/record-layout/remove-a-role-assignment'
+              ]
+            },
+            {
+              type: 'category',
               label: 'Field',
               collapsed: true,
               items: [
@@ -86,6 +125,15 @@ module.exports = {
             'api/resource/workspace',
             'api/resource/organization',
             'api/resource/user',
+            {
+              type: 'category',
+              label: 'User group (beta)',
+              collapsed: true,
+              items: [
+                'api/resource/user-group',
+                'api/resource/user-group/retrieve-user-groups'
+              ]
+            },
             'api/resource/webhook',
             {
               type: 'category',
@@ -170,7 +218,7 @@ module.exports = {
       type: 'category',
       label: 'MCP server',
       collapsed: true,
-      items: ['mcp/overview', 'mcp/connect', 'mcp/connect-with-token', 'mcp/supported-tools', 'mcp/security', 'mcp/build-a-client'],
+      items: ['mcp/overview', 'mcp/connect', 'mcp/connect-with-token', { type: 'category', label: 'Supported tools', link: { type: 'doc', id: 'mcp/supported-tools' }, items: [{ type: 'category', label: 'Search and read information', link: { type: 'doc', id: 'mcp/tools-search' }, items: ['mcp/tools-search-reference'] }, { type: 'category', label: 'Work together in Tape', link: { type: 'doc', id: 'mcp/tools-comments' }, items: ['mcp/tools-comments-reference'] }, { type: 'category', label: 'Create and update records', link: { type: 'doc', id: 'mcp/tools-records' }, items: ['mcp/tools-records-reference'] }, { type: 'category', label: 'Manage databases and views', link: { type: 'doc', id: 'mcp/tools-databases' }, items: ['mcp/tools-databases-reference'] }, { type: 'category', label: 'Build dashboards, forms and record layouts', link: { type: 'doc', id: 'mcp/tools-blocks' }, items: ['mcp/tools-blocks-reference'] }, { type: 'category', label: 'Work with files', link: { type: 'doc', id: 'mcp/tools-files' }, items: ['mcp/tools-files-reference'] }, { type: 'category', label: 'Work with automations', link: { type: 'doc', id: 'mcp/tools-automations' }, items: ['mcp/tools-automations-reference'] }] }, 'mcp/rate-limits', 'mcp/security', 'mcp/build-a-client'],
     },
     {
       type: 'category',
