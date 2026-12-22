@@ -7,9 +7,9 @@ Use a user field to assign users of your organization to a record.
 Tape has two user field types. Both are the **Member** field in Tape:
 
 -   `single_user` holds one user.
--   `multi_user` holds several users.
+-   `multi_user` holds several users. Set `only_allow_single_entry` to limit it to one user in Tape.
 
-A user field has the [common field properties](https://developers.tapeapp.com/docs/api/resource/field/overview#common-properties) and read-only `settings`. To read and write the users of a record, see [User field value](https://developers.tapeapp.com/docs/api/resource/field-value/user).
+A user field has the [common field properties](https://developers.tapeapp.com/docs/api/resource/field/overview#common-properties) and `settings` for default users, notifications and Focus. To read and write the users of a record, see [User field value](https://developers.tapeapp.com/docs/api/resource/field-value/user).
 
 *User field object*
 
@@ -32,7 +32,15 @@ A user field has the [common field properties](https://developers.tapeapp.com/do
     "hidden_if_empty": false,
     "primary": false,
     "settings": {
-      "multiple": true
+      "multiple": true,
+      "only_allow_single_entry": false,
+      "default_value": [
+        { "type": "created_by" }
+      ],
+      "notify_assignees": true,
+      "assignees_auto_follow": true,
+      "show_all_organization_users": false,
+      "show_in_focus": true
     }
   }
 }
@@ -42,9 +50,13 @@ A user field has the [common field properties](https://developers.tapeapp.com/do
 | --- | --- | --- | --- |
 | `type` | `string` | `"contact"` for both user field types. | `"contact"` |
 | `field_type` | `string` | `"single_user"` or `"multi_user"`. | `"multi_user"` |
-| `config.settings.multiple` (read-only) | `boolean` | `false` for `single_user`, `true` for `multi_user`. | `true` |
-
-You can't set `settings` through the API. The field type decides whether the field holds one or several users.
+| `config.settings.multiple` (read-only) | `boolean` | Whether the field holds several users. `false` for `single_user`, and for a `multi_user` field with `"only_allow_single_entry": true`. | `true` |
+| `config.settings.only_allow_single_entry` | `boolean` | `multi_user` only, Tape ignores it on `single_user`. Whether the Tape app lets the field hold only one user. Record requests through the API aren't checked, see [Rules the Tape app enforces](https://developers.tapeapp.com/docs/api/resource/field/overview#rules-the-tape-app-enforces). Default: `false`. | `false` |
+| `config.settings.default_value` | `array` | The users a record created in the Tape app starts with, `[]` for none. See [User default value](https://developers.tapeapp.com/docs/api/resource/field/overview#user-default-value). A `single_user` field takes at most one entry. For an entry that stands for several users, it gets the first of them. | `[{ "type": "created_by" }]` |
+| `config.settings.notify_assignees` | `boolean` | Whether Tape notifies users when they're added to the field. Default: `true`. | `true` |
+| `config.settings.assignees_auto_follow` | `boolean` | Whether users follow the record when they're added to the field. Default: `true`. | `true` |
+| `config.settings.show_all_organization_users` | `boolean` | Whether every member and guest of the organization can be selected, even without access to the record. With `false`, only users with access to the record can be selected. Default: `false`. | `false` |
+| `config.settings.show_in_focus` | `boolean` | Whether the records assigned to a user through this field show in that user's **Focus**. Default: `false`. | `true` |
 
 ## App creation
 
@@ -79,7 +91,11 @@ curl -X POST https://api.tapeapp.com/v1/app/ \
         "config": {
           "label": "Participants",
           "description": "The participants of the meeting.",
-          "required": false
+          "required": false,
+          "settings": {
+            "default_value": [{ "type": "created_by" }],
+            "show_in_focus": true
+          }
         }
       }
     ]
@@ -109,7 +125,11 @@ curl -X POST https://api.tapeapp.com/v1/app/ \
       "config": {
         "label": "Participants",
         "description": "The participants of the meeting.",
-        "required": false
+        "required": false,
+        "settings": {
+          "default_value": [{ "type": "created_by" }],
+          "show_in_focus": true
+        }
       }
     }
   ]
@@ -122,12 +142,14 @@ curl -X POST https://api.tapeapp.com/v1/app/ \
 {
   "app_id": 1,
   "workspace_id": 1,
+  "workspace_name": "Team",
   "slug": "meetings",
   "external_id": "meetings",
   "name": "Meetings",
   "record_name": "Meeting",
   "item_name": "Meeting",
   "type": "database",
+  "position": 0,
   "config": {
     "item_name": "Meeting",
     "name": "Meetings"
@@ -145,13 +167,18 @@ curl -X POST https://api.tapeapp.com/v1/app/ \
         "slug": "responsible_for_note_taking",
         "external_id": "responsible_for_note_taking",
         "description": "The person who takes notes during the meeting.",
-        "show_description": false,
+        "show_description": true,
         "required": false,
         "always_hidden": false,
         "hidden_if_empty": false,
         "primary": true,
         "settings": {
-          "multiple": false
+          "multiple": false,
+          "default_value": [],
+          "notify_assignees": true,
+          "assignees_auto_follow": true,
+          "show_all_organization_users": false,
+          "show_in_focus": false
         }
       }
     },
@@ -167,30 +194,49 @@ curl -X POST https://api.tapeapp.com/v1/app/ \
         "slug": "participants",
         "external_id": "participants",
         "description": "The participants of the meeting.",
-        "show_description": false,
+        "show_description": true,
         "required": false,
         "always_hidden": false,
         "hidden_if_empty": false,
         "primary": false,
         "settings": {
-          "multiple": true
+          "multiple": true,
+          "only_allow_single_entry": false,
+          "default_value": [
+            { "type": "created_by" }
+          ],
+          "notify_assignees": true,
+          "assignees_auto_follow": true,
+          "show_all_organization_users": false,
+          "show_in_focus": true
         }
       }
     }
-  ]
+  ],
+  "root_block_id": null,
+  "form": null,
+  "hide_name": true,
+  "hide_name_sidebar_navigation": false
 }
 ```
 
-The example creates a meetings app in the workspace with ID `1`. The app gets a `single_user` field "Responsible for Note taking" and a `multi_user` field "Participants". The example leaves out other fields of a meetings app, like "Date" or "Notes".
+The example creates a meetings app in the workspace with ID `1`. The app gets a `single_user` field "Responsible for Note taking" and a `multi_user` field "Participants". A meeting created in Tape starts with its creator as a participant, and meetings show in the **Focus** of their participants. The example leaves out other fields of a meetings app, like "Date" or "Notes".
 
 Find the workspace ID with [Retrieve workspaces](https://developers.tapeapp.com/docs/api/resource/workspace#retrieve-workspaces).
 
 **General behavior**
 
+-   Settings you leave out take their defaults. Users are notified and follow the record. Only users with access to the record can be selected. Records don't show in **Focus**.
+-   `default_value` applies to records created in the Tape app. Records you create through the API don't get it.
 -   Without `primary`, Tape makes the first field of the request the primary field. Here, that's "Responsible for Note taking".
--   A new user field doesn't show its `description` as help text yet (`show_description` is `false`). To show it, send the `description` again in a field update.
+-   A new field with a `description` shows it as help text (`show_description` is `true`). Send `"show_description": false` to hide it.
 
 **Requirements:** `apps:edit`, and a workspace role that may edit apps in the workspace. Works with a personal access token, an OAuth access token or a user API key.
+
+**Errors**
+
+-   A `default_value` entry with an unknown `type`, or the same entry twice, returns `400`. More than one entry on a `single_user` field returns `400`.
+-   A `user_id` or `user_group_id` that doesn't belong to your organization returns `400`.
 
 ## App update
 
@@ -222,7 +268,11 @@ curl -X PUT https://api.tapeapp.com/v1/app/1 \
         "config": {
           "label": "External Participants",
           "description": "The participants from outside your company.",
-          "required": false
+          "required": false,
+          "settings": {
+            "show_all_organization_users": true,
+            "notify_assignees": false
+          }
         }
       }
     ]
@@ -249,7 +299,11 @@ curl -X PUT https://api.tapeapp.com/v1/app/1 \
       "config": {
         "label": "External Participants",
         "description": "The participants from outside your company.",
-        "required": false
+        "required": false,
+        "settings": {
+          "show_all_organization_users": true,
+          "notify_assignees": false
+        }
       }
     }
   ]
@@ -262,12 +316,14 @@ curl -X PUT https://api.tapeapp.com/v1/app/1 \
 {
   "app_id": 1,
   "workspace_id": 1,
+  "workspace_name": "Team",
   "slug": "meetings",
   "external_id": "meetings",
   "name": "Meetings",
   "record_name": "Meeting",
   "item_name": "Meeting",
   "type": "database",
+  "position": 0,
   "config": {
     "item_name": "Meeting",
     "name": "Meetings"
@@ -285,13 +341,18 @@ curl -X PUT https://api.tapeapp.com/v1/app/1 \
         "slug": "responsible_for_note_taking",
         "external_id": "responsible_for_note_taking",
         "description": "The person who takes notes during the meeting.",
-        "show_description": false,
+        "show_description": true,
         "required": false,
         "always_hidden": false,
         "hidden_if_empty": false,
         "primary": true,
         "settings": {
-          "multiple": false
+          "multiple": false,
+          "default_value": [],
+          "notify_assignees": true,
+          "assignees_auto_follow": true,
+          "show_all_organization_users": false,
+          "show_in_focus": false
         }
       }
     },
@@ -313,7 +374,15 @@ curl -X PUT https://api.tapeapp.com/v1/app/1 \
         "hidden_if_empty": false,
         "primary": false,
         "settings": {
-          "multiple": true
+          "multiple": true,
+          "only_allow_single_entry": false,
+          "default_value": [
+            { "type": "created_by" }
+          ],
+          "notify_assignees": true,
+          "assignees_auto_follow": true,
+          "show_all_organization_users": false,
+          "show_in_focus": true
         }
       }
     },
@@ -329,21 +398,31 @@ curl -X PUT https://api.tapeapp.com/v1/app/1 \
         "slug": "external_participants",
         "external_id": "external_participants",
         "description": "The participants from outside your company.",
-        "show_description": false,
+        "show_description": true,
         "required": false,
         "always_hidden": false,
         "hidden_if_empty": false,
         "primary": false,
         "settings": {
-          "multiple": true
+          "multiple": true,
+          "only_allow_single_entry": false,
+          "default_value": [],
+          "notify_assignees": false,
+          "assignees_auto_follow": true,
+          "show_all_organization_users": true,
+          "show_in_focus": false
         }
       }
     }
-  ]
+  ],
+  "root_block_id": null,
+  "form": null,
+  "hide_name": true,
+  "hide_name_sidebar_navigation": false
 }
 ```
 
-The example splits the "Participants" field of the meetings app into internal and external participants. It renames the field with ID `2` to "Internal Participants" and creates a new `multi_user` field "External Participants". The "Responsible for Note taking" field isn't in the request, so it stays unchanged.
+The example splits the "Participants" field of the meetings app into internal and external participants. It renames the field with ID `2` to "Internal Participants" and creates a new `multi_user` field "External Participants". That field lets you select every member and guest of the organization, and its users aren't notified. The "Responsible for Note taking" field isn't in the request, so it stays unchanged.
 
 Find the app ID and the field IDs in the [Developer view of the app](https://developers.tapeapp.com/docs/api/resource/app#find-app-and-field-ids).
 
@@ -351,7 +430,10 @@ Find the app ID and the field IDs in the [Developer view of the app](https://dev
 
 -   A field with `field_id` updates that field. A field without `field_id` creates a new field and needs a `field_type`.
 -   Renaming a field keeps its `slug`. The renamed field "Internal Participants" still has the slug `participants`.
--   Send `required`, `always_hidden`, `hidden_if_empty` and `description` with every field you update. Tape sets left-out switches to `false` and hides the help text without `description`. See [Create and update fields](https://developers.tapeapp.com/docs/api/resource/field/overview#create-and-update-fields).
+-   Settings you leave out stay as they are. Here, "Internal Participants" keeps its default value and its **Focus** setting.
+-   Sending `default_value` replaces the whole list. Send `null` or `[]` to remove it.
+-   `only_allow_single_entry` changes only what users can do in Tape. Users that a record already holds stay.
+-   Send `required`, `always_hidden` and `hidden_if_empty` with every field you update. Tape sets left-out switches to `false`. Without `description` and `show_description`, the help text stays as it is. See [Create and update fields](https://developers.tapeapp.com/docs/api/resource/field/overview#create-and-update-fields).
 -   Fields that aren't in the request stay unchanged.
 
 **Requirements:** `apps:edit`, and **Full access** to the app. Works with a personal access token, an OAuth access token or a user API key.
@@ -359,6 +441,7 @@ Find the app ID and the field IDs in the [Developer view of the app](https://dev
 **Errors**
 
 -   Every field you update needs `config.label`, even if the label stays the same. Without it, Tape rejects the request with `400` and `input_validation`. The message reads, for example, `Invalid input: data/fields/0/config must have required property 'label'`.
+-   A `user_id` or `user_group_id` that a request adds to `default_value` and that doesn't belong to your organization returns `400`.
 
 ## Next steps
 

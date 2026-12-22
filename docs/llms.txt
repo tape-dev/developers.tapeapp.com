@@ -12,10 +12,25 @@
 - [Convert a PDF file to text](https://developers.tapeapp.com/docs/guide/automations/convert-pdf-to-text.md): Build an automation that extracts the text of an attached PDF file and saves it in the record's description.
 - [Build an MCP client for Tape](https://developers.tapeapp.com/docs/mcp/build-a-client.md): What an MCP client needs to connect to Tape — Streamable HTTP and OAuth 2.1 with PKCE — with links to the details.
 - [Connect to Tape MCP](https://developers.tapeapp.com/docs/mcp/connect.md): Add Tape to Claude, Claude Code, ChatGPT, Cursor, VS Code, Codex, Gemini Enterprise or any other MCP client, and sign in with your Tape account.
-- [Connect with a personal access token](https://developers.tapeapp.com/docs/mcp/connect-with-token.md): Connect an MCP client to Tape with a personal access token instead of signing in — for headless use, narrower access, or clients without OAuth support.
-- [Tape MCP server](https://developers.tapeapp.com/docs/mcp/overview.md): Connect an MCP client to Tape so an AI assistant can search, read and write your records, apps and views through the Tape API.
-- [Security best practices](https://developers.tapeapp.com/docs/mcp/security.md): How to connect an MCP client to Tape safely — choosing between signing in and a token, containing prompt injection, and disconnecting.
-- [Supported tools](https://developers.tapeapp.com/docs/mcp/supported-tools.md): Reference for the 23 tools the Tape MCP server exposes — what each one does, what it does not do, and which capability its token needs.
+- [Connect with a personal access token](https://developers.tapeapp.com/docs/mcp/connect-with-token.md): Connect an MCP client to Tape with a personal access token instead of signing in, for headless use, narrower access, or clients without OAuth support.
+- [Tape MCP Server](https://developers.tapeapp.com/docs/mcp/overview.md): Connect an MCP client to Tape, so your AI assistant can search, read and change your records and apps, and build dashboards, forms and record layouts.
+- [Rate limits](https://developers.tapeapp.com/docs/mcp/rate-limits.md): How many Tape MCP tool calls you can make, and what to do when you are rate limited.
+- [Security best practices](https://developers.tapeapp.com/docs/mcp/security.md): How to connect an MCP client to Tape safely, choose between signing in and a token, contain prompt injection and disconnect.
+- [Supported tools](https://developers.tapeapp.com/docs/mcp/supported-tools.md): Every tool of the Tape MCP Server, what it does and doesn't do, and which capability it needs, from records to dashboards, forms and record layouts.
+- [Work with automations](https://developers.tapeapp.com/docs/mcp/tools-automations.md): Read automations and their run history, create and change them, and run one from your AI assistant when you need it.
+- [Work with automations: technical reference](https://developers.tapeapp.com/docs/mcp/tools-automations-reference.md): Arguments, results, example prompts, the trigger and action catalog and limits of the automation tools of the Tape MCP Server.
+- [Build dashboards, forms and record layouts](https://developers.tapeapp.com/docs/mcp/tools-blocks.md): Ask your AI assistant for a dashboard with reports, a form that creates records or a record layout, and the Tape MCP Server builds it. These tools are in beta.
+- [Build dashboards, forms and record layouts: technical reference](https://developers.tapeapp.com/docs/mcp/tools-blocks-reference.md): Arguments, commands, results, block types and limits of the tools that build dashboards, forms and record layouts with the Tape MCP Server.
+- [Work together in Tape](https://developers.tapeapp.com/docs/mcp/tools-comments.md): Read the discussion on a record and add comments that mention your teammates.
+- [Work together in Tape: technical reference](https://developers.tapeapp.com/docs/mcp/tools-comments-reference.md): Details, example prompts and limits for the work together in tape tools of the Tape MCP Server.
+- [Manage databases and views](https://developers.tapeapp.com/docs/mcp/tools-databases.md): Create databases and their fields, organize them in workspaces, and add views that show the right records.
+- [Manage databases and views: technical reference](https://developers.tapeapp.com/docs/mcp/tools-databases-reference.md): Details, example prompts and limits for the manage databases and views tools of the Tape MCP Server.
+- [Work with files](https://developers.tapeapp.com/docs/mcp/tools-files.md): Attach files to records and put pictures on dashboards, forms and record layouts from your AI assistant.
+- [Work with files: technical reference](https://developers.tapeapp.com/docs/mcp/tools-files-reference.md): The upload steps, result, example prompts and limits of the file tool of the Tape MCP Server.
+- [Create and update records](https://developers.tapeapp.com/docs/mcp/tools-records.md): Add records to your databases and keep their field values up to date.
+- [Create and update records: technical reference](https://developers.tapeapp.com/docs/mcp/tools-records-reference.md): Details, example prompts and limits for the create and update records tools of the Tape MCP Server.
+- [Search and read information](https://developers.tapeapp.com/docs/mcp/tools-search.md): Find databases, records and people, and read what you need before you change anything.
+- [Search and read information: technical reference](https://developers.tapeapp.com/docs/mcp/tools-search-reference.md): Details, example prompts and limits for the search and read information tools of the Tape MCP Server.
 
 ## API Reference
 
@@ -83,6 +98,17 @@
 - [The automation object](https://developers.tapeapp.com/docs/api/resource/automation/reference/object.md): The Tape automation object — its fields, the paused/broken status model, and identifiers.
 - [Triggers](https://developers.tapeapp.com/docs/api/resource/automation/reference/triggers.md): The nine Tape automation trigger types and how to configure them.
 - [Revisions](https://developers.tapeapp.com/docs/api/resource/automation/revisions.md): Every automation edit appends an immutable revision — list and retrieve the version history, and roll a definition back.
+- [Block (beta)](https://developers.tapeapp.com/docs/api/resource/block.md): Read and edit dashboards, forms and record layouts, block by block.
+- [Append block children](https://developers.tapeapp.com/docs/api/resource/block/append-block-children.md): Create blocks under a block that holds children, nested to any depth up to the nesting limit, all in one call.
+- [Batch update blocks](https://developers.tapeapp.com/docs/api/resource/block/batch-update-blocks.md): Run several block commands as a single change. Either all of them apply or none.
+- [Delete a block](https://developers.tapeapp.com/docs/api/resource/block/delete-a-block.md): Delete a block with all its children.
+- [Move a block](https://developers.tapeapp.com/docs/api/resource/block/move-a-block.md): Move a block, with its children, to another place in the same dashboard, form or record layout tree.
+- [Restore a block](https://developers.tapeapp.com/docs/api/resource/block/restore-a-block.md): Bring back a deleted block with its children.
+- [Retrieve a block](https://developers.tapeapp.com/docs/api/resource/block/retrieve-a-block.md): Read one block, without its children.
+- [Retrieve a record layout](https://developers.tapeapp.com/docs/api/resource/block/retrieve-a-record-layout.md): Read one tree of a record layout as a nested tree.
+- [Retrieve block children](https://developers.tapeapp.com/docs/api/resource/block/retrieve-block-children.md): Read the direct children of a block, one page at a time.
+- [Retrieve the blocks of an app](https://developers.tapeapp.com/docs/api/resource/block/retrieve-the-page-of-an-app.md): Read all blocks of a dashboard or form as one nested tree.
+- [Update a block](https://developers.tapeapp.com/docs/api/resource/block/update-a-block.md): Change a block's content, style and rules.
 - [Email](https://developers.tapeapp.com/docs/api/resource/email.md): Use this endpoint to send emails from Tape to people outside Tape.
 - [Attachment field value](https://developers.tapeapp.com/docs/api/resource/field-value/attachment.md): Use an attachment field value to read and write the files of a record.
 - [Calculation field value](https://developers.tapeapp.com/docs/api/resource/field-value/calculation.md): Use a calculation field value to read the computed value of a record.
@@ -120,15 +146,31 @@
 - [User field](https://developers.tapeapp.com/docs/api/resource/field/user.md): Use a user field to assign users of your organization to a record.
 - [File](https://developers.tapeapp.com/docs/api/resource/file.md): Use these endpoints to upload files to Tape, so you can attach them to records, comments and emails.
 - [Filter](https://developers.tapeapp.com/docs/api/resource/filter.md): Use filters to choose which records of a database app a request returns.
-- [Icon](https://developers.tapeapp.com/docs/api/resource/icon.md): Use an icon object to set the icon of an app or a workspace.
+- [Icon](https://developers.tapeapp.com/docs/api/resource/icon.md): Use an icon object to set the icon of an app, of the records of a database app, of a workspace, of a field, or of an option of a category or status field.
 - [Organization](https://developers.tapeapp.com/docs/api/resource/organization.md): Use this endpoint to read the organization your credential belongs to.
 - [Record](https://developers.tapeapp.com/docs/api/resource/record.md): Use these endpoints to create, read, update, delete and restore the records of a database app.
 - [Record comment](https://developers.tapeapp.com/docs/api/resource/record-comment.md): Use these endpoints to create, read and delete the comments and replies on a record.
 - [Record follow](https://developers.tapeapp.com/docs/api/resource/record-follow.md): Use this endpoint to stop notifications about the records of a database app for everyone who follows them.
+- [Record layout (beta)](https://developers.tapeapp.com/docs/api/resource/record-layout.md): Create, read, change, delete, pin and assign the record layouts of a database app.
+- [Add assignments](https://developers.tapeapp.com/docs/api/resource/record-layout/add-assignments.md): Assign a record layout to users, user groups or roles.
+- [Create a record layout](https://developers.tapeapp.com/docs/api/resource/record-layout/create-a-record-layout.md): Create a record layout in a database app, optionally with the first blocks of its desktop tree.
+- [Delete a record layout](https://developers.tapeapp.com/docs/api/resource/record-layout/delete-a-record-layout.md): Delete a record layout of a database app.
+- [Pin a record layout](https://developers.tapeapp.com/docs/api/resource/record-layout/pin-a-record-layout.md): Offer a layout to every member when a record of its app opens.
+- [Remove a role assignment](https://developers.tapeapp.com/docs/api/resource/record-layout/remove-a-role-assignment.md): Remove a role from the targets of a record layout.
+- [Remove a user assignment](https://developers.tapeapp.com/docs/api/resource/record-layout/remove-a-user-assignment.md): Remove a user from the targets of a record layout.
+- [Remove a user group assignment](https://developers.tapeapp.com/docs/api/resource/record-layout/remove-a-user-group-assignment.md): Remove a user group from the targets of a record layout.
+- [Retrieve a record layout](https://developers.tapeapp.com/docs/api/resource/record-layout/retrieve-a-record-layout.md): Read one record layout.
+- [Retrieve assignments](https://developers.tapeapp.com/docs/api/resource/record-layout/retrieve-assignments.md): List the users, user groups and roles a record layout is assigned to.
+- [Retrieve record layouts](https://developers.tapeapp.com/docs/api/resource/record-layout/retrieve-record-layouts.md): List the record layouts of a database app.
+- [Set the default record layout](https://developers.tapeapp.com/docs/api/resource/record-layout/set-the-default-record-layout.md): Make a layout the one that records of its app open with.
+- [Unpin a record layout](https://developers.tapeapp.com/docs/api/resource/record-layout/unpin-a-record-layout.md): Stop offering a pinned layout when a record of its app opens.
+- [Update a record layout](https://developers.tapeapp.com/docs/api/resource/record-layout/update-a-record-layout.md): Change a layout's name, icon, position, settings or mobile layout mode.
 - [Record sharing & permissions](https://developers.tapeapp.com/docs/api/resource/record-permissions.md): Use this endpoint to share records with individual users and to change or remove their access.
 - [Record revision](https://developers.tapeapp.com/docs/api/resource/record-revision.md): Use these endpoints to see what changed in a record, who changed it and when.
 - [Search](https://developers.tapeapp.com/docs/api/resource/search.md): Search across every app and record you have access to, with optional filtering, sorting and cursor-based pagination.
 - [User](https://developers.tapeapp.com/docs/api/resource/user.md): Use these endpoints to read the current user, list and search the users of your organization, and invite new users.
+- [User group (beta)](https://developers.tapeapp.com/docs/api/resource/user-group.md): Read the user groups of your organization and their members.
+- [Retrieve user groups](https://developers.tapeapp.com/docs/api/resource/user-group/retrieve-user-groups.md): List the user groups of your organization with their members.
 - [View](https://developers.tapeapp.com/docs/api/resource/view.md): Use these endpoints to read, create, update, promote and delete the views of an app.
 - [Webhook](https://developers.tapeapp.com/docs/api/resource/webhook.md): Use these endpoints to create, verify, list and delete webhooks for an app.
 - [Workspace](https://developers.tapeapp.com/docs/api/resource/workspace.md): Use these endpoints to list, create, update and delete workspaces, and to manage their members.

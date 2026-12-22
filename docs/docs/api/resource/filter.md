@@ -9,7 +9,7 @@ The same filter object works in two places:
 -   [Retrieve filtered records for an app](https://developers.tapeapp.com/docs/api/resource/record#retrieve-filtered-records-for-an-app) (`POST /v1/record/filter/app/{app_id}`) returns the records that match.
 -   A [view](https://developers.tapeapp.com/docs/api/resource/view) stores filters and shows only the records that match.
 
-Everything on this page applies to both, except the [metadata filters](#record-metadata-filters): a view stores only field filters. [View filters](https://developers.tapeapp.com/docs/api/resource/view#filters) lists the rules that apply to views only.
+Everything on this page applies to both, except the [metadata filters](#record-metadata-filters). A view stores only field filters. [View filters](https://developers.tapeapp.com/docs/api/resource/view#filters) lists the rules that apply to views only.
 
 **Requirements:** `records:read` to retrieve filtered records, `apps:edit` and share access to the app to save filters in a view. Works with a personal access token, an OAuth access token or a user API key.
 
@@ -208,11 +208,11 @@ Use this filter for **Unique ID** fields (`unique_id`).
 }
 ```
 
-A Unique ID field shows the record number Tape counts up per database app. This is the record's [`app_record_id`](https://developers.tapeapp.com/docs/api/resource/field/unique-id): the first record in a database app is `1`, the second `2`, and so on.
+A Unique ID field shows the record number Tape counts up per database app. This is the record's [`app_record_id`](https://developers.tapeapp.com/docs/api/resource/field/unique-id). The first record in a database app is `1`, the second `2`, and so on.
 
 **General behavior**
 
--   Send the match value as a *bare number* without a prefix.
+-   Send the record number, such as `2`, or the ID as the field shows it, such as `"DEAL-0002"`. Tape matches the prefix and suffix without case and skips separators and leading zeros. On a field with a prefix and a suffix, send both, for example `"DEAL-00002-EU"`, or only the number. A value it can't read returns `400`. See [Find records by their unique ID](https://developers.tapeapp.com/docs/api/resource/field/unique-id#filter-by-unique-id).
 -   The filter compares the underlying number, so `type` is `"number"`, not `"unique_id"`.
 -   Leave out `values` for `empty` and `not_empty`.
 -   Every record has a record number. `empty` matches no records, and `not_empty` matches every record.
@@ -1462,7 +1462,7 @@ Use this filter to find records by the time of their last change. It works like 
 
 ### App record ID (metadata)
 
-Use this filter to find records by their app-specific ID. This is the sequential [`app_record_id`](https://developers.tapeapp.com/docs/api/resource/field/unique-id) every record returns: the first record in a database app is `1`, the second `2`, and so on.
+Use this filter to find records by their app-specific ID. This is the sequential [`app_record_id`](https://developers.tapeapp.com/docs/api/resource/field/unique-id) every record returns. The first record in a database app is `1`, the second `2`, and so on.
 
 **JSON**
 

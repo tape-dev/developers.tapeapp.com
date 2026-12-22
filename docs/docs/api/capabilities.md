@@ -33,13 +33,13 @@ A capability never gives a credential access to something its user can't reach. 
 
 | Area | Capability | Scope | What it allows |
 | --- | --- | --- | --- |
-| **Organization** | Read organization | `organization:read` | View your organization and its members, including their names, email addresses and phone numbers. |
+| **Organization** | Read organization | `organization:read` | View your organization, its members and user groups, including their names, email addresses and phone numbers. |
 |  | Manage members | `organization.members:manage` | Invite people to your organization and manage invitations. Invitations can take up paid seats. |
 | **Workspaces** | Read workspaces | `workspaces:read` | View workspaces and their members. |
 |  | Edit workspaces | `workspaces:edit` | Create, rename and delete workspaces. Deleting a workspace also deletes the apps and records inside it. |
 |  | Manage members | `workspaces.members:manage` | Add and remove workspace members. This gives other people access. |
-| **Apps** | Read apps | `apps:read` | View apps together with their fields, views and settings. Also search across them. |
-|  | Edit apps | `apps:edit` | Create, edit and delete apps, fields and views. Deleting a field also deletes its values in every record, and they cannot be restored. |
+| **Apps** | Read apps | `apps:read` | View apps together with their fields, views, blocks, record layouts and settings. Also search across them. |
+|  | Edit apps | `apps:edit` | Create, edit and delete apps, fields and views, and design dashboards, forms and record layouts. Deleting a field also deletes its values in every record, and they cannot be restored. Editing forms and dashboards can give other people access, through what people who submit a form may do with their records, and through reports that include data their viewers have no access to. |
 | **Records** | Read records | `records:read` | View records, their field values, files and full revision history, including values that were deleted. Also search across them. |
 |  | Edit records | `records:edit` | Create, edit, delete and restore records, and upload files. |
 |  | Read comments | `records.comments:read` | View comments and replies on records. |
@@ -76,7 +76,7 @@ scope=apps:read records:read records:edit
 -   **A developer connection caps the scopes.** Tape grants only the requested scopes that are among the connection's capabilities. A request with none of them fails with `invalid_scope`.
 -   **Tape ignores OpenID Connect values.** It drops `openid`, `profile`, `email`, `address`, `phone` and `offline_access` without an error, because many client libraries send them unasked. Tape isn't an OpenID provider, and it issues a refresh token without `offline_access`.
 -   **Any other unknown value fails the request** with `invalid_scope`.
--   **The user approves all requested scopes or none.** The consent screen lists the requested scopes one per line, so sending email, managing webhooks and inviting organization members each get their own line. An MCP client that requests exactly the scopes the Tape MCP server advertises sees a short fixed summary instead.
+-   **The user approves all requested scopes or none.** The consent screen lists the requested scopes one per line, so sending email, managing webhooks and inviting organization members each get their own line. An MCP client that requests exactly the scopes the Tape MCP Server advertises sees a short fixed summary instead.
 -   **Read `scope` in the token response** instead of assuming Tape granted your request as sent. It names exactly what the access token holds.
 
 Request every scope your app needs in the first authorization. Scopes are fixed once the user approves. To add one later, the user has to approve again; see [Insufficient capabilities](#insufficient-capabilities).
@@ -115,7 +115,7 @@ The `scope` value lists what the *endpoint requires*, not what your credential h
 ### Fix a missing capability
 
 -   **Personal access token.** A token's capabilities are fixed when you create it. You can only change its name afterwards. Create a new token with the capabilities your integration needs, switch to it, and revoke the old one.
--   **OAuth access token.** Send the user through a new [authorization request](https://developers.tapeapp.com/docs/api/oauth/authorization-flow) whose `scope` names the scopes the app already holds *plus* the missing one (*step-up authorization*). Approval creates a new connection with exactly those scopes. Revoke the earlier connection's refresh token once you've stored the new tokens; see [Asking for more scopes](https://developers.tapeapp.com/docs/api/oauth/authorization-flow#asking-for-more-scopes). The [Tape MCP server](https://developers.tapeapp.com/docs/mcp/overview) answers a missing scope with a `403` whose `scope` already names the full set.
+-   **OAuth access token.** Send the user through a new [authorization request](https://developers.tapeapp.com/docs/api/oauth/authorization-flow) whose `scope` names the scopes the app already holds *plus* the missing one (*step-up authorization*). Approval creates a new connection with exactly those scopes. Revoke the earlier connection's refresh token once you've stored the new tokens; see [Asking for more scopes](https://developers.tapeapp.com/docs/api/oauth/authorization-flow#asking-for-more-scopes). The [Tape MCP Server](https://developers.tapeapp.com/docs/mcp/overview) answers a missing scope with a `403` whose `scope` already names the full set.
 -   **Developer connection.** If the message says the connection doesn't have the capability, add it on the connection's page in Tape, under **Capabilities**. Then send the user through a new authorization request. Removing a capability there takes effect at once for every connected user.
 
 ### `403` and `404` mean different things

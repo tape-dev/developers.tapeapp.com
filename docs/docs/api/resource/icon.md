@@ -1,18 +1,26 @@
 # Icon
 
-> Use an icon object to set the icon of an app or a workspace.
+> Use an icon object to set the icon of an app, of the records of a database app, of a workspace, of a field, or of an option of a category or status field.
 
-Use an icon object to set the icon of an app or a workspace.
+Use an icon object to set the icon of an app, of the records of a database app, of a workspace, of a field, or of an option of a category or status field.
 
-Icons represent records, apps and workspaces in the Tape web and mobile apps. Set them when you [create or update an app](https://developers.tapeapp.com/docs/api/resource/app#create-an-app) or [create or update a workspace](https://developers.tapeapp.com/docs/api/resource/workspace#create-a-workspace).
+Icons represent apps, records, workspaces, fields and options in the Tape web and mobile apps. This is where the API reads and writes them:
+
+| Icon of | Request key | Where responses return it |
+| --- | --- | --- |
+| An app | `icon` when you [create](https://developers.tapeapp.com/docs/api/resource/app#create-an-app) or [update](https://developers.tapeapp.com/docs/api/resource/app#update-an-app) an app | `config.icon` of the app |
+| The records of a database app | `item_icon` when you create or update an app | `config.item_icon` of the app |
+| A workspace | `icon` when you [create](https://developers.tapeapp.com/docs/api/resource/workspace#create-a-workspace) or [update](https://developers.tapeapp.com/docs/api/resource/workspace#update-a-workspace) a workspace | `icon` of the workspace |
+| A field | `config.icon` of the field, see [Field icon](https://developers.tapeapp.com/docs/api/resource/field/overview#field-icon) | `config.icon` of the field |
+| An option | `icon` of an option of a [category](https://developers.tapeapp.com/docs/api/resource/field/category) or [status](https://developers.tapeapp.com/docs/api/resource/field/status) field | `icon` of the option |
 
 Tape has three types of icons:
 
--   graphic icons
+-   graphic icons, built into Tape, each in one of ten colors
 -   emoji icons
--   custom icons
+-   custom icons, images uploaded in Tape
 
-The API supports graphic icons and emoji icons. Set custom icons in the Tape web app. An app or workspace with a custom icon returns no `icon` in the API.
+The API reads and writes graphic icons and emoji icons. Upload custom icons in the Tape web app. An app, workspace, field or option with a custom icon returns no `icon` in the API. Sending an icon replaces a custom icon.
 
 ## Graphic icons
 
@@ -29,7 +37,8 @@ Send this object to set a graphic icon:
 ```json
 {
   "id": "hourglass_empty",
-  "type": "graphic"
+  "type": "graphic",
+  "color": "blue"
 }
 ```
 
@@ -37,6 +46,12 @@ Send this object to set a graphic icon:
 | --- | --- | --- | --- |
 | `type` | `string` | `"graphic"` for a graphic icon. | `"graphic"` |
 | `id` | `string` | ID of the icon in the Material Design icon library. | `"hourglass_empty"` |
+| `color` | `string` | Optional. Color of the icon: `"blue"`, `"brown"`, `"gray"`, `"green"`, `"lightgray"`, `"orange"`, `"pink"`, `"purple"`, `"red"` or `"yellow"`. Responses return `color` when the icon has one. | `"blue"` |
+
+**Colors**
+
+-   For an app, the records of a database app and a workspace, send one of the ten names in lowercase. Any other value returns `400` with `input_validation`.
+-   For a field and an option, Tape reads the name without case and uses `"gray"` for a name it doesn't know.
 
 ## Emoji icons
 
@@ -62,6 +77,15 @@ Send this object to set an emoji icon, here the telephone receiver emoji (U+1F4D
 > 
 > Yes. Tape reads an emoji as an emoji icon and any other text as the `id` of a graphic icon.
 
+## Remove an icon
+
+-   For a field, send `"icon": null` in `config`. For an option, send `"icon": null` in the option.
+-   For an app or a workspace, `null` changes nothing. The app or workspace keeps its icon.
+
+## Icon of a record's app
+
+A [record](https://developers.tapeapp.com/docs/api/resource/record) returns its app as `app`, and a [relation field](https://developers.tapeapp.com/docs/api/resource/field/relation) returns each linked app as `referenced_apps[].app`. The `icon` of these previews is a plain string from an older icon setting, for example `"assignment"`. It doesn't follow the icon object of the app. Read the icon of an app from `config.icon` with [Retrieve a single app](https://developers.tapeapp.com/docs/api/resource/app#retrieve-a-single-app).
+
 ## Next steps
 
 [
@@ -78,8 +102,20 @@ set the icon when you create or update a workspace.
 
 ](https://developers.tapeapp.com/docs/api/resource/workspace)[
 
-Record
+Field
 
-read the icon of a record's app in `app.icon`, as a plain string instead of an icon object.
+set the icon of a field.
 
-](https://developers.tapeapp.com/docs/api/resource/record)
+](https://developers.tapeapp.com/docs/api/resource/field/overview#field-icon)[
+
+Category field
+
+set the icon of an option.
+
+](https://developers.tapeapp.com/docs/api/resource/field/category)[
+
+Status field
+
+set the icon of a status option.
+
+](https://developers.tapeapp.com/docs/api/resource/field/status)

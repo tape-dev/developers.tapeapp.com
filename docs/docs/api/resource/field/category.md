@@ -9,7 +9,7 @@ Tape has two category field types:
 -   `single_category` is the **Single select** field. A record holds at most one option.
 -   `multi_category` is the **Multiple select** field. A record holds any number of options.
 
-A category field has the [common field properties](https://developers.tapeapp.com/docs/api/resource/field/overview#common-properties) and `settings` with its options and layout. To read and set the selected options of a record, see [Category field value](https://developers.tapeapp.com/docs/api/resource/field-value/category).
+A category field has the [common field properties](https://developers.tapeapp.com/docs/api/resource/field/overview#common-properties) and `settings` with its options, their order and the options a new record starts with. To read and set the selected options of a record, see [Category field value](https://developers.tapeapp.com/docs/api/resource/field-value/category).
 
 *Category field object*
 
@@ -37,9 +37,12 @@ A category field has the [common field properties](https://developers.tapeapp.co
       "options": [
         { "id": 1, "text": "New", "color": "6E7174" },
         { "id": 2, "text": "Contacted", "color": "0077DE" },
-        { "id": 3, "text": "Won", "color": "00866A" },
+        { "id": 3, "text": "Won", "color": "00866A", "description": "The contract is signed." },
         { "id": 4, "text": "Lost", "color": "FE001A" }
-      ]
+      ],
+      "sorting": "custom",
+      "show_option_icons": false,
+      "default_value": [1]
     }
   }
 }
@@ -55,7 +58,12 @@ A category field has the [common field properties](https://developers.tapeapp.co
 | `config.settings.options[].id` | `number` | ID of the option. Use it to change the option or to select it in a record. | `2` |
 | `config.settings.options[].text` | `string` | Label of the option. Required for every option you send. | `"Contacted"` |
 | `config.settings.options[].color` | `string` | Color of the option. Responses return a hex value without `#`. See [Option colors](#option-colors). | `"0077DE"` |
+| `config.settings.options[].icon` | `object` | Icon of the option. See [Icon](https://developers.tapeapp.com/docs/api/resource/icon). Missing when the option has none. In an update, send `null` to remove it. | `{ "type": "graphic", "id": "person" }` |
+| `config.settings.options[].description` | `string` | Short explanation that users see when they pick a value. A description that is too long returns `400`. Missing when the option has none. In an update, send `null` or `""` to remove it. | `"The contract is signed."` |
 | `config.settings.options_to_delete` (write-only) | `array` | App update only. The IDs of the options to delete. | `[{ "id": 4 }]` |
+| `config.settings.sorting` | `string` | Order in which Tape offers the options: `"custom"` (default), `"alphabetical"` or `"alphabetical_reverse"`. | `"custom"` |
+| `config.settings.show_option_icons` | `boolean` | Whether Tape shows each option's icon next to its text. Default: `false`. | `false` |
+| `config.settings.default_value` | `array` | The options a record created in the Tape app starts with. Responses return option IDs, `[]` for none. Send option IDs or exact option texts. A `single_category` field takes at most one option. See [Default values](https://developers.tapeapp.com/docs/api/resource/field/overview#default-values). | `[1]` |
 
 ### Option colors
 
@@ -106,9 +114,10 @@ curl -X POST https://api.tapeapp.com/v1/app/ \
             "options": [
               { "text": "New", "color": "gray" },
               { "text": "Contacted", "color": "blue" },
-              { "text": "Won", "color": "green" },
+              { "text": "Won", "color": "green", "description": "The contract is signed." },
               { "text": "Lost", "color": "red" }
-            ]
+            ],
+            "default_value": ["New"]
           }
         }
       },
@@ -119,6 +128,7 @@ curl -X POST https://api.tapeapp.com/v1/app/ \
           "description": "The products the lead is interested in.",
           "settings": {
             "layout": "list",
+            "sorting": "alphabetical",
             "options": [
               { "text": "Solar panels", "color": "yellow" },
               { "text": "Battery storage", "color": "green" },
@@ -151,9 +161,10 @@ curl -X POST https://api.tapeapp.com/v1/app/ \
           "options": [
             { "text": "New", "color": "gray" },
             { "text": "Contacted", "color": "blue" },
-            { "text": "Won", "color": "green" },
+            { "text": "Won", "color": "green", "description": "The contract is signed." },
             { "text": "Lost", "color": "red" }
-          ]
+          ],
+          "default_value": ["New"]
         }
       }
     },
@@ -164,6 +175,7 @@ curl -X POST https://api.tapeapp.com/v1/app/ \
         "description": "The products the lead is interested in.",
         "settings": {
           "layout": "list",
+          "sorting": "alphabetical",
           "options": [
             { "text": "Solar panels", "color": "yellow" },
             { "text": "Battery storage", "color": "green" },
@@ -182,12 +194,14 @@ curl -X POST https://api.tapeapp.com/v1/app/ \
 {
   "app_id": 1,
   "workspace_id": 1,
+  "workspace_name": "Sales",
   "slug": "leads",
   "external_id": "leads",
   "name": "Leads",
   "record_name": "Lead",
   "item_name": "Lead",
   "type": "database",
+  "position": 0,
   "config": {
     "item_name": "Lead",
     "name": "Leads"
@@ -205,7 +219,7 @@ curl -X POST https://api.tapeapp.com/v1/app/ \
         "slug": "pipeline_stage",
         "external_id": "pipeline_stage",
         "description": "The current stage of the lead in the sales pipeline.",
-        "show_description": false,
+        "show_description": true,
         "required": true,
         "always_hidden": false,
         "hidden_if_empty": false,
@@ -216,9 +230,12 @@ curl -X POST https://api.tapeapp.com/v1/app/ \
           "options": [
             { "id": 1, "text": "New", "color": "6E7174" },
             { "id": 2, "text": "Contacted", "color": "0077DE" },
-            { "id": 3, "text": "Won", "color": "00866A" },
+            { "id": 3, "text": "Won", "color": "00866A", "description": "The contract is signed." },
             { "id": 4, "text": "Lost", "color": "FE001A" }
-          ]
+          ],
+          "sorting": "custom",
+          "show_option_icons": false,
+          "default_value": [1]
         }
       }
     },
@@ -234,7 +251,7 @@ curl -X POST https://api.tapeapp.com/v1/app/ \
         "slug": "products",
         "external_id": "products",
         "description": "The products the lead is interested in.",
-        "show_description": false,
+        "show_description": true,
         "required": false,
         "always_hidden": false,
         "hidden_if_empty": false,
@@ -246,32 +263,45 @@ curl -X POST https://api.tapeapp.com/v1/app/ \
             { "id": 5, "text": "Solar panels", "color": "DEA700" },
             { "id": 6, "text": "Battery storage", "color": "00866A" },
             { "id": 7, "text": "Heat pump", "color": "6E7174" }
-          ]
+          ],
+          "sorting": "alphabetical",
+          "show_option_icons": false,
+          "default_value": []
         }
       }
     }
-  ]
+  ],
+  "root_block_id": null,
+  "form": null,
+  "hide_name": true,
+  "hide_name_sidebar_navigation": false
 }
 ```
 
-The example creates a leads app for a solar installer in the workspace with ID `1`. The app gets a `single_category` field "Pipeline Stage" and a `multi_category` field "Products". The example leaves out other fields of a leads app, like "Name" or "Company".
+The example creates a leads app for a solar installer in the workspace with ID `1`. The app gets a `single_category` field "Pipeline Stage", where a new lead starts in "New", and a `multi_category` field "Products" with its options sorted A to Z. The example leaves out other fields of a leads app, like "Name" or "Company".
 
 Find the workspace ID with [Retrieve workspaces](https://developers.tapeapp.com/docs/api/resource/workspace#retrieve-workspaces).
 
 **General behavior**
 
--   Tape keeps the order of `options` from the request.
--   Without `layout`, a new field uses `"dropdown"`.
+-   Tape keeps the order of `options` from the request. `sorting` decides the order in which Tape offers them.
+-   Without `layout`, a new field uses `"dropdown"`. Without `sorting`, it uses `"custom"`.
 -   Without `color`, a new option is gray (`6E7174`). Here, that's "Heat pump".
+-   New options have no IDs yet, so name them by their exact `text` in `default_value`. Responses return option IDs.
+-   `default_value` applies to records created in the Tape app. Records you create through the API don't get it.
 -   Without `primary`, Tape makes the first field of the request the primary field. Here, that's "Pipeline Stage".
--   A new category field doesn't show its `description` as help text (`show_description` is `false`).
+-   A new field with a `description` shows it as help text (`show_description` is `true`). Send `"show_description": false` to hide it.
 
 **Requirements:** `apps:edit`, and a workspace role that may edit apps in the workspace. Works with a personal access token, an OAuth access token or a user API key.
 
 **Errors**
 
--   An option without `text` returns `400`.
+-   An option without `text`, or with a `text` that is too long, returns `400`.
+-   An option icon ID that Tape doesn't support returns `400`.
 -   A `layout` other than `"dropdown"`, `"list"` or `"inline"` returns `400`.
+-   A `sorting` other than `"custom"`, `"alphabetical"` or `"alphabetical_reverse"` returns `400`.
+-   A `default_value` entry that names no option of the field, names an option twice, or a text that more than one option has, returns `400`. More than one entry on a `single_category` field returns `400`.
+-   An option `description` that is too long returns `400`.
 
 ## App update
 
@@ -300,7 +330,7 @@ curl -X PUT https://api.tapeapp.com/v1/app/1 \
             "options": [
               { "id": 1, "text": "New", "color": "gray" },
               { "id": 2, "text": "Contacted", "color": "blue" },
-              { "text": "Negotiating", "color": "yellow" },
+              { "text": "Negotiating", "color": "yellow", "description": "Price and terms are being discussed." },
               { "id": 3, "text": "Won", "color": "green" },
               { "id": 4, "text": "Lost", "color": "orange" }
             ]
@@ -328,7 +358,7 @@ curl -X PUT https://api.tapeapp.com/v1/app/1 \
           "options": [
             { "id": 1, "text": "New", "color": "gray" },
             { "id": 2, "text": "Contacted", "color": "blue" },
-            { "text": "Negotiating", "color": "yellow" },
+            { "text": "Negotiating", "color": "yellow", "description": "Price and terms are being discussed." },
             { "id": 3, "text": "Won", "color": "green" },
             { "id": 4, "text": "Lost", "color": "orange" }
           ]
@@ -345,12 +375,14 @@ curl -X PUT https://api.tapeapp.com/v1/app/1 \
 {
   "app_id": 1,
   "workspace_id": 1,
+  "workspace_name": "Sales",
   "slug": "leads",
   "external_id": "leads",
   "name": "Leads",
   "record_name": "Lead",
   "item_name": "Lead",
   "type": "database",
+  "position": 0,
   "config": {
     "item_name": "Lead",
     "name": "Leads"
@@ -368,7 +400,7 @@ curl -X PUT https://api.tapeapp.com/v1/app/1 \
         "slug": "pipeline_stage",
         "external_id": "pipeline_stage",
         "description": "The current stage of the lead in the sales pipeline.",
-        "show_description": false,
+        "show_description": true,
         "required": true,
         "always_hidden": false,
         "hidden_if_empty": false,
@@ -379,10 +411,13 @@ curl -X PUT https://api.tapeapp.com/v1/app/1 \
           "options": [
             { "id": 1, "text": "New", "color": "6E7174" },
             { "id": 2, "text": "Contacted", "color": "0077DE" },
-            { "id": 8, "text": "Negotiating", "color": "DEA700" },
-            { "id": 3, "text": "Won", "color": "00866A" },
+            { "id": 8, "text": "Negotiating", "color": "DEA700", "description": "Price and terms are being discussed." },
+            { "id": 3, "text": "Won", "color": "00866A", "description": "The contract is signed." },
             { "id": 4, "text": "Lost", "color": "F45D00" }
-          ]
+          ],
+          "sorting": "custom",
+          "show_option_icons": false,
+          "default_value": [1]
         }
       }
     },
@@ -398,7 +433,7 @@ curl -X PUT https://api.tapeapp.com/v1/app/1 \
         "slug": "products",
         "external_id": "products",
         "description": "The products the lead is interested in.",
-        "show_description": false,
+        "show_description": true,
         "required": false,
         "always_hidden": false,
         "hidden_if_empty": false,
@@ -410,15 +445,22 @@ curl -X PUT https://api.tapeapp.com/v1/app/1 \
             { "id": 5, "text": "Solar panels", "color": "DEA700" },
             { "id": 6, "text": "Battery storage", "color": "00866A" },
             { "id": 7, "text": "Heat pump", "color": "6E7174" }
-          ]
+          ],
+          "sorting": "alphabetical",
+          "show_option_icons": false,
+          "default_value": []
         }
       }
     }
-  ]
+  ],
+  "root_block_id": null,
+  "form": null,
+  "hide_name": true,
+  "hide_name_sidebar_navigation": false
 }
 ```
 
-The example changes the "Pipeline Stage" field (ID `1`) of the leads app. It adds the option "Negotiating" between "Contacted" and "Won", changes the color of "Lost" to orange and sets `layout` to `"list"`. The "Products" field isn't in the request, so it stays unchanged.
+The example changes the "Pipeline Stage" field (ID `1`) of the leads app. It adds the option "Negotiating" with a description between "Contacted" and "Won", changes the color of "Lost" to orange and sets `layout` to `"list"`. The "Products" field isn't in the request, so it stays unchanged.
 
 Find the app ID and the field IDs in the [Developer view of the app](https://developers.tapeapp.com/docs/api/resource/app#find-app-and-field-ids). Find the option IDs in `config.settings.options` of the field, for example with [Retrieve a single app](https://developers.tapeapp.com/docs/api/resource/app#retrieve-a-single-app).
 
@@ -426,11 +468,13 @@ Find the app ID and the field IDs in the [Developer view of the app](https://dev
 
 -   A field with `field_id` updates that field. A field without `field_id` creates a new field and needs a `field_type`.
 -   An option with `id` changes that option. To rename it, send its `id` with the new `text`. An option without `id` creates a new option.
+-   An option's `color`, `icon` and `description` that you leave out stay as they are. Here, "Won" keeps its description.
 -   Options you leave out of `options` stay unchanged. To set a new order, send all existing options in that order.
--   An option you send without the other options moves to the end of the list, also when you only rename it. To keep the order, send all options in the order you want.
--   To delete options, list their IDs in `settings.options_to_delete`, for example `"options_to_delete": [{ "id": 4 }]`. Tape also accepts plain IDs: `[4]`. An option that is also in `options` stays.
--   Without `layout`, the field keeps its layout.
--   Send `required`, `always_hidden` and `hidden_if_empty` with every field you update. Tape sets left-out switches to `false`. `show_description` stays as it is, with or without `description`. See [Create and update fields](https://developers.tapeapp.com/docs/api/resource/field/overview#create-and-update-fields).
+-   If you send only some of the options, their place in the list can change, also when you only rename or add one. To keep the order, send all options in the order you want.
+-   To delete options, list their IDs in `settings.options_to_delete`, for example `"options_to_delete": [{ "id": 4 }]`. Tape also accepts plain IDs, such as `[4]`. An option that is also in `options` stays. A deleted option also leaves `default_value`.
+-   `default_value` names options by ID or exact text, as the options are after the request. Sending it replaces the whole default value. Send `null` or `[]` to remove it. Without it, it stays as it is.
+-   Without `layout`, `sorting` or `show_option_icons`, the field keeps them.
+-   Send `required`, `always_hidden` and `hidden_if_empty` with every field you update. Tape sets left-out switches to `false`. Without `description` and `show_description`, the help text stays as it is. See [Create and update fields](https://developers.tapeapp.com/docs/api/resource/field/overview#create-and-update-fields).
 -   Fields that aren't in the request stay unchanged.
 
 **Requirements:** `apps:edit`, and **Full access** to the app. Works with a personal access token, an OAuth access token or a user API key.
@@ -438,9 +482,11 @@ Find the app ID and the field IDs in the [Developer view of the app](https://dev
 **Errors**
 
 -   Every field you update needs `config.label`, even if the label stays the same. Without it, Tape rejects the request with `400` and `input_validation`. The message reads, for example, `Invalid input: data/fields/0/config must have required property 'label'`.
--   An option without `text` returns `400`.
--   An option ID in `options` or `options_to_delete` that doesn't belong to the field returns `400`.
+-   An option without `text`, or with a `text` that is too long, returns `400`.
+-   An option icon ID that Tape doesn't support returns `400`.
+-   An option ID in `options`, `options_to_delete` or `default_value` that doesn't belong to the field returns `400`.
 -   A `layout` other than `"dropdown"`, `"list"` or `"inline"` returns `400`.
+-   With `reject_deletions=true`, `options_to_delete` returns `400` with `deletions_rejected`.
 
 ## Next steps
 

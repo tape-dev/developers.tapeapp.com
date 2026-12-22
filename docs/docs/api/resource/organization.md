@@ -6,7 +6,7 @@ Use this endpoint to read the organization your credential belongs to.
 
 ## Retrieve organization
 
-Use this endpoint to get the name, plan and other details of your organization.
+Use this endpoint to get the name, plan, logo and other details of your organization.
 
 `GET https://api.tapeapp.com/v1/org`
 
@@ -32,6 +32,7 @@ curl https://api.tapeapp.com/v1/org \
   "created_on": "2019-05-01 10:00:00",
   "created_on_utc": "2019-05-01 08:00:00",
   "plan": "premium",
+  "logo_url": "https://d3hd4yf3uo68hg.cloudfront.net/5b1f0c7e9a2d48c6b3e7f1a4d90c22",
   "activity_count": 345
 }
 ```
@@ -43,6 +44,7 @@ The example reads the organization Acme Inc., which has the ID `1337`.
 -   `active_user_id`: the user your credential acts for.
 -   `created_on`: when the organization was created, in your timezone. `created_on_utc` holds the same moment in UTC. See [Date & timezone](https://developers.tapeapp.com/docs/api/date-timezone).
 -   `plan`: one of `free`, `basic`, `premium` or `enterprise`.
+-   `logo_url`: where you can download the logo of your organization, without a credential. `null` if the organization has no logo.
 
 **General behavior**
 

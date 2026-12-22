@@ -4,9 +4,9 @@
 
 Use a checklist field to keep a list of tasks in a record, each with its own assignee, due date and priority.
 
-Tape has one checklist field type: `checklist` is the **Task list** field.
+Tape has one checklist field type. `checklist` is the **Task list** field.
 
-A checklist field has the [common field properties](https://developers.tapeapp.com/docs/api/resource/field/overview#common-properties) and one setting, `show_in_focus`. To read and write the tasks of a record, see [Checklist field value](https://developers.tapeapp.com/docs/api/resource/field-value/checklist).
+A checklist field has the [common field properties](https://developers.tapeapp.com/docs/api/resource/field/overview#common-properties) and the `settings` below. To read and write the tasks of a record, see [Checklist field value](https://developers.tapeapp.com/docs/api/resource/field-value/checklist).
 
 *Checklist field object*
 
@@ -29,7 +29,16 @@ A checklist field has the [common field properties](https://developers.tapeapp.c
     "hidden_if_empty": false,
     "primary": true,
     "settings": {
-      "show_in_focus": true
+      "show_in_focus": true,
+      "show_completed": false,
+      "default_value": {
+        "priority": "medium",
+        "due_date": {
+          "type": "relative_to_today",
+          "start_offset": { "amount": 7, "unit": "day" }
+        },
+        "assignee": { "type": "created_by" }
+      }
     }
   }
 }
@@ -40,6 +49,21 @@ A checklist field has the [common field properties](https://developers.tapeapp.c
 | `type` | `string` | `"checklist"`. | `"checklist"` |
 | `field_type` | `string` | `"checklist"`. | `"checklist"` |
 | `config.settings.show_in_focus` | `boolean` | Shows the tasks of this field in the **Focus** of their assignees. Default: `true`. | `true` |
+| `config.settings.show_completed` | `boolean` | Whether Tape shows completed tasks in the record. With `false`, they stay hidden until someone shows them. Default: `true`. | `false` |
+| `config.settings.default_value` | `object` | What a new task is filled with when someone adds it in Tape, or `null`. See [Task default](#task-default). |  |
+
+### Task default
+
+`default_value` applies to each task someone adds in Tape, not to the record. A new record starts with an empty checklist. Every property is optional, and responses leave out the ones that aren't set.
+
+| Property | Type | Description |
+| --- | --- | --- |
+| `title` | `string` | The title a new task starts with. A title that is too long returns `400`. |
+| `description` | `string` | The description a new task starts with. A description that is too long returns `400`. |
+| `completed` | `boolean` | Whether a new task starts as completed. |
+| `priority` | `string` | `"low"`, `"medium"`, `"high"` or `"urgent"`. |
+| `due_date` | `object` | A [date default value](https://developers.tapeapp.com/docs/api/resource/field/overview#date-default-value) for a single date: `exact`, `relative_to_today` or `relative_to_now`, without `end` or `end_offset`. |
+| `assignee` | `object` | `{ "type": "user", "user_id": 12 }` for a user of your organization, or `{ "type": "created_by" }` for the user who creates the record. |
 
 ## App creation
 
@@ -68,7 +92,16 @@ curl -X POST https://api.tapeapp.com/v1/app/ \
           "description": "Everything to prepare before the first day.",
           "required": false,
           "settings": {
-            "show_in_focus": true
+            "show_in_focus": true,
+            "show_completed": false,
+            "default_value": {
+              "priority": "medium",
+              "due_date": {
+                "type": "relative_to_today",
+                "start_offset": { "amount": 7, "unit": "day" }
+              },
+              "assignee": { "type": "created_by" }
+            }
           }
         }
       }
@@ -93,7 +126,16 @@ curl -X POST https://api.tapeapp.com/v1/app/ \
         "description": "Everything to prepare before the first day.",
         "required": false,
         "settings": {
-          "show_in_focus": true
+          "show_in_focus": true,
+          "show_completed": false,
+          "default_value": {
+            "priority": "medium",
+            "due_date": {
+              "type": "relative_to_today",
+              "start_offset": { "amount": 7, "unit": "day" }
+            },
+            "assignee": { "type": "created_by" }
+          }
         }
       }
     }
@@ -107,12 +149,14 @@ curl -X POST https://api.tapeapp.com/v1/app/ \
 {
   "app_id": 1,
   "workspace_id": 1,
+  "workspace_name": "People",
   "slug": "onboarding",
   "external_id": "onboarding",
   "name": "Onboarding",
   "record_name": "New Hire",
   "item_name": "New Hire",
   "type": "database",
+  "position": 0,
   "config": {
     "item_name": "New Hire",
     "name": "Onboarding"
@@ -130,31 +174,51 @@ curl -X POST https://api.tapeapp.com/v1/app/ \
         "slug": "onboarding_tasks",
         "external_id": "onboarding_tasks",
         "description": "Everything to prepare before the first day.",
-        "show_description": false,
+        "show_description": true,
         "required": false,
         "always_hidden": false,
         "hidden_if_empty": false,
         "primary": true,
         "settings": {
-          "show_in_focus": true
+          "show_in_focus": true,
+          "show_completed": false,
+          "default_value": {
+            "priority": "medium",
+            "due_date": {
+              "type": "relative_to_today",
+              "start_offset": { "amount": 7, "unit": "day" }
+            },
+            "assignee": { "type": "created_by" }
+          }
         }
       }
     }
-  ]
+  ],
+  "root_block_id": null,
+  "form": null,
+  "hide_name": true,
+  "hide_name_sidebar_navigation": false
 }
 ```
 
-The example creates an onboarding app for new hires in the workspace with ID `1`. The app gets a `checklist` field "Onboarding Tasks". The example leaves out other fields of an onboarding app, like "Name" or "Start Date".
+The example creates an onboarding app for new hires in the workspace with ID `1`. The app gets a `checklist` field "Onboarding Tasks" that hides completed tasks. A new task gets medium priority, is due one week later and is assigned to the creator of the record. The example leaves out other fields of an onboarding app, like "Name" or "Start Date".
 
 Find the workspace ID with [Retrieve workspaces](https://developers.tapeapp.com/docs/api/resource/workspace#retrieve-workspaces).
 
 **General behavior**
 
--   Without `show_in_focus`, a new field shows its tasks in **Focus**.
+-   Without `show_in_focus`, a new field shows its tasks in **Focus**. Without `show_completed`, it shows completed tasks.
+-   `default_value` fills tasks that people add in Tape. Tasks you create through the API keep exactly the values you send.
 -   Without `primary`, Tape makes the first field of the request the primary field. Here, that's "Onboarding Tasks".
--   A new checklist field doesn't show its `description` as help text yet (`show_description` is `false`). To show it, send the `description` again in a field update.
+-   A new field with a `description` shows it as help text (`show_description` is `true`). Send `"show_description": false` to hide it.
 
 **Requirements:** `apps:edit`, and a workspace role that may edit apps in the workspace. Works with a personal access token, an OAuth access token or a user API key.
+
+**Errors**
+
+-   A `priority` other than `"low"`, `"medium"`, `"high"` or `"urgent"` returns `400`.
+-   An `assignee` with a `user_id` that doesn't belong to your organization returns `400`.
+-   A `due_date` with `end` or `end_offset` returns `400`.
 
 ## App update
 
@@ -216,12 +280,14 @@ curl -X PUT https://api.tapeapp.com/v1/app/1 \
 {
   "app_id": 1,
   "workspace_id": 1,
+  "workspace_name": "People",
   "slug": "onboarding",
   "external_id": "onboarding",
   "name": "Onboarding",
   "record_name": "New Hire",
   "item_name": "New Hire",
   "type": "database",
+  "position": 0,
   "config": {
     "item_name": "New Hire",
     "name": "Onboarding"
@@ -245,11 +311,24 @@ curl -X PUT https://api.tapeapp.com/v1/app/1 \
         "hidden_if_empty": false,
         "primary": true,
         "settings": {
-          "show_in_focus": false
+          "show_in_focus": false,
+          "show_completed": false,
+          "default_value": {
+            "priority": "medium",
+            "due_date": {
+              "type": "relative_to_today",
+              "start_offset": { "amount": 7, "unit": "day" }
+            },
+            "assignee": { "type": "created_by" }
+          }
         }
       }
     }
-  ]
+  ],
+  "root_block_id": null,
+  "form": null,
+  "hide_name": true,
+  "hide_name_sidebar_navigation": false
 }
 ```
 
@@ -260,8 +339,9 @@ Find the app ID and the field IDs in the [Developer view of the app](https://dev
 **General behavior**
 
 -   A field with `field_id` updates that field. A field without `field_id` creates a new field and needs a `field_type`.
--   Without `show_in_focus`, the setting stays as it is.
--   Send `required`, `always_hidden`, `hidden_if_empty` and `description` with every field you update. Tape sets left-out switches to `false` and hides the help text without `description`. See [Create and update fields](https://developers.tapeapp.com/docs/api/resource/field/overview#create-and-update-fields).
+-   Settings you leave out stay as they are. Here, `show_completed` and `default_value` stay.
+-   Sending `default_value` replaces the whole task default. Properties you leave out are no longer filled. Send `null` to remove it.
+-   Send `required`, `always_hidden` and `hidden_if_empty` with every field you update. Tape sets left-out switches to `false`. Without `description` and `show_description`, the help text stays as it is. See [Create and update fields](https://developers.tapeapp.com/docs/api/resource/field/overview#create-and-update-fields).
 -   Fields that aren't in the request stay unchanged.
 
 **Requirements:** `apps:edit`, and **Full access** to the app. Works with a personal access token, an OAuth access token or a user API key.

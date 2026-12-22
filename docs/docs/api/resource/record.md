@@ -62,6 +62,7 @@ A record holds the field values of one entry in a database app. [Retrieve a reco
     "email": "juliet@acme.com",
     "name": "Juliet Adams"
   },
+  "created_via": "form",
   "fields": [
     {
       "field_id": 1,
@@ -129,6 +130,7 @@ List endpoints, such as [Retrieve records for an app](#retrieve-records-for-an-a
 | `deleted_on_utc` | string | null | The same moment as `deleted_on`, in UTC. | `null` |
 | `created_by` | object | null | The author who created the record. See [Authors](#authors). | `{ "type": "user", "id": 600, … }` |
 | `last_modified_by` | object | null | The author who last changed the record. See [Authors](#authors). | `{ "type": "user", "id": 600, … }` |
+| `created_via` | string | How the record came into its app. `"email"` for a record created by an email to the app, `"form"` for a record submitted through a form, `"other"` for everything else, for example the Tape app, the API, an automation or an import. | `"form"` |
 | `fields` | array | The field values of the record. A field without a value isn't listed. See [Field values](https://developers.tapeapp.com/docs/api/resource/field-value/overview). | `[{ "field_id": 1, "values": [ … ] }]` |
 | `current_revision` | object | null | The latest revision of the record. See [Record revision](https://developers.tapeapp.com/docs/api/resource/record-revision). | `{ "type": "update", "revision": 1, … }` |
 | `initial_revision` | object | null | The first revision of the record. | `{ "type": "creation", "revision": 0, … }` |
@@ -288,7 +290,7 @@ curl https://api.tapeapp.com/v1/record/1 \
 }
 ```
 
-The response is shortened and shows one `single_text` field. A record also returns `app_record_id` (its number in the app), `record_url`, `created_by` and its revisions. See [The record object](#the-record-object).
+The response is shortened and shows one `single_text` field. A record also returns `app_record_id` (its number in the app), `record_url`, `created_by`, `created_via` and its revisions. See [The record object](#the-record-object).
 
 A field without a value isn't in `fields`. A [calculation](https://developers.tapeapp.com/docs/api/resource/field-value/calculation) whose result became empty is the exception: it stays with an empty `values` array.
 
@@ -866,6 +868,7 @@ curl https://api.tapeapp.com/v1/record/shared?limit=20 \
         "email": "juliet@acme.com",
         "name": "Juliet Adams"
       },
+      "created_via": "other",
       "current_revision": null,
       "initial_revision": null
     }
