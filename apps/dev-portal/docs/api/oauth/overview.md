@@ -43,7 +43,7 @@ Each approval creates a *connection* between the user and your app. A connection
 [The authorization flow](/docs/api/oauth/authorization-flow) walks through every step.
 
 :::info Where do users see their connections?
-In Tape, users select their profile picture, then select **Preferences** → **Connections**. MCP clients appear under **Tape MCP** instead. Organization owners and admins manage connections for everyone on the **Manage** tab of the same pages.
+In Tape, users select their profile picture, then select **Preferences** → **Connections** and open the **Connected** tab. The tab appears once they have a connection. MCP clients appear under **Tape MCP** instead. Organization owners and admins manage connections for everyone on the **Manage** tab of the same pages.
 :::
 
 <MediaFrame caption="Connections in the settings window, with the tabs Browse Connections and Manage."><img src={ConnectionsSettingsPng} alt="Connections page in the settings window with the tabs Browse Connections and Manage" /></MediaFrame>
@@ -134,7 +134,7 @@ Every OAuth credential has a recognizable prefix. The prefix is part of the valu
 | Access token       | `tape_oat_` | 1 hour                                                    |
 | Refresh token      | `tape_ort_` | Public client: single use, each refresh returns a new one. Confidential client: as long as its connection. See [Refreshing](/docs/api/oauth/authorization-flow#refreshing-an-access-token) |
 | Authorization code | `tape_oac_` | 60 seconds, single use                                    |
-| Client ID          | `tape_oc_`  | None. A [metadata document](/docs/api/oauth/clients#client-id-metadata-document) client uses its URL instead |
+| Client ID          | `tape_oc_`  | No fixed lifetime. It ends when you delete the developer connection, or when Tape removes an [unused registration](/docs/api/oauth/clients#dynamic-client-registration). A [metadata document](/docs/api/oauth/clients#client-id-metadata-document) client uses its URL instead |
 | Client secret      | `tape_ocs_` | Until it's refreshed on the [developer connection](/docs/api/oauth/clients#developer-connection)'s page, or until Tape rotates it |
 
 ## Next steps

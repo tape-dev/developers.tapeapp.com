@@ -23,6 +23,7 @@ date_fns.format(new Date(current_datetime_local), 'yyyy-MM-dd')
 | [striptags](https://github.com/ericnorris/striptags) | `striptags` | 3.2.0 | Remove HTML tags from a string, like PHP's strip_tags. |
 | [minimatch](https://github.com/isaacs/minimatch) | `minimatch` | 9.0.5 | Match strings against glob patterns. |
 | [jsonata](https://github.com/jsonata-js/jsonata) | `jsonata` | 1.8.6 | Query and transform JSON, see the [JSONata documentation](https://jsonata.org/). |
+| [delay](https://github.com/sindresorhus/delay) | `delay` | 5.0.0 | Wait inside a script, for example `await delay(1000)` for one second. Only in **Execute a script**. Doesn't wait in a simulation. |
 
 :::info Missing a library?
 [Submit an issue](https://github.com/tape-dev/developers.tapeapp.com/issues/new?body=Hey%20Tape%20Team%2C%0A%0AI%20would%20like%20to%20propose%20the%20following%20Node.js%20library%20to%20be%20included%20in%20the%20automations%3A%0A%0AName%3A%0AVersion%3A%0ANPM%20Link%3A%0AWhy%20it%20would%20be%20useful%20to%20me%3A%0A%0AThanks%21) on GitHub, and the Tape team looks into it.

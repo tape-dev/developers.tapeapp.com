@@ -23,7 +23,7 @@ Attaching takes three steps:
 
 ```json
 {
-  "upload_url": "https://api.tapeapp.com/v1/file/upload/signed?token=eyJhbGciOiJIUzI1NiJ9...",
+  "upload_url": "https://api.tapeapp.com/v1/file/upload/signed?token=3f9a1c7e...",
   "expires_at": "2026-12-19T16:16:08.149Z",
   "method": "POST",
   "content_type": "multipart/form-data",
@@ -53,6 +53,8 @@ The upload answers `201` with the file and its handle in `file_id`. Several file
   "name": "contract.txt",
   "size": 28,
   "mimetype": "text/plain",
+  "created_on": "2026-12-19 17:11:20",
+  "created_on_utc": "2026-12-19 16:11:20",
   "link": "https://s3.eu-central-1.amazonaws.com/tape-attachments/..."
 }
 ```
@@ -95,8 +97,9 @@ Once attached, the field reports a permanent numeric `file_id`. On an update, se
 - **The URL works for exactly one request and needs no authentication of its own.** Treat it as a secret until it expires. Several files can go in that one request, under the same form field name and up to `max_files_per_request`. For a second request, call the tool again.
 - **A refused upload usually spends the URL.** A refusal for file size or file count spends it, and so does any refusal after Tape stored a file. Only a request with no file, or whose first file is under the wrong field name, keeps it. A spent or expired URL needs a new call.
 - **Write the handle in your next call.** It has no published lifetime, and nothing renews it. If the write is refused, upload again.
+- **An image field takes only images.** Tape refuses an uploaded file that isn't an image there. If you reuse the numeric `file_id` of such a file, Tape leaves it out without an error. Put it into an attachment field.
 - **A write replaces the whole list of files.** Read the record first and send its current `file_id` values with the new handle. The handle alone removes every other file of that field.
-- **A file already attached to a record needs no upload.** Reuse its numeric `file_id`, also on other records.
+- **A file already attached to a record needs no upload.** Reuse its numeric `file_id`, also on other records. A file of a comment or reply works the same way in an attachment field, with the `file_id` from `tape-get-comments`, such as `comment-file-5001`.
 - **An image block takes the handle too.** Send `{"type": "image", "image": {"image": {"type": "file_upload", "file_upload": {"id": "temporary-file-…"}}}}`, see [Block types](/docs/mcp/tools-blocks-reference#block-types). Tape copies the picture into its own storage.
 - **The file never passes through the MCP server.**
 - **Tape checks `records:edit` when it creates the URL, not when you upload.** So a read-only token is refused at the first step.

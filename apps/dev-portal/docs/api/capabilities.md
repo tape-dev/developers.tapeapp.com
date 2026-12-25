@@ -54,6 +54,8 @@ A capability never gives a credential access to something its user can't reach. 
 | **Advanced**     | Manage webhooks   | `webhooks:manage`             | Create, list, verify and delete webhooks. A webhook keeps sending record, comment and app changes to an address you choose until someone deletes it, including after the credential that created it is revoked.                     |
 |                  | Send email        | `email:send`                  | Send email on your behalf, using your organization's email settings. Without your own SMTP server, Tape sends from its own address.                                                                                                                    |
 
+To find the capability an endpoint needs, see the **Requirements** line of that endpoint.
+
 ## Four rules worth knowing
 
 **Editing doesn't include reading.** `records:edit` lets a credential write records, but not read them back. A write-only integration, such as an inbound sync, needs no read access. Grant both when you need both.
@@ -107,7 +109,7 @@ The response also carries a standard `WWW-Authenticate` header that names what t
 WWW-Authenticate: Bearer error="insufficient_scope", error_description="This personal access token is missing the required scope(s): records:edit.", scope="records:edit"
 ```
 
-The `scope` value lists what the *endpoint requires*, not what your credential holds. Among `403` responses, only a capability refusal carries this header. See [`403` and `404` mean different things](#403-and-404-mean-different-things).
+The `scope` value lists what the *endpoint requires*, not what your credential holds. Among `403` responses, only a capability refusal or an endpoint [unavailable to tokens](#endpoints-unavailable-to-tokens) carries this header. See [`403` and `404` mean different things](#403-and-404-mean-different-things).
 
 :::caution A refused request still costs credits
 Tape checks capabilities after rate limiting, so a `403` uses rate limit credits like any other request. Retrying a call your credential can't make uses up your budget without ever succeeding.
@@ -126,6 +128,7 @@ A request passes through independent checks. The status code and the `WWW-Authen
 | Status | Meaning                                                                                                                                                         | Fix                                                                                         |
 | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | `403` with `WWW-Authenticate: Bearer error="insufficient_scope"` and a `scope` value | The credential lacks a *capability* the endpoint requires                                                                      | Create a token with that capability, or ask the user to approve it                           |
+| `403` with that header but no `scope` value | The [developer connection](/docs/api/oauth/clients#developer-connection) itself lacks the capability, or the endpoint is [unavailable to tokens](#endpoints-unavailable-to-tokens). `error_message` says which | Add the capability to the connection in Tape, then ask the user to approve again. No token can use an endpoint that is unavailable to tokens |
 | `403` without that header | The user's own role or permissions in Tape do not allow this operation, for example changing a [view](/docs/api/resource/view) needs share access (**Can share** or **Full access**) to its app. `error_message` says why | Change the user's access in Tape. A new token or a new approval doesn't help               |
 | `404`  | The resource does not exist, the user cannot see it, or, for a personal access token, it is outside the token's [content access](/docs/api/personal-access-tokens#content-selection) | Check the user's access; for a token, create one that selects that workspace or app          |
 

@@ -66,8 +66,8 @@ To find the field IDs, see [App and field IDs](/docs/api/resource/app#find-app-a
 
 ## What happens for each item
 
-1. Tape loads the item. Inside the loop, references with `collection: true` to fields and metadata of the collection's database app point to this item. For a custom variable, a `custom` reference to that variable points to this item. To read one property of it, use a code value such as `[<reference>, ".price"]`. This works in field assignments and template values. The `assignment_code` of a `custom_variable` inside the loop body doesn't see the item yet and reads `undefined`.
-2. Tape checks `continue_condition`. When it matches, Tape skips the body and moves to the next item.
+1. Tape loads the item. Inside the loop, references with `collection: true` to fields and metadata of the collection's database app point to this item. For a multi-value field, a reference to that field holds only the current entry. For a custom variable, a `custom` reference to that variable points to this item. To read one property of it, use a code value such as `[<reference>, ".price"]`. This works in field assignments and template values. Don't use the item in the `assignment_code` of a `custom_variable` inside the loop body. To calculate with the item, use [`custom_code`](/docs/api/resource/automation/reference/actions/custom-code).
+2. Tape checks `continue_condition`. When it matches, Tape skips the body and moves to the next item. In this condition and in `break_condition`, a `subject` can point to a field of the item. Metadata with `collection: true` and `custom` references return `400` as a `subject`. Test them with a [`code` condition](/docs/api/resource/automation/reference/filters).
 3. Tape runs the actions in `action_rows`.
 4. Tape checks `break_condition`. When it matches, the loop stops.
 

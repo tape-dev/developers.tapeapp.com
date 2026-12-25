@@ -146,11 +146,11 @@ The responses on this page belong to a user in the `Europe/Berlin` timezone (UTC
 - Use the field ID or the field's slug (returned as `external_id` in records) as the key in `fields`.
 - Send `YYYY-MM-DD` for a whole calendar day and `YYYY-MM-DD HH:mm` or `YYYY-MM-DD HH:mm:ss` for a point in time.
 - For a `range_date` value, send `"<start> - <end>"` or an object with `start` and `end`. Tape also reads `start_date` and `end_date`, `start_utc` and `end_utc`, and an array with one value.
-- For a `single_date` value, don't send only `start_date` and `start_time`. Tape then saves no value and returns no error. Use `start` or `start_utc` for a date with time.
+- Don't send only `start_date` and `start_time`. In a `single_date` field, Tape then saves no value, and an update clears the stored date. Unless the field is required, you get no error. In a `range_date` field, Tape ignores the time. Use `start` or `start_utc` for a date with time.
 - Tape reads a point in time without an offset as UTC. Here, `08:30` UTC reads back as `09:30` in Berlin.
 - To send a time in another timezone, add its offset, like `2026-03-10 09:30:00+01:00`.
 - To send your local time without an offset, add the query parameter `apply_user_timezone_on_date_inputs=true`. Tape never shifts `start_utc`, `end_utc` or a value with its own offset.
-- The `time` setting of the field decides what Tape stores. With `"disabled"`, Tape keeps only the date. With `"required"`, a bare date becomes midnight UTC. With `"enabled"`, Tape stores what you send.
+- The `time` setting of the field decides what Tape stores. With `"disabled"`, Tape keeps only the date. If the value has an offset, that's the date in UTC, or in your timezone with `apply_user_timezone_on_date_inputs=true`. With `"required"`, a bare date becomes midnight UTC, or midnight in your timezone with `apply_user_timezone_on_date_inputs=true`. With `"enabled"`, Tape stores what you send.
 - You can write a value from a record response back unchanged. Its `_utc` properties take precedence.
 
 **Requirements:** `records:edit`. Works with a personal access token, an OAuth access token or a user API key.
@@ -158,7 +158,7 @@ The responses on this page belong to a user in the `Europe/Berlin` timezone (UTC
 **Errors**
 
 - A value without an end date returns `400` if the `range_date` field has `"end": "required"`.
-- A start after the end returns `400`.
+- A start after the end returns `400`. For values with a time, a start equal to the end does too.
 - An end date without a start date returns `400`.
 
 See [Errors](/docs/api/errors) for all error codes.

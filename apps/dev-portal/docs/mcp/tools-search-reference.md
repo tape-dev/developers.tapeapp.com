@@ -22,7 +22,7 @@ Returns the apps the token can see, a page at a time, with the workspace each on
 | `workspace_id` | No | Return only the apps of this workspace. |
 | `limit`, `cursor` | No | See [Pagination](#pagination). |
 
-The result has `total`, `apps`, `has_more` and `next_cursor`. `total` counts every app the call can see, not only the ones on this page. Each app comes with `app_id`, `name`, `slug`, `type`, `workspace_id`, `workspace_name` and `description`. A database app also has `record_name`. `icon` and `record_icon` appear when they're set, see [Icons](#icons). The list holds no fields and no records.
+The result has `total`, `apps`, `has_more` and `next_cursor`. `total` counts every app the call can see, not only the ones on this page. Each app comes with `app_id`, `name`, `slug`, `type`, `workspace_id` and `workspace_name`. A database app also has `record_name`. `description`, `icon` and `record_icon` appear when they're set, see [Icons](#icons). The list holds no fields and no records.
 
 ```json
 {
@@ -133,7 +133,7 @@ The result has `results`, `has_more` and `next_cursor`. Each result has an outer
 - "Find the record for the Meyer project"
 - "Is there already a record for this customer?"
 - "Which apps mention onboarding?"
-- "Show me everything created in the CRM workspace last week"
+- "Find everything about onboarding created in the CRM workspace last week"
 
 **Good to know:**
 
@@ -173,7 +173,7 @@ No type is paginated. There is no type for files, users, comments or single bloc
 - **Run IDs can't be built.** `tape-get-runs` is the only place one comes from. Don't parse it into a number. See [Automations](/docs/mcp/tools-automations-reference).
 - **Only `block_spec` takes a per-type narrowing**, through `block_type` (for example `"report"`). The other documentation types serve their whole document. That matters most for `automation_schema`, the largest of these documents. Prefer the resource form if your client reads resources.
 - **A Tape ID is unique only within its own kind.** The sequences overlap, so a wrong `type` doesn't reliably fail. Reading a record ID with `type: "app"` can return a real, unrelated app. Take `type` from wherever you got the ID.
-- **Reading the blocks of a database app can create its main record layout.** If the app has none yet, `type: "app_blocks"` creates it, as opening the app in Tape does. It can also repair the blocks of a dashboard or form, as opening it in Tape does.
+- **Reading the blocks of a database app can create its main record layout.** If the app has none yet, `type: "app_blocks"` creates it, as opening the app in Tape does. It can also add a missing submit button to a form, as opening the form in Tape does. Both `type: "app_blocks"` and `type: "record_layout"` can add a missing references block to an old main record layout.
 - **`record` reads don't report `comment_count`.** Its absence there isn't zero. `tape-query-records` reports it.
 - **A calculation field that hasn't computed yet is missing from a record read.** It looks exactly like an empty field. The field's `script` in `type: "app"` tells the two apart.
 
@@ -205,7 +205,7 @@ Every type needs a credential, also the ones that need no capability.
 
 The app preview, as in `tape-get-apps`, plus `hide_name`, `hide_name_sidebar_navigation`, `fields` and `views`.
 
-Every field has `field_id`, `slug`, `label`, `field_type`, `type`, `required`, `writable`, `primary`, `always_hidden`, `hidden_if_empty`, `show_description` and `settings`. It has `icon` and `description` when they're set.
+Every field has `field_id`, `slug`, `label`, `field_type`, `type`, `required`, `writable`, `primary`, `always_hidden`, `hidden_if_empty` and `show_description`. It has `settings` unless it's a `created_by` or `last_modified_by` field, and `icon` and `description` when they're set.
 
 - `type` is a hint only. Dispatch on `field_type`.
 - `primary` is `true` on the one field whose value names every record of the database app.
@@ -256,14 +256,14 @@ Both need the **Admin** role in the automation's workspace. Without it, every re
 - A form returns the same plus `form`, with `data_source_app_id`, `display_type`, `submission_access_level` and `dynamic_height`.
 - A database app returns `record_layouts`, each with `record_layout_id`, `name`, `is_main`, `is_default`, `position`, `mobile_layout_mode` and `root_block_ids` for desktop and mobile. `default_record_layout_id` is the layout you open in Tape. A layout assigned to you wins over the app's default.
 
-`record_layout` returns one layout with its settings, `app_id`, `icon`, `platform`, `root_block` and `system_blocks`. Each block has `block_id`, `type`, its payload, `version`, `rules`, and `children` when it has any. See [Build dashboards, forms and record layouts](/docs/mcp/tools-blocks-reference#read-blocks).
+`record_layout` returns one layout with its settings, `app_id`, `icon`, `platform`, `root_block` and `system_blocks`. Each block has `block_id`, `type`, its payload, `version`, `rules`, and `children` when it has any. A stored block that breaks a rule of the API also has `validation_issues`. See [Build dashboards, forms and record layouts](/docs/mcp/tools-blocks-reference#read-blocks).
 
 ### self
 
 `self` returns three parts.
 
 - `user` has `user_id`, `org_id`, `org_name`, `name`, `email`, `status`, `role`, and `short_name` and `job_description` when set. `role` is the organization role, not a role in any workspace.
-- `authentication` has `method` (`personal_access_token`, `oauth_access_token` or `user_key`), `scopes` and `content_access`. `scopes: null` means an unrestricted legacy user API key, and `[]` means nothing is granted. `content_access` has `scope` (`all` or `selected`) and the `workspace_ids` and `app_ids` of the selection.
+- `authentication` has `method` (`personal_access_token`, `oauth_access_token` or `user_key`), `scopes` and `content_access`. `scopes: null` means an unrestricted legacy user API key, and `[]` means nothing is granted. `content_access` has `scope` (`all` or `selected`) and the `workspace_ids` and `app_ids` of the selection. For a legacy user API key it's `null`.
 - `current_tool_access` has one entry per tool, computed from the token's capabilities.
 
 Each `current_tool_access` entry has a `status` of `available`, `unavailable` or `partial`. It lists `missing_scopes` and `conditional_scopes`, and for `tape-fetch` the `arms`, which are its types. `available` only means the capabilities don't block the call. The content selection, workspace roles and permissions in Tape still apply.
@@ -358,7 +358,7 @@ The result has `total`, `field_schema`, `records`, `has_more` and `next_cursor`,
 - **`field_schema`** maps each field ID, as a string, to its `external_id`, `label`, `field_type` and `type`. It covers the fields of the records returned.
 - **Each record** has `record_id`, `app_id`, `app_record_id`, `title`, `record_url`, `created_on`, `last_modified_on` (each with its `_utc` twin), `created_by`, `last_modified_by`, `comment_count` and `fields`.
 - **`fields`** holds one `{"field_id", "values"}` entry per field that has a value.
-- **`created_by` and `last_modified_by`** can be a user, an automation or an anonymous share visitor with a generated name. Switch on their `type`, because the IDs are of different kinds.
+- **`created_by` and `last_modified_by`** can be a user or an automation. `last_modified_by` can also be an anonymous share visitor with a generated name. Switch on their `type`, because the IDs are of different kinds. Each is `null` when Tape knows no author.
 
 ```json
 {
@@ -367,6 +367,7 @@ The result has `total`, `field_schema`, `records`, `has_more` and `next_cursor`,
     "965007": { "external_id": "budget", "field_type": "number", "type": "number", "label": "Budget" },
     "965009": { "external_id": "title", "field_type": "single_text", "type": "text", "label": "Title" }
   },
+  "unresolved_fields": [],
   "unresolved_filters": [],
   "records": [
     {
@@ -407,7 +408,7 @@ The result has `total`, `field_schema`, `records`, `has_more` and `next_cursor`,
 - **`total` is an estimate.** It can change between pages. Stop on `has_more`.
 - **Dispatch on `field_type`, not `type`.** A status field reads back as `category`, attachment and image both as `file`. A value you read isn't a value you can write back as is, see `tape://docs/field-value-spec`.
 - **A field with no value is left out of the row.** So a misspelled `select_fields` entry looks exactly like an empty field. `record_id` and the other record properties come back on every row and can't be selected.
-- **Check `unresolved_fields`.** It lists each selected field that matched nothing, as `requested` with a `reason`. `no_such_field` means the app has no such field. `empty_on_this_page` means no record on this page has a value. `not_on_records` means a created or last modified field, which a row never carries. `unknown` means the tool couldn't tell, so read the app again before you conclude anything.
+- **Check `unresolved_fields`.** It lists each selected field that matched nothing, as `requested` with a `reason`. `no_such_field` means the app has no such field. `empty_on_this_page` means no record on this page has a value. `not_on_records` means a created or last modified field, which a row never carries. `unknown` means the tool couldn't tell, so read the app again before you conclude anything. An empty list means every selected field was found. A missing key means you selected no fields.
 - **Check `unresolved_filters` before you trust a count.** Tape drops a filter it can't resolve, and you get more records than you asked for, with a matching `total`. Each entry has the filter and a `reason`. `unknown_field` means no such field. `field_type_mismatch` means the filter doesn't fit the field. `duplicate_meta_filter` means a second `app_record_id` filter. An empty list means every filter ran. A missing key means no filter was sent.
 - **`apps:read` is conditional here and never makes the call fail.** The tool uses it only to explain an entry in `unresolved_fields`. Without it, the records still come back in full, and that entry's `reason` is `unknown`.
 - **Calculation fields are readable and filterable**, but no tool writes them.
@@ -446,8 +447,8 @@ Tape serves its reference specifications as MCP resources. A client lists the fi
 `tape-query-records` takes `filters`, a flat list in which every filter must match. There is no OR. Each filter has `field_id`, `type`, `match_type` and `values`.
 
 - Take `type` from the filter specification, not from the app read. It's the coarse filter type of the field. A status field filters as `status`, although the app read reports `category`.
-- `values` holds objects, such as `[{"value": 5}]`. An empty `values` is refused, except for `empty` and `not_empty` on any field and for `completed` and `incomplete` on a status field.
-- Most match types read only the first entry of `values`. The tool refuses several values where only the first would be read. To match any of several values, use `any`.
+- `values` holds objects, such as `[{"value": 5}]`. An empty `values` is refused when the filter needs a value. `empty` and `not_empty` on any field need none, and neither do `completed` and `incomplete` on a status field, `include_active_user`, and date filters that already name the day or period, such as `today`, `current_month` or a `weekday`.
+- Most match types read only the first entry of `values`, and the tool refuses several values for them. One case passes without an error. `equal` with several values on a single category, single user, single relation, created by or last modified by field matches only the first. To match any of several values, use `any`.
 - A `match_type` the field doesn't support is refused.
 - `field_type` is accepted and ignored here. `tape-create-view` and `tape-update-view` require and check it.
 
@@ -468,13 +469,13 @@ The match types depend on the field type.
 | Attachment, image | `equal`, `not_equal`, `contains`, `not_contains`, `starts_with`, `ends_with`, `empty`, `not_empty` |
 | Checklist | `equal`, `not_equal`, `contains`, `not_contains`, `empty`, `not_empty`, `before`, `after`, `on_or_before`, `on_or_after`, `within` |
 
-**Date filters.** A date filter with `values` needs `relative_date_type`. Use `exact_date` for a fixed date, or a relative value such as `num_days_before`. For `within`, send `relative_date_range_type` instead, such as `current_month`, `past_week` or `exact_range`. Without a date type the tool refuses the call, because Tape would refuse the whole read.
+**Date filters.** A filter on a date field needs one more key, unless it's `empty` or `not_empty`. To compare with a day, send `relative_date_type`. Use `exact_date` with the date in `values`, `today` without `values`, or a relative value such as `num_days_before` with `[{"value": {"offset_amount": 7}}]`. For `within`, send `relative_date_range_type` instead, such as `current_month`, `past_week` or `exact_range`, which takes the start in `values` and the end in `end_date`. `on_weekday` takes `weekday`, `in_quarter_of_year` takes `quarter_of_year` and `in_month_of_year` takes `month_of_year`. When `values` holds a date and the date type is missing, the tool refuses the call, because Tape would refuse the whole read. A calculation field that returns a date takes the same keys, with a date sent as `[{"value": {"date": "2026-01-31"}}]`. See [Operand keys](/docs/api/resource/filter#operand-keys) for every value.
 
-**Other operands.** User, created by and last modified by fields accept `include_active_user`, which matches the connected user. Checklist fields accept `entry_property`.
+**Other operands.** User, created by and last modified by fields accept `include_active_user`, which matches the connected user. On a checklist field, `entry_property` names the part of an entry to compare, and it decides which match types work. `title` takes `contains`, `not_contains`, `empty` and `not_empty`. `status` takes only `equal`, with `true` for completed and `false` for open. `assignee` takes `equal`, `not_equal`, `empty` and `not_empty`, and `equal` and `not_equal` also accept `include_active_user`. `due_date` takes all of the checklist match types except `contains` and `not_contains`. Except with `empty` and `not_empty`, it needs `relative_date_type`, or `relative_date_range_type` for `within`, like a date field, but it has no `exact_range`. Without `entry_property`, only `empty` and `not_empty` work, and they test whether the field has any entry.
 
 **Meta filters.** Three filters need no `field_id`. Their `type` carries the name.
 
-- `created_at` and `last_modified_at` take `before`, `after`, `on_or_before` and `on_or_after`. A range is two filters, one per bound.
+- `created_at` and `last_modified_at` take `before`, `after`, `on_or_before` and `on_or_after` with a fixed date or time in UTC, never a relative one. They need no `relative_date_type`. The bound itself is always included, so `after` works like `on_or_after` and `before` like `on_or_before`. A date without a time means 00:00 UTC. To include all of January 31, send `on_or_before` with `2026-01-31T23:59:59.999Z`. A range is two filters, one per bound.
 - `app_record_id` takes the number match types. Only the first `app_record_id` filter runs.
 
 ## Pagination
@@ -484,7 +485,7 @@ The match types depend on the field type.
 - **Ask for a page size with `limit`.** Keep it the same for the whole listing. Without it, the tool uses its default page size.
 - **Continue with `cursor`.** Pass `next_cursor` from the previous page back exactly as received, with the same arguments as before. Omit it for the first page.
 - **Stop when `has_more` is `false`.** `has_more` is `true` exactly when `next_cursor` isn't `null`.
-- **Some listings end on a short page, others on an empty one.** `tape-get-apps`, `tape-query-records` and the comments list of `tape-get-comments` end as soon as a page is short. The other listings can end with one empty page, so a short page doesn't end them.
+- **Two listings can end with one empty page.** That happens in `tape-query-records` and in the comments list of `tape-get-comments` when the last entries fill a page exactly. The other listings normally end without one. A short page isn't always the last one, so go by `has_more`.
 - **A cursor belongs to one listing.** A cursor from another tool, or sent with changed arguments or a different `limit`, is refused.
 
 `tape-get-workspaces` and `tape-get-users` return one list without a cursor. `tape-fetch` returns one item.
@@ -527,7 +528,7 @@ Other errors name their cause.
 - A record or app you may not read answers that it exists but your access doesn't allow this call.
 - `not found` for `404`, with the IDs the call named. Check each ID and that the item still exists.
 - `Tape API rate limit exceeded` for `429`, with the seconds to wait when Tape sends them. See [Rate limits](/docs/mcp/rate-limits).
-- `the Tape API rejected the request` for any other refusal, followed by Tape's reason.
+- `the Tape API rejected the request` for any other refusal, followed by Tape's reason. A personal access token that is wrong, revoked or expired gets this answer too.
 - `Tape failed while handling this request` or `the Tape API could not be reached` for a problem on Tape's side.
 
 ## Next steps

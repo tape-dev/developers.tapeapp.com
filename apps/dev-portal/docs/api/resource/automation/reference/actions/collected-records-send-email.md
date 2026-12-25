@@ -45,7 +45,7 @@ The config matches [`send_email`](/docs/api/resource/automation/reference/action
 | `reply_address` | [template value](/docs/api/resource/automation/dynamic-values) | Reply-to address. Empty when left out. | `["juliet@acme.com"]` |
 | `cc_address` | [template value](/docs/api/resource/automation/dynamic-values) | CC address or addresses. Empty when left out. | `["romeo@acme.com"]` |
 | `bcc_address` | [template value](/docs/api/resource/automation/dynamic-values) | BCC address or addresses. Empty when left out. | `["archive@acme.com"]` |
-| `from_address` | [template value](/docs/api/resource/automation/dynamic-values) | Sender address. Empty when left out. | `["sales@acme.com"]` |
+| `from_address` | [template value](/docs/api/resource/automation/dynamic-values) | Sender address. Works only with your own SMTP account. Left out, Tape uses the user name of that account. Without your own account, Tape ignores it and sends from its own address. | `["sales@acme.com"]` |
 | `from_name` | [template value](/docs/api/resource/automation/dynamic-values) | Sender display name. Empty when left out. | `["Acme Realty"]` |
 | `message_body` | [template value](/docs/api/resource/automation/dynamic-values) | HTML body. Empty when left out. | `["<p>Hello</p>"]` |
 | `smtp_account_id` | integer | ID of the SMTP account to send from. Left out, Tape uses the organization's *default* SMTP account. See [Sender address](/docs/api/resource/email#sender-address). Same ID as `smtp_settings_id` of the [email endpoint](/docs/api/resource/email#sending-an-email). | `812` |
@@ -71,8 +71,9 @@ To find `smtp_account_id`, select the account in this action in the automation e
 - Unlike `send_email`, the schema marks no key as required. Without `record_collection`, Tape saves the action, and validation reports `action_invalid`.
 - A `record_collection` without a matching earlier action fails validation with `action_variable_missing`.
 - Without `to_address`, Tape skips the action when the automation runs. Set `to_address` and `subject` for a useful email.
+- If an email can't be sent, the action stops there. For example, a record without an address in `to_address`, `cc_address` and `bcc_address` fails the action. Records before it already got their email, and records after it get none. To avoid this, remove records without an address first, for example with [`filter_record_collection`](/docs/api/resource/automation/reference/actions/filter-record-collection).
 - Every other address, name and body defaults to empty.
-- Every email an automation sends counts against the organization's shared 24-hour send quota.
+- Your organization has a shared email quota. To send more, use your own SMTP account. See [Sender address](/docs/api/resource/email#sender-address).
 
 ## Requirements
 

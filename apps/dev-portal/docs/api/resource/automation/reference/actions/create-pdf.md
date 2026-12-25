@@ -35,11 +35,11 @@ This action renders an invoice for the current record:
 
 ## Config
 
-Every key is optional. Tape fills in the same defaults as the editor, so a short config still gives a complete action.
+Every key is optional. Tape fills in a default for each missing key, so a short config still gives a complete action. In the editor, a new action can start with other values, for example another page size.
 
 | Property | Type | Description | Example value |
 | --- | --- | --- | --- |
-| `filename` | [template value](/docs/api/resource/automation/dynamic-values) | Name of the generated file. Empty when left out. | `["invoice.pdf"]` |
+| `filename` | [template value](/docs/api/resource/automation/dynamic-values) | Name of the generated file. When it's left out, Tape uses a default name such as `Untitled.pdf`. Tape adds `.pdf` when it's missing and replaces characters that file names can't hold, such as `/`, with `-`. | `["invoice.pdf"]` |
 | `custom_variable_def` | object | The output variable that holds the generated PDF file. Default `{ "custom_type": "single_file", "label": "PDF" }`. | `{ "custom_type": "single_file", "label": "Invoice PDF" }` |
 | `pdf_body` | [template value](/docs/api/resource/automation/dynamic-values) | HTML template for the PDF content. Empty when left out. | `["<h1>Invoice</h1>"]` |
 | `page_size` | enum | Page size. Default `a4`. See [Page sizes](#page-sizes). | `"a4"` |
@@ -52,15 +52,15 @@ Every key is optional. Tape fills in the same defaults as the editor, so a short
 | `page_custom_margin_bottom` | [code value](/docs/api/resource/automation/dynamic-values) | Custom bottom margin. Used only when `page_margins` is `custom_margins`. Empty when left out. | `["20"]` |
 | `page_custom_margin_left` | [code value](/docs/api/resource/automation/dynamic-values) | Custom left margin. Used only when `page_margins` is `custom_margins`. Empty when left out. | `["15"]` |
 | `pdf_header_custom_margin_top` | [code value](/docs/api/resource/automation/dynamic-values) | Custom top margin of the header. Used only when `page_margins` is `custom_margins`. Empty when left out. | `["10"]` |
-| `pdf_footer_custom_margin_bottom` | [code value](/docs/api/resource/automation/dynamic-values) | Custom bottom margin of the footer. Used only when `page_margins` is `custom_margins`. Empty when left out. | `["10"]` |
-| `page_numbers_enabled` | boolean | Whether Tape adds page numbers. Default `false`. | `true` |
+| `pdf_footer_custom_margin_bottom` | [code value](/docs/api/resource/automation/dynamic-values) | Custom bottom margin of the footer. Leave it out and set the position of the footer with `page_custom_margin_bottom`. Empty when left out. | `["10"]` |
+| `page_numbers_enabled` | boolean | Whether the header, footer and body can show page numbers. Default `false`. The number shows where a template holds the reference `{ "kind": "value", "value_type": "pdf", "property": "page_number" }`. Use `page_count` for the number of pages. While the key is `false`, such a reference fails validation with `action_value_missing`. | `true` |
 | `page_number_style` | enum | Numbering style of the page numbers. Default `decimal`. See [Page number styles](#page-number-styles). | `"decimal"` |
 | `page_number_start` | [code value](/docs/api/resource/automation/dynamic-values) | The number of the first page. Empty when left out. | `["1"]` |
 | `header_and_footer_enabled` | boolean | Whether Tape adds the header and footer. Default `false`. | `true` |
-| `pdf_header` | [template value](/docs/api/resource/automation/dynamic-values) | HTML template for the header on the first page. Empty when left out. | `["<p>Acme Inc.</p>"]` |
+| `pdf_header` | [template value](/docs/api/resource/automation/dynamic-values) | HTML template for the header. It shows on every page. When `pdf_header_following_pages_enabled` is `true`, it shows only on the first page. Empty when left out. | `["<p>Acme Inc.</p>"]` |
 | `pdf_header_following_pages_enabled` | boolean | Whether the following pages get their own header. Default `false`. | `false` |
 | `pdf_header_following_pages` | [template value](/docs/api/resource/automation/dynamic-values) | HTML template for the header on the following pages. Empty when left out. | `["<p>Invoice, continued</p>"]` |
-| `pdf_footer` | [template value](/docs/api/resource/automation/dynamic-values) | HTML template for the footer on the first page. Empty when left out. | `["<p>Thank you for your business.</p>"]` |
+| `pdf_footer` | [template value](/docs/api/resource/automation/dynamic-values) | HTML template for the footer. It shows on every page. When `pdf_footer_following_pages_enabled` is `true`, it shows only on the first page. Empty when left out. | `["<p>Thank you for your business.</p>"]` |
 | `pdf_footer_following_pages_enabled` | boolean | Whether the following pages get their own footer. Default `false`. | `false` |
 | `pdf_footer_following_pages` | [template value](/docs/api/resource/automation/dynamic-values) | HTML template for the footer on the following pages. Empty when left out. | `["<p>Acme Inc.</p>"]` |
 | `options_expanded` | boolean | Editor only: whether the advanced options section shows expanded. Default `false`. | `false` |
@@ -89,7 +89,7 @@ Every key is optional. Tape fills in the same defaults as the editor, so a short
 - `narrow`
 - `moderate`
 - `wide`
-- `custom_margins`: uses the four `page_custom_margin_*` values and the header and footer margins.
+- `custom_margins`: uses the four `page_custom_margin_*` values and `pdf_header_custom_margin_top`.
 
 ### Page number styles
 
@@ -131,9 +131,11 @@ The action stores the file in the variable from `custom_variable_def`. A later a
 
 - The defaults are the ones in the [Config](#config) table. Without `custom_variable_def`, the output variable has the label `PDF`.
 - Tape ignores the custom sizes and margins unless `page_size` is `custom_size` or `page_margins` is `custom_margins`.
+- With `custom_size`, send both the width and the height. If one is missing, Tape uses Letter. `page_orientation` has no effect on a custom size.
+- With `custom_margins`, send all four `page_custom_margin_*` values. If one is missing, Tape uses the `normal` margins.
 - Code values for sizes, margins and `page_number_start` must resolve to a number.
 - Tape reads custom sizes and margins in millimeters, so `["210"]` by `["297"]` is A4.
-- The action writes no reliable success entry to the run log. Don't use the log to confirm that the PDF was rendered.
+- The action logs a step. When `filename` is set, the messages of a real run contain the file name and a download link.
 
 ## Requirements
 

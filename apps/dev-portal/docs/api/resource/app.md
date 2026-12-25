@@ -21,7 +21,7 @@ Endpoints that read apps need `apps:read`. Endpoints that change apps need `apps
 <Link id="find-app-and-field-ids" />
 
 :::tip Where do I find the app ID and field IDs?
-In Tape, open the app menu (**Follow, export and more…**) and select **Developer**. It shows the **Workspace ID**, the **App ID** and, for each field, its **Field ID** and **External ID** (the field's slug). Through the API, [Retrieve all available apps](#retrieve-all-available-apps) returns every `app_id`, and [Retrieve a single app](#retrieve-a-single-app) returns the `field_id` and `slug` of every field.
+In Tape, open the app menu (**Follow, export and more…**) and select **Developer**. It shows the **Workspace ID**, the **App ID** and, for each field, its **Field ID** and **External ID** (the field's slug). To see **Developer**, you need **Full access** to the app, or for a form to its data source. A dashboard doesn't have this entry. Through the API, [Retrieve all available apps](#retrieve-all-available-apps) returns every `app_id`, and [Retrieve a single app](#retrieve-a-single-app) returns the `field_id` and `slug` of every field.
 :::
 
 ## The app object
@@ -87,7 +87,7 @@ In Tape, open the app menu (**Follow, export and more…**) and select **Develop
 }
 ```
 
-The list endpoints [Retrieve apps for a workspace](#retrieve-apps-for-a-workspace) and [Retrieve all available apps](#retrieve-all-available-apps) return a preview of each app: the same properties without `fields`, `root_block_id`, `form`, `hide_name` and `hide_name_sidebar_navigation`, and `config` without `icon` and `item_icon`.
+The list endpoints [Retrieve apps for a workspace](#retrieve-apps-for-a-workspace) and [Retrieve all available apps](#retrieve-all-available-apps) return a preview of each app: the same properties without `fields`, `root_block_id`, `form`, `hide_name` and `hide_name_sidebar_navigation`.
 
 | Property | Type | Description | Example value |
 | --- | --- | --- | --- |
@@ -768,7 +768,7 @@ This request copies a contacts app with one field. Everything except `name` is a
 
 | Part of the app | In the copy |
 | --- | --- |
-| Type, description, record name, title settings, form settings and fields | Copied. The app and its fields get new IDs |
+| Type, description, record name, title settings, form settings and fields | Copied. The app and its fields get new IDs. Tape creates new slugs from the name of the app and the labels of the fields, so a field you renamed can have another slug in the copy |
 | Position | In the same workspace, the copy goes after the last app. In another workspace, it keeps the `position` you send if no app there has it. Leave out `position` to put the copy last |
 | Icons | Not copied. To set them, send `config.icon` as `icon` and `config.item_icon` as `item_icon` |
 | Calculation fields | Refused with `400`. Add them afterwards |
@@ -1020,7 +1020,7 @@ To change how a form app is shown and what a person who submits it may see after
 
 **General behavior**
 
-- Send only the properties you want to change.
+- Send only the properties you want to change, with these exceptions. If you send `name` without `item_name`, the record name changes to the new app name too. An existing field you send in `fields` always needs `config.label`, and Tape resets `required`, `always_hidden`, `hidden_if_empty` and some settings of a date field when you leave them out. See [Create and update fields](/docs/api/resource/field/overview#create-and-update-fields).
 - A field in `fields` with a `field_id` updates that existing field. A field without `field_id` creates a new field. Tape adds new fields after the existing ones, in the order of the array.
 - To delete a field, add it to `fields_to_delete` with its `field_id`. This also deletes its values in every record. Entries copied from the app's `fields` property work too.
 - Fields that are in neither array stay unchanged.

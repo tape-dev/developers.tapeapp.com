@@ -79,7 +79,7 @@ The result has `created_count`, `field_schema` and `records`. Each record has th
 - **Confirm the app first.** A record created in the wrong app stays there.
 - **Every record is checked before anything is written.** A refusal means no records were created, not some of them.
 - **For more records than one call takes, the assistant asks you first.** The [rate limit](/docs/mcp/rate-limits) is per user and shared with your other tokens and connected apps.
-- **A status field is required on every record.** Read the app with `tape-fetch` and `type: "app"` before the first write to it.
+- **Every required field needs a value on every record.** A status field is always required. If a value is missing, Tape refuses the whole call and creates no records. Read the app with `tape-fetch` and `type: "app"` before the first write to it.
 - **A field's default value doesn't apply here.** It fills in only when a person creates a record in the Tape app. A field you don't send stays empty.
 - **By default, a created record notifies, fires webhooks and triggers automations**, like one created by hand. Set `silent` only when you asked for a quiet bulk change, because a silent change looks like a bug to whoever finds it. Set `no_webhook` and `no_workflow` only on explicit instruction. Without automations, a record can end up in a state the organization's rules would never produce.
 
@@ -102,7 +102,7 @@ Changes field values on one existing record. This is a partial update. Fields yo
 }
 ```
 
-The result has `field_schema` and the record as it stands after the write. Check its `fields` to confirm what landed.
+The result has `field_schema` and the record as it stands after the write. Check its `fields` to confirm what landed. This example is shortened and leaves out `field_schema`.
 
 ```json
 {
@@ -160,7 +160,7 @@ Tape would accept most of the following and write nothing, clear the field or dr
 - A checklist entry with `due_at_date` and `due_at_time` and no other due key. Send the due date and time as one string in `due_at`.
 - An argument the tool doesn't declare.
 
-On `tape-create-records`, each error names the record's position in `records`.
+On `tape-create-records`, most of these errors name the record's position in `records`. An error about a relation target names the field and the target's ID instead.
 
 ## Values that need care
 
@@ -176,7 +176,7 @@ On `tape-create-records`, each error names the record's position in `records`.
 Both tools answer with the errors described in [Capabilities and errors](/docs/mcp/tools-search-reference#capabilities-and-errors). A refused value names the field, and nothing is written. A wrong case key reads like this:
 
 ```text
-'Title' is not a field of app 90240 (Projects): did you mean 'title'? A field slug matches exactly, and Tape drops a key in the wrong case without an error and writes nothing, so this is refused here instead. Nothing was written.
+Error: 'Title' is not a field of app 90240 (Projects): did you mean 'title'? A field slug matches exactly, and Tape drops a key in the wrong case without an error and writes nothing, so this is refused here instead. Nothing was written.
 ```
 
 ## Next steps

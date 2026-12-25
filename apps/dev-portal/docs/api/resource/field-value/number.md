@@ -101,7 +101,8 @@ The example creates a deal with the "Deal Name" field (ID `1`, type `single_text
 
 - Use the field ID or the field's slug (returned as `external_id` in records) as the key in `fields`.
 - Send the number as a number or as a string, for example `85000` or `"85000.50"`. Tape also accepts `{ "value": 85000 }` or an array with one of these.
-- Tape removes spaces at the start and the end of a string.
+- Tape rounds the number to the `decimals` of the [number field](/docs/api/resource/field/number), unless `decimals` is `null`.
+- Tape removes spaces at the start and the end of a string. A string with only spaces sets the number to `0`.
 
 **Requirements:** `records:edit`. Works with a personal access token, an OAuth access token or a user API key.
 

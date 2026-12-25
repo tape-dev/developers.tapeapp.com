@@ -57,7 +57,7 @@ Test your format strings in the [interactive date-fns playground](https://date-f
 
 Automations run in UTC, and Tape's built-in actions handle this for you. Example: an action that copies a date from one record to another keeps the date and time people see in Tape.
 
-Take care when you set dates in code, for example in **Perform a calculation** or **Execute a script**. The script reads every date string as UTC.
+Take care when you set dates in code, for example in **Perform a calculation** or **Execute a script**. The script reads a date string without an offset as UTC.
 
 Example: a user in Amsterdam (UTC+1 in winter) wants to set a date field to 15:00 local time:
 

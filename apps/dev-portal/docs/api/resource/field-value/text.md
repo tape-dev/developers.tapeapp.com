@@ -34,7 +34,7 @@ The value of a [text field](/docs/api/resource/field/text) is a `string`. For a 
 | `type` | `string` | `"text"` for both text field types. | `"text"` |
 | `field_type` | `string` | `"single_text"` or `"multi_text"`. | `"multi_text"` |
 | `values[].value` | `string` | The text. Plain text for `single_text`, rich text (HTML) for `multi_text`. | `"<p>Registered <b>10</b> months ago.</p>"` |
-| `values[].unformatted_value` | `string` | `multi_text` only. The text without HTML tags. | `"Registered 10 months ago."` |
+| `values[].unformatted_value` | `string` | `multi_text` only. The text without HTML tags. Tape adds no space or line break where a tag was, so the text of two paragraphs runs together. | `"Registered 10 months ago."` |
 
 Each field in a record response also contains the field's `config`. The examples on this page leave it out.
 
@@ -130,6 +130,7 @@ Use the field IDs and slugs of your app. A renamed field keeps its first slug, s
 - Use the field ID or the field's slug (returned as `external_id` in records) as the key in `fields`.
 - Send the text as a string. Tape also accepts `{ "value": "..." }` or an array with one of these.
 - Tape removes spaces at the start and the end of the text.
+- In rich text, Tape keeps common formatting tags, such as `<p>`, `<h1>`, `<ul>`, `<strong>`, `<code>` and `<a>`. It removes tags it doesn't support, such as `<table>` and `<img>`, and returns no error. The only attributes it keeps are `class` and `style`, and `href`, `rel` and `target` on a link.
 - A `single_text` value holds up to 500 characters, a `multi_text` value with rich text up to 150000 characters. A `multi_text` field with the format `"plain"` takes longer values.
 - In a `multi_text` value, a bare URL of a record, an app or a dashboard of Tape becomes a link mention. See [Links to records, apps and dashboards](#links-to-records-apps-and-dashboards).
 

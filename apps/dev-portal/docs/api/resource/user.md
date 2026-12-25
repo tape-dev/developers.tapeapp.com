@@ -57,7 +57,7 @@ The response contains the user, the name of their organization and the `authenti
 }`}
 </ContextCodeBlock>
 
-`phone` and `job_description` appear only when the user has set them.
+`phone`, `short_name` and `job_description` appear only when the user has set them. `short_name` is the **Display name** from the user's profile.
 
 The `authentication` block describes the credential of the request:
 
@@ -113,7 +113,7 @@ Tape takes the organization from your credential. The example lists the users of
 **General behavior**
 
 - The list includes deactivated users. Their `status` is `deactivated`.
-- `phone` and `job_description` appear only when the user has set them.
+- `phone`, `short_name` and `job_description` appear only when the user has set them. `short_name` is the **Display name** from the user's profile.
 
 **Requirements:** `organization:read`. Works with a personal access token, an OAuth access token or a user API key. Guests of the organization can't list its users.
 
@@ -218,7 +218,7 @@ Use this endpoint to send the invitation email to an organization user again.
 
 <EndpointBadge method="POST" url="https://api.tapeapp.com/v1/org/user/{user_id}/resend-invitation" />
 
-Use it to invite a user you created with `skip_invitation`. You can send it more than once.
+Use it to invite a user you created with `skip_invitation`. You can send it more than once, as long as the invitation is pending. If the user has no pending invitation, for example because they already accepted it, the request returns `400`.
 
 <ContextCodeBlock language="shell" title='Request'>
 {`curl -X POST #BASE_URL/v1/org/user/10002/resend-invitation \\

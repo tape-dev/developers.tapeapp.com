@@ -2,7 +2,7 @@
 id: revisions
 title: Revisions
 sidebar_label: Revisions
-description: Every automation edit appends an immutable revision — list and retrieve the version history, and roll a definition back.
+description: Every automation edit adds an immutable revision. List and retrieve the version history, and roll a definition back.
 ---
 
 import EndpointBadge from '@site/src/components/endpoint-badge/endpoint-badge.component'
@@ -10,7 +10,7 @@ import ContextCodeBlock from '@site/src/components/context-code-block/context-co
 
 Use these endpoints to read the version history of an automation and to roll its definition back.
 
-Every change to an automation adds a *revision*: a frozen, unchangeable snapshot of its definition. There is no pointer to an "active version". To [roll back](#roll-back-to-a-revision), retrieve a revision and send its definition back with [`PUT`](/docs/api/resource/automation/manage#update-an-automation).
+Every edit that changes an automation adds a *revision*: a frozen, unchangeable snapshot of its definition. Tape adds no revision when it marks an automation broken. An edit of the description adds a revision that looks like the one before. There is no pointer to an "active version". To [roll back](#roll-back-to-a-revision), retrieve a revision and send its definition back with [`PUT`](/docs/api/resource/automation/manage#update-an-automation).
 
 :::info Which capability do I need?
 Both endpoints need **Read automations** (`automations:read`) and the **Admin** role in the app's workspace. They work with a [personal access token](/docs/api/personal-access-tokens), an [OAuth access token](/docs/api/oauth/overview) or a [user API key](/docs/api/authentication#user-api-key). Each request costs `1x` base credits.
@@ -78,12 +78,13 @@ The response is `{ revision }`.
 
 A revision is a *read* snapshot. Its envelope is wider than the [update](/docs/api/resource/automation/manage) body accepts, so a `PUT` of the whole revision fails with `400`.
 
-The first revision in the list is the current state. Pausing and activating add revisions too. Pick the revision whose `filter` and `actions` you want back.
+The first revision in the list holds the current definition. Read `broken` from the [automation object](/docs/api/resource/automation/reference/object#the-broken-flag), because the value in the revision can be out of date. Pausing and activating add revisions too. Pick the revision whose `filter` and `actions` you want back.
 
 Send back only its definition members: `name`, `trigger`, `filter` and `actions`. The `PUT` needs `automations:edit`. Then [validate](/docs/api/resource/automation/execution#validate-an-automation) the automation: an older definition can point to fields that no longer exist.
 
 - The envelope keys `id`, `automation_id`, `created_at`, `created_at_utc`, `paused` and `broken` aren't writable. The update body rejects unknown keys.
 - A `filter` or action condition with a *collection-change condition* (**Has been added**, **Has been deleted** or **Changed item contains**) has no writable form. Remove it first. See [Filters](/docs/api/resource/automation/reference/filters#v1-limitations).
+- An *empty comparison value* or an *empty nested group* also returns `400`. Older definitions and definitions from the automation editor can hold them. Fill or remove them first.
 - Conditions with `has_changed`, `has_changed_to` and `has_changed_to_any_of` are writable. So are conditions on fields, record metadata, trigger outputs and action outputs.
 - The server-assigned `webhook_url` of a `webhook_received` trigger is on the live automation object, but not in a revision. It never causes a `400` on rollback.
 

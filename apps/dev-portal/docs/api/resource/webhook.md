@@ -276,7 +276,7 @@ Content-type    application/json;charset=utf-8
 User-agent      Tape Webhook
 Content-length  68
 Host            webhook.example.org
-Connection      close
+Connection      keep-alive
 
 {
   "hook_id": 1,
@@ -317,7 +317,7 @@ Content-type    application/json;charset=utf-8
 User-agent      Tape Webhook
 Content-length  68
 Host            webhook.example.org
-Connection      close
+Connection      keep-alive
 
 {
   "hook_id": 1,
@@ -358,7 +358,7 @@ Content-type    application/json;charset=utf-8
 User-agent      Tape Webhook
 Content-length  68
 Host            webhook.example.org
-Connection      close
+Connection      keep-alive
 
 {
   "hook_id": 1,
@@ -399,7 +399,7 @@ Content-type    application/json;charset=utf-8
 User-agent      Tape Webhook
 Content-length  69
 Host            webhook.example.org
-Connection      close
+Connection      keep-alive
 
 {
   "hook_id": 1,
@@ -440,7 +440,7 @@ Content-type    application/json;charset=utf-8
 User-agent      Tape Webhook
 Content-length  70
 Host            webhook.example.org
-Connection      close
+Connection      keep-alive
 
 {
   "hook_id": 1,
@@ -481,7 +481,7 @@ Content-type    application/json;charset=utf-8
 User-agent      Tape Webhook
 Content-length  70
 Host            webhook.example.org
-Connection      close
+Connection      keep-alive
 
 {
   "hook_id": 1,
@@ -521,7 +521,7 @@ Content-type    application/json;charset=utf-8
 User-agent      Tape Webhook
 Content-length  44
 Host            webhook.example.org
-Connection      close
+Connection      keep-alive
 
 {
   "hook_id": 1,
@@ -555,7 +555,7 @@ Respond to every webhook request with a `2xx` status code within 5 seconds. Hand
 Tape sends webhook requests at a limited rate. When many events happen at the same time, requests can arrive with a short delay.
 
 :::caution Can these limits change?
-Yes. Tape can adjust rate limits to balance demand and reliability, also with different limits per pricing plan.
+Yes. Build your handler so that it doesn't depend on a fixed rate.
 :::
 
 ## Next steps

@@ -63,7 +63,7 @@ To create a dashboard or form app, use [Create an app](/docs/api/resource/app#cr
 
 - **Reading** blocks needs at least view access to their app. If a block names an app, view, field, record, user or user group you can't see, the response carries its ID only, never its name.
 - **Writing** needs **Full access** to the app. Without it, a write returns `403`. You must also be able to see everything the write references. A reference you can't see is refused exactly like one that doesn't exist.
-- A personal access token limited to selected apps or workspaces must also select a form's data source. It must also select the source and comparison app of a report it sets or restores. Otherwise Tape refuses the whole request with `404`. A report that keeps its apps can still be edited.
+- To create a field in a form, you also need **Full access** to the form's data source, because the field is created there. Without it, the write returns `400`. A personal access token limited to selected apps or workspaces must then also select that data source. It must also select the source and comparison app of a report it sets or restores. Otherwise Tape refuses the whole request with `404`. A report that keeps its apps can still be edited.
 - Only credentials that act as a user can read or write blocks. That is a personal access token, an OAuth access token or an existing user API key. Automation API keys are refused with `400`, for reads too.
 - People can edit the same dashboard, form or record layout in Tape at the same time. The last write wins, unless you send `if_version`. See [Change blocks safely](#change-blocks-safely).
 
@@ -145,7 +145,7 @@ To create a dashboard or form app, use [Create an app](/docs/api/resource/app#cr
 **General behavior**
 
 - Everything except the type payload and `rules` is read-only. A write that sends a read-only key is refused with `read_only_key`. Nothing is dropped silently.
-- A payload holds the block's content at its top level and its presentation in a `style` object, for example `{ "type": "text", "text": { "rich_text": […], "style": { "color": "blue", "alignment": "center" } } }`. The report block is the exception. Its data binding is at the top level, followed by `comparison`, `benchmark_line` and `style`.
+- A payload holds the block's content at its top level and its presentation in a `style` object, for example `{ "type": "text", "text": { "rich_text": […], "style": { "color": "blue", "alignment": "center" } } }`. The report block is the exception. Its data binding is at the top level, followed by `comparison` and `style`.
 - A style key that was never set is left out of reads and follows the app's default. A value that was set is returned, even when it equals the default.
 - If you read a payload and write it back unchanged, nothing changes.
 - Tape doesn't clean up after a write. A write that would leave a column list with a single column, or a column without a block, is refused. Tape only rebalances column widths and keeps a details panel as the last child of its root.
@@ -303,7 +303,7 @@ Blocks carry `rules`, which show or hide the block depending on a condition. Thi
 ```
 
 - A rule reads as `{ rule_id, disabled, always_apply, filter, actions, is_broken }`. Conditions carry a `condition_id` and actions an `action_id`. Tape generates these IDs, so a new rule sends none of them.
-- Condition types are `field` (`field_id`, `match_type`, `values`), `group` (`operator`, `conditions`), `current_user`, `record_state` and `device`. Every condition except a group needs a `match_type`.
+- Condition types are `field` (`field_id`, `match_type`, `values`), `group` (`operator`, `conditions`), `current_user`, `record_state` and `device`. An entry of `values` is `{ "type": "option", "option_id": 1 }`, or `{ "type": "field", "field_id": 964967 }` to compare with another select or status field of the same record. Every condition except a group needs a `match_type`.
 - A `current_user` condition takes the `match_type` `is_any_of` or `is_none_of` and a list of `targets`. A target is `{ "type": "user", "user_id": 12 }`, `{ "type": "user_group", "user_group_id": 3 }` or `{ "type": "role", "role": "guests" }`. The roles are `workspace_admins`, `workspace_members`, `guests` and `visitors`.
 - A `record_state` condition takes the `match_type` `is` or `is_not` and the `value` `during_creation` or `after_creation`. It works in record layouts only.
 - A `device` condition takes the `match_type` `is` or `is_not` and the `value` `desktop` or `mobile`.
@@ -324,7 +324,7 @@ Colors (`style.color`) are `default`, `gray`, `brown`, `orange`, `yellow`, `gree
 
 | Type | Main keys | Can be created | Children |
 | --- | --- | --- | --- |
-| `dashboard`, `form`, `record_layout` | `style.page_width`, `style.small_text`, `style.default_column_gap`, `style.floating_table_of_contents`. Form adds `data_source_app_id` and `submit_button_block_id` (read-only). Record layout adds `references_block_id` (read-only), `comments`, `activity`, `templates` (whether the record shows record templates), `references_display`, `style.record_width` | No (roots) | Content blocks |
+| `dashboard`, `form`, `record_layout` | `style.page_width`, `style.small_text`, `style.default_column_gap`, `style.floating_table_of_contents`. Form adds `data_source_app_id` and `submit_button_block_id` (read-only). Record layout adds `references_block_id` (read-only), `comments`, `activity`, `templates` (whether the record shows record templates), `references_display` (`always_shown`, `shown_after_creation`, `off`), `style.record_width` (`default`, `wide`, `extra_wide`). `style.page_width` is `small`, `medium` or `wide` on a form and `medium` or `full` on a record layout. On a dashboard, `full` uses the whole width and every other value shows the standard width | No (roots) | Content blocks |
 | `text`, `heading_1` … `heading_4` | `rich_text`, `style.color`, `style.alignment` (`left`, `center`, `right`) | Yes | None |
 | `toggle` | `rich_text` (the title), `style.color`, `style.heading` (`heading_1` … `heading_4`). See [Toggle](#toggle) | Yes | Content blocks, may be empty |
 | `section` | `title`, `style.icon`, `style.heading`, `style.bold_title`, `style.border`, `style.color`, `style.wrap_title`, `style.default_state`. See [Section](#section) | Yes | Content blocks except a `section`, may be empty |
@@ -339,30 +339,31 @@ Colors (`style.color`) are `default`, `gray`, `brown`, `orange`, `yellow`, `gree
 | `details_panel` | None, send `"details_panel": {}`. See [Details panel](#details-panel) | Yes, in a record layout's desktop tree | Content blocks, may be empty |
 | `divider` | [Size keys](#size-keys) | Yes | None |
 | `table_of_contents` | `style.color`, `style.include_tabs`, `style.include_questions`. See [Table of contents](#table-of-contents) | Yes | None |
-| `image` | `image` (required), `caption`, `filename`, `link`, [size keys](#size-keys) and alignment keys | Yes | None |
+| `image` | `image` (required), `caption`, `filename`, `link` (`{ url, title, icon }` or `{ app_id, title, icon }`), `style.aspect_ratio` (width divided by height), [size keys](#size-keys) and alignment keys | Yes | None |
 | `embed` | `url` (required, `http` or `https`), `caption`, [size keys](#size-keys) and alignment keys | Yes | None |
 | `link` | Exactly one of `url`, `app_id`, `record_id`. `title`, `icon`, `style.color` | Yes | None |
 | `app_link` | Exactly one of `app_id`, `record_id`. `show_create_record_button`, `style.color` | Yes | None |
 | `field` | `field_id`, or `create` instead. `display`, `label`, `sync_with_field`, `top_description`, `bottom_description`, `style` | Yes | None |
-| `report` | `report_type`, `app_id`, `view_id`, `field_id`, `aggregation`, groupings, `comparison`, `benchmark_line`, `title`, `caption`, `ignore_record_permissions`, `style` (with [size keys](#size-keys) and `alignment`) | Yes | None |
+| `report` | `report_type`, `app_id`, `view_id`, `field_id`, `aggregation`, groupings, `comparison`, `title`, `caption`, `ignore_record_permissions`, `style` (with [size keys](#size-keys) and `alignment`) | Yes | None |
 | `reference`, `references` | `relation_field_id`, `relation_app_id`, `display`, `label`, descriptions, `style` | Yes | None |
-| `submit_button` | `label`, `color` | No (created with the form) | None |
+| `submit_button` | `label`, `color` (without the `_background` forms) | No (created with the form) | None |
 
 **Images.** An image is `{ "type": "external", "external": { "url": "https://…" } }`, or an uploaded file `{ "type": "file_upload", "file_upload": { "id": "temporary-file-…" } }` with the handle from the [file upload](/docs/api/resource/file). An external image needs an `https` URL. Tape copies an uploaded image into its own storage. Reads then return `{ "type": "file", "file": { "url": "…" } }`, which a write accepts only unchanged.
 
 **Links.** Link targets must be in your organization and visible to you. To move a link to another kind of target, clear the old one in the same request, for example `{ "record_id": 180528169, "app_id": null }`.
 
-**Column widths.** The columns of a list divide its width in proportion to their `width_ratio`. In a new column list, columns sent without a ratio share equally whatever the given ratios leave of 1. When a column leaves a list, its ratio goes to the remaining columns in equal parts. When a column joins a list or is restored, every column of that list gets an equal share. If you create columns in an existing list, send a ratio for all of them or for none of them.
+**Column widths.** The columns of a list divide its width in proportion to their `width_ratio`. In a new column list, columns sent without a ratio share equally whatever the given ratios leave of 1. When a column leaves a list, its ratio goes to the remaining columns in equal parts. When you move or restore a column into a list, every column of that list gets an equal share. If you create columns in an existing list, send a ratio for all of them or for none of them. Without ratios, every column of the list gets an equal share. With ratios, the new columns keep theirs and the other columns stay unchanged.
 
 **Field blocks.** A field block shows one field. In a form, it must be a field of the form's data source. In a record layout, it must be a field of the layout's app. A tree holds at most one block per field.
 
-- `display` is `required`, `always_shown`, `hidden_if_empty`, `shown_after_creation`, `view_only` or `always_hidden`. Date fields add `require_time` and `require_end_date`. Calculation fields and fields that Tape fills in, such as created on or unique ID, take neither `required` nor `view_only`. Fields that Tape fills in don't take `hidden_if_empty` either, and a checklist can't be `required`.
+- `display` is `required`, `always_shown`, `hidden_if_empty`, `shown_after_creation`, `view_only` or `always_hidden`. Date fields add `require_time`, and `range_date` fields also `require_end_date`. Calculation fields and fields that Tape fills in, such as created on or unique ID, take neither `required` nor `view_only`. Fields that Tape fills in don't take `hidden_if_empty` either, and a checklist can't be `required`.
 - Instead of `field_id`, send `create: { field_type, config }` to create the field and its block in one atomic write. It takes the same field definitions as [Update an app](/docs/api/resource/app#update-an-app). The field is created in the form's data source or in the record layout's app.
 - While `sync_with_field` is on, the block follows its field. It is `required` exactly when the field is, and it uses the field's name as its label, plus the field's icon and date requirements. A write that contradicts the field is refused with `invalid_combination`. A new field block has `sync_with_field` on in a record layout and off in a form.
 - Turning `sync_with_field` on or off copies the field's current label, icon, date requirements and display into the block, for every key the request doesn't send. To keep a display such as `view_only`, send it in the same request.
 - For every other key a request leaves out, a new field block gets what the Tape app gives it. It is `required` when the field is, `shown_after_creation` for a field that Tape fills in, and `always_shown` otherwise.
 - Style keys are grouped by what they shape, the look, the label, the input, and the display options of each field type. A style key is accepted only for field types that have it. See [Style keys of a field block](#style-keys-of-a-field-block).
 - The placeholder and the tooltip are style keys of the field block, not settings of the field. See [Placeholder and tooltip](#placeholder-and-tooltip).
+- `top_description` and `bottom_description` show only while `style.show_top_description` and `style.show_bottom_description` are `true`. Both are off by default.
 - Deleting a field block never deletes its field. To delete a field, use [Update an app](/docs/api/resource/app#update-an-app).
 - The desktop tree of a database app's main record layout keeps a block for every field, and each of them follows its field. There, field blocks can't be deleted, and `sync_with_field: false` is refused. The block of a field that no longer exists can be deleted there.
 - A block whose field no longer exists can still be updated, moved or deleted while it keeps its `field_id`. Reads report it in `validation_issues` with the code `not_found`.
@@ -375,16 +376,26 @@ Colors (`style.color`) are `default`, `gray`, `brown`, `orange`, `yellow`, `gree
 - A grouped report also takes `group_by_period`, `group_sorting` and more. See [Grouping and sorting of reports](#grouping-and-sorting-of-reports).
 - `field_id` names the field the aggregation reads. A `count`, or a report without `aggregation`, that has no `field_id` reads the app's primary field, as a new report in the Tape app does. The aggregations `sum`, `avg`, `median`, `min` and `max` are refused without `field_id`, and so is every list or chart that ends up without a field.
 - A list or a chart needs `group_by_field_id`. A number report compared with `data` needs `comparison.app_id` and `comparison.field_id`, and one compared with a `value` needs `comparison.value`.
+- `comparison` takes `type` (`none`, `value`, `data`), `value`, `direction` (`default` measures the report's number against the comparison value, `reverse` the other way round), `difference_display` (`absolute`, `percent_change`, `percent_ratio`), `app_id`, `view_id`, `field_id` and `aggregation`.
 - `view_id` must name a team view, not a private view.
 - By default, a report counts only the records each viewer may see. With `ignore_record_permissions` set to `true`, it counts every record of its view for everyone. This needs **Full access** to the app and workspace admin rights in its workspace, and also in the workspace of the comparison app if the report has one.
 - Tape checks these rights again when the report is restored, or when a write changes what the report reads or computes, such as its app, view, fields, aggregation or comparison. To make such a change without the rights, send `"ignore_record_permissions": false` in the same request. A new title or a move needs no extra rights.
 - A report created through the API gets what the Tape app gives a new report for every key the request leaves out. Examples are a `medium` title size, the comparison settings, and a chart's labels and colors. It reads back with them. A key the request sends is kept.
+- `style.title_size` is `no_title`, `small`, `medium` or `large`, and `style.border` is `none`, `default`, `light` or `soft`.
+- `style.number` shapes the numbers of a number report and of a `list`. It takes `format` (`default`, `currency`, `compact`), `use_conditional_style`, and `positive`, `negative` and `neutral`. Each of these three takes `color` (a color name without the `_background` form), `icon`, `unit_location` (`auto`, `none`, `prefix`, `suffix`), `unit_label`, `show_placeholder` and `placeholder`. With `use_conditional_style` set to `true`, the color, icon and unit follow the value, `positive` above zero, `negative` below zero and `neutral` at zero. Otherwise those of `positive` apply. A number report also takes `alignment` (`left`, `center`, `right`), `size` (`text`, `heading_1`, `heading_2`, `heading_3`, `number_1`, `number_2`) and `precision` (`auto` or a whole number of decimals).
+- `style.grouped` shapes lists and charts. Both take `precision`, `hide_empty_groups`, `show_others_group` and `show_group_icon`. A list adds `show_total_group`. Charts add `format`, `unit_location`, `unit_label`, `data_labels` (`none`, `show_values`, `show_percentages`, `show_group_names`), `group_color` (`multi_color_light`, `multi_color_solid`, `category_option_color` or a color name such as `blue`) and `hide_legend`. A doughnut chart adds `show_total_label`. Bar and line charts add `hide_axes`, `show_grid`, `show_axes_label`, `x_axis_label` and `y_axis_label`.
+- `style.bar_chart` takes `orientation` (`vertical`, `horizontal`) and `sub_group_display` (`side_by_side`, `stacked`, `stacked_normalized_percent`). `style.line_chart` takes `begin_at_zero`, `x_axis_begin_at_zero` and `smooth_lines`.
 
-**Reference blocks.** `reference` and `references` show the records of another database that point at the open record through a relation field. They sit in record layouts only. `relation_field_id` must be a relation field of another app that targets this app, and `relation_app_id` is that other app.
+**Reference blocks.** `reference` and `references` show the records of another database that point at the open record through a relation field. They sit in record layouts only. `relation_field_id` must be a relation field of another app that targets this app, and `relation_app_id` is that other app. When you create either block, `relation_field_id` is required. Leave out `relation_app_id` and Tape fills it in.
 
 - `reference` shows the references of one relation field. `references` shows several, grouped by relation or by date (`style.grouping`, `reference` or `date`).
 - `style.hide_new_references` decides whether `style.enabled_references` limits what a `references` block shows. Unset or `false`, the block shows every reference. With `true`, it shows only the ones listed in `enabled_references`, and none when that list is empty.
-- `style.hide_new_date_groups` and `style.visible_date_groups` work the same way for the date groups.
+- `style.hide_new_date_groups` and `style.visible_date_groups` work the same way for the date groups. `visible_date_groups` lists `future`, `not_set` or a month such as `2027_01`.
+- An entry of `style.enabled_references` is `{ app_id, relation_field_id }`. `style.date_fields` picks the date field per app with `{ app_id, field_id }`.
+- `style.reference_sort` (`manual`, `alphabetic`, `reverse_alphabetic`) orders the relation groups, and `style.date_group_sort` (`newest_first`, `oldest_first`) the date groups. `style.reference_group_sorts` (`[{ relation_field_id, field_id, direction }]`) and `style.date_group_sorts` (`[{ date_group, field_id, direction }]`, with `future` or `past`) sort the records inside a group. `direction` is `asc` or `desc`.
+- `style.show_empty_sections` set to `true` also shows relation groups without records. `style.hide_app_icon` hides the app icons.
+- `sync_label` set to `true` on the references block of a record layout (`references_block_id`) keeps Tape's default label.
+- `style.cardinality_limit` (`single` or `multi`) on a `reference` block sets whether people can pick one record or several.
 
 ### Toggle {#toggle}
 
@@ -490,7 +501,7 @@ A section shows its icon and title in a head row with a chevron that shows or hi
 | `title` | Rich text. A new section needs one, `[]` for an empty title. An update can't clear it with `null`, so send `[]`. |
 | `style.icon` | An icon, as above. |
 | `style.heading` | `heading_1` … `heading_4`, `small` or `text`. Without it, the title takes Tape's default style, which is text today. |
-| `style.bold_title` | `true` or `false`. Unset, the title shows in bold. `false` shows in bold only the text that is `bold` itself. |
+| `style.bold_title` | `true` shows the whole title in bold. `false` shows in bold only the text that is `bold` itself. Unset, the whole title shows in bold, unless a part of its text is `bold` itself. Then only that part does. |
 | `style.border` | `none`, `divider`, `soft`, `light` or `default`. Unset means `none`. `divider` draws a line below the head row, and `soft`, `light` and `default` frame the whole section. |
 | `style.color` | A color. A background color fills the whole section. |
 | `style.wrap_title` | `false` cuts a title that's too long for one line. Unset means `true`. On a phone the title wraps in any case. |
@@ -530,7 +541,7 @@ A section shows its icon and title in a head row with a chevron that shows or hi
 
 - The bullet and the number aren't part of the block. Tape works them out when it shows the list, from the order of the items and their `style.list_format`. Reads don't return them and no write sets them.
 - Numbered items that follow each other in the same parent count from 1. Any other block between them starts a new count. `style.list_start_index` is the item's number, and the items behind it continue from it.
-- Without `style.list_format`, the nesting decides the style. Numbered items go numbers, then letters, then roman numerals. Bulleted items go disc, then circle, then square.
+- A `style.list_format` also applies to the items behind it, until another item sets its own or another block ends the list. A numbered format also applies to every level of numbered items nested in it, a bullet only to its own level. Where no format applies, the nesting decides the style, and only items nested in an item of the same type count. Numbered items go numbers, then letters, then roman numerals. Bulleted items go disc, then circle, then square.
 - The space between two list items is the smallest one. An item's own `style.spacing_bottom` shows once it's the last item of its list.
 - Each type takes its own keys. `style.list_start_index` on a bulleted item is refused with `unknown_key`, and `style.list_format` takes only the values of its own type.
 - A block never changes its type. To turn a `text` block into a list item, create the list item with the text, move the blocks you want inside it, then delete the old block.
@@ -598,18 +609,18 @@ A field block takes these style keys under `field.style`. A key is accepted only
 | Group | Style keys |
 | :-- | :-- |
 | Look | `color`, `style_preset` (`raised`, `filled`, `outlined`, `borderless`, `custom`), `size` (`small`, `default`, `large`, `extra_large`, `extra_extra_large`; `small` for user, select and status fields only), `length` (`short`, `medium`, `long`, `extra_long`), `icon`, `show_icon`, `wrap_text` |
-| Label | `label_position` (`none`, `icon_only`, `top`, `left`, `right`), `label_width` (width of the label column), `label_size`, `label_style`, `responsive_label_position`, `mobile_label_position`, `label_wrap` (wrap long labels), `label_uppercase` |
-| Input | `input_style` (`minimal`, `raised`, `filled`, `outlined`, `borderless`), `active_style`, `active_color`, `tooltip`, `tooltip_text`, `placeholder`, `placeholder_text`, `placeholder_icon`, `show_top_description`, `show_bottom_description` |
+| Label | `label_position` (`none`, `icon_only`, `top`, `left`, `right`), `label_width` (width of the label column), `label_size` (`small`, `default`, `small_question`, `medium_question`, `large_question`), `label_style` (`light`, `normal`, `solid`, `strong`), `responsive_label_position` (`auto`, `top`, `left`, `right`, `icon_only`), `mobile_label_position` (`auto`, `top`, `left`, `right`, `icon_only`, `none`), `label_wrap` (wrap long labels), `label_uppercase` |
+| Input | `input_style` (`minimal`, `raised`, `filled`, `outlined`, `borderless`), `active_style` (`light`, `solid`, `strong`, `glow`), `active_color` (`black`, `accent`, `brown`, `yellow`, `orange`, `green`, `blue`, `purple`, `pink`, `red`), `tooltip`, `tooltip_text`, `placeholder`, `placeholder_text`, `placeholder_icon`, `show_top_description`, `show_bottom_description` |
 | Text | `text_layout` (`default`, `code`) |
-| Select | `category_show_option_icons`, `category_layout` (`dropdown`, `inline`, `buttons`, `list`, `checkbox`), `category_dropdown_style` |
-| People | `user_layout`, `user_style`, `user_collapse_chips`, `user_member_visibility` |
-| Files | `attachment_layout`, `attachment_show_large_drop_zone`, `attachment_default_for_paste`, `image_card_size`, `image_card_fit` |
-| Location | `location_show_map`, `location_map_height` |
-| Phone, email, link | `phone_hide_labels`, `phone_hide_icon`, `email_hide_labels`, `email_hide_icon`, `link_layout`, `link_hide_labels`, `link_hide_icon` |
-| Date | `date_format`, `date_time_format` (`auto`, `hours_12`, `hours_24`) |
-| Number | `number_colors` (`{ enabled, static_color, rules: [{ rule_id, color, value, comparison }] }`) |
-| Relation | `relation_layout` (`cards`, `list`, `dropdown`), `relation_card_layout`, `relation_dropdown_layout`, `relation_dropdown_size`, `relation_dropdown_style`, `relation_allow_link`, `relation_allow_unlink`, `relation_allow_create`, `relation_open_records_in` (`center_peek`, `side_peek`, `full_page`), `relation_load_limit` (`5`, `10`, `25`, `50`, `100`), `relation_picker_sorting`, the `relation_hide_…` and `relation_show_…` switches, and the display lists per app, `relation_list_display`, `relation_cards_display`, `relation_dropdown_display`, `relation_picker_display` and `relation_nested_picker_display` (`[{ app_id, visible_field_ids, field_order }]`). Each entry of `relation_nested_picker_display` also needs `relation_field_id`. The list, cards and dropdown displays also take `full_line_field_ids` |
-| Checklist | `checklist_display` (`{ sort_property, sort_direction, display_completed, assignee_filter, assignee_user_ids, assignee_includes_current_user, shown_properties }`) |
+| Select | `category_show_option_icons`, `category_layout` (`dropdown`, `inline`, `buttons`, `list`, `checkbox`), `category_dropdown_style` (`badges`, `text_only`). For `checkbox`, `category_checkbox_caption_text` and `category_checkbox_caption_icon` set the caption. They sit directly under `field`, not under `style` |
+| People | `user_layout` (`dropdown`, `chips`), `user_style` (`badges`, `avatar_only`), `user_collapse_chips`, `user_member_visibility` (`all`, `compact`, `one_row`, `two_rows`, `three_rows`) |
+| Files | `attachment_layout` (`gallery`), `attachment_show_large_drop_zone`, `attachment_default_for_paste`, `image_card_size` (`small`, `medium`, `large`, `full`), `image_card_fit` (`cover`, `contain`) |
+| Location | `location_show_map`, `location_map_height` (`small`, `medium`, `large`, `extra_large`) |
+| Phone, email, link | `phone_hide_labels`, `phone_hide_icon`, `email_hide_labels`, `email_hide_icon`, `link_layout` (`url`, `mention`, `bookmark`), `link_hide_labels`, `link_hide_icon` |
+| Date | `date_format` (`auto`, `full_date`, `long_date`, `short_date`, `numeric`, `relative`, `slash_month_day_year`, `slash_day_month_year`, `dot_day_month_year`), `date_time_format` (`auto`, `hours_12`, `hours_24`) |
+| Number | `number_colors` (`{ enabled, static_color, rules: [{ rule_id, color, value, comparison }] }`), also for calculation fields. `comparison` is `if_value_greater_than`, `if_value_greater_than_or_equal`, `if_value_smaller_than`, `if_value_smaller_than_or_equal`, `if_value_equals` or `if_value_not_equal`. With `enabled` set to `true`, the first matching rule decides the color. Otherwise `static_color` applies. All colors take the color names without the `_background` forms |
+| Relation | `relation_layout` (`cards`, `list`, `dropdown`), `relation_card_layout` (`compact`, `list`, `two_columns`, `three_columns`, `four_columns`, `five_columns`), `relation_dropdown_layout` (`relation`, `select`), `relation_dropdown_size` (`default`, `small`), `relation_dropdown_style` (`badges`, `text_only`), `relation_allow_link`, `relation_allow_unlink`, `relation_allow_create`, `relation_open_records_in` (`center_peek`, `side_peek`, `full_page`), `relation_load_limit` (`5`, `10`, `25`, `50`, `100`), `relation_picker_sorting`, the `relation_hide_…` and `relation_show_…` switches, `relation_wrap_all_fields`, `relation_list_show_record_info`, `relation_dropdown_select_show_record_icon`, and the display lists per app, `relation_list_display`, `relation_cards_display`, `relation_dropdown_display`, `relation_picker_display` and `relation_nested_picker_display` (`[{ app_id, visible_field_ids, field_order }]`). Each entry of `relation_nested_picker_display` also needs `relation_field_id`. The list, cards and dropdown displays also take `full_line_field_ids` |
+| Checklist | `checklist_display` (`{ sort_property, sort_direction, display_completed, assignee_filter, assignee_user_ids, assignee_includes_current_user, shown_properties }`). A write replaces the whole object, so send every key. `sort_property` is `manual`, `status`, `priority`, `title`, `access`, `due_date`, `assignee`, `last_modified_on` or `created_on`, `sort_direction` is `asc` or `desc`, `display_completed` is `none`, `past_day`, `past_week`, `past_month` or `all`, and `assignee_filter` is `all`, `unassigned`, `assigned` or `specific_users`. `shown_properties` holds `true` or `false` for `status`, `priority`, `access`, `due_date`, `assignee`, `description`, `links` and `files` |
 
 This request wraps long labels and gives the input an outline:
 
@@ -664,9 +675,10 @@ A category field and a status field show as a dropdown on a form or record layou
 A grouped report takes these keys next to `group_by_field_id`:
 
 - `group_by_period` is `day`, `week`, `month`, `year`, `quarter`, `weekday`, `quarter_of_year` or `month_of_year`. It applies when the report groups by a date field or by a calculation whose result is a date. On any other grouping, every period except `day` is refused. `sub_group_by_period` refuses `day` there too.
-- A report can group by a calculation field only if its result is a date.
+- A report can group by a select, status, user, relation or date field, and by created by, last modified by, created on and last modified on. It can group by a calculation field only if its result is a date.
+- `group_by_status_means_completed` set to `true` groups a status field by completed and not completed instead of by status. `sub_group_by_status_means_completed` does the same for the second grouping.
 - `sub_group_by_field_id` and `sub_group_by_period` add a second grouping.
-- `group_limit` with `group_limit_direction` (`top` or `bottom`) sets how many groups the report keeps, and from which end.
+- `group_limit` with `group_limit_direction` (`top` or `bottom`) sets how many groups the report keeps. `top` keeps the groups with the highest values, `bottom` the ones with the lowest. `group_sorting` orders the kept groups and doesn't change which ones are kept.
 - `include_empty_records` sets whether records without a value form a group.
 - `group_sorting` sets the order of the groups. It is `date_asc`, `date_desc`, `category_option_position`, `category_label_alphabetical`, `category_label_reverse_alphabetical`, `user_name_alphabetical`, `user_name_reverse_alphabetical`, `aggregation_value_asc` or `aggregation_value_desc`.
 
@@ -784,7 +796,7 @@ Read the block again and decide whether to retry.
 
 - `if_version` in a batch is compared with the version the block had when the batch started. One stale version refuses the whole batch.
 - [Delete a block](/docs/api/resource/block/delete-a-block) takes no `if_version`. To delete a block only if it didn't change, use the `delete` command of a batch.
-- `if_version` covers that one block, not the blocks inside it. To delete a block only if nothing in it changed, send one batch that deletes the block and every block below it, each with its own `if_version`. Deleting a block that an earlier command already deleted changes nothing.
+- `if_version` covers that one block, not the blocks inside it. To delete a block only if nothing in it changed, send one batch that deletes the block first and then every block below it, each with its own `if_version`. If a block below it is deleted first, restoring the block later brings it back without that one. Deleting a block that an earlier command already deleted changes nothing.
 - The `409` comes only if the stale version is the first problem Tape finds. A request that is also wrong in another way returns `400` first.
 
 ## Errors

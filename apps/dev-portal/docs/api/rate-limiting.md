@@ -17,7 +17,7 @@ Handle `429` responses and slow down your following requests. After a `429`, wai
 A common pattern is one or more queues for pending requests. Keep sending from the queue as long as Tape doesn't respond with `429`.
 
 :::caution Rate limits may change
-Tape plans to adjust rate limits to balance demand and reliability. Tape may also introduce distinct rate limits for organizations on different pricing plans.
+Build your integration so that it reads the rate limit headers instead of relying on fixed numbers.
 :::
 
 ### Rate limit credits
@@ -27,13 +27,14 @@ Tape enforces rate limits with credits:
 - Each user has 2,000 credits per minute. After the minute, the credits refill.
 - A request costs 10 credits by default. Expensive requests cost more, for example creating a record or creating, updating or deleting an app. Some endpoint pages list their cost. The `X-Retry-Cost` header shows the cost of every request.
 - All credentials of a user share the same budget: the user API key, every [personal access token](/docs/api/personal-access-tokens) they own, and every app or MCP client they connected with [OAuth](/docs/api/oauth/overview). More tokens don't mean more throughput.
+- Each automation run has its own budget. A script that sets its own credential with `tape.setApiKey()` uses the budget of that user instead, in every run. If such a script gets `429`, remove your own credential where the [automation API key](/docs/api/authentication#automation-api-key) is enough.
 - A request that authenticates but lacks a capability, or falls outside a token's content access, still costs credits. Tape checks both after rate limiting.
 
 Coming from the [Podio API](/docs/guide/api/coming-from-podio)? Tape counts credits per minute, not calls per hour.
 
 ### Rate limit headers
 
-Tape sends rate limit headers *with every response*. Use them to slow down before you hit the limit. These are the response headers of a valid request:
+Tape sends rate limit headers with every response, unless the request fails authentication or names an unknown path. Use them to slow down before you hit the limit. These are the response headers of a valid request:
 
 ```http
 HTTP/1.1 200 OK
@@ -87,7 +88,7 @@ Need more credits per time interval, for example for a large partner integration
 
 ## Size limits
 
-Tape limits the size of some parameters. A request above a limit returns HTTP status `400` with the error code `validation`. The `error_message` property says which limit applies.
+Tape limits the size of some parameters and of uploaded files. A request above a limit usually returns HTTP status `400` with an error code such as `validation`, `input_validation` or `bad_request`. An uploaded file that is too large returns `413` with `payload_too_large`. The `error_message` property says which limit applies.
 
 Stay below the size limits in your integration. Add test data with deliberately large parameters to your test suite to check that you handle the errors.
 

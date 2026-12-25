@@ -41,8 +41,8 @@ A customer opens the weblink to confirm the installation date of their solar sys
 | --- | --- | --- | --- |
 | `join_type` | enum | How this page joins a page that an earlier action displayed. Default `add_below`. See [Join types](#join-types). | `"add_below"` |
 | `fullscreen` | boolean | Shows the page in fullscreen. Kept only when you set it. | `false` |
-| `remove_branding` | boolean | Removes the Tape branding from the page. Kept only when you set it. | `true` |
-| `webpage_body` | [template value](/docs/api/resource/automation/dynamic-values) | HTML body of the page. Empty when left out. | `["<h1>Thanks</h1>"]` |
+| `remove_branding` | boolean | `true` removes the Tape branding from the page, `false` shows it. It has no default, so always set it. | `true` |
+| `webpage_body` | [template value](/docs/api/resource/automation/dynamic-values) | HTML body of the page. When left out, Tape skips the action. | `["<h1>Thanks</h1>"]` |
 
 In the editor, `fullscreen` is **Fullscreen** and `remove_branding` is **Remove Tape info**.
 
@@ -60,8 +60,8 @@ Tape rejects any other value with `400`.
 
 - No key is required. Tape saves the action with an empty config.
 - Without `join_type`, Tape uses `add_below`, the same value the editor sets.
-- Without `webpage_body`, the page is empty.
-- `fullscreen` and `remove_branding` come back on read only when you set them.
+- Without `webpage_body`, or with a body that has neither text nor a reference, Tape skips the action. An image alone isn't enough. If no other action shows a page or redirects the person, and the run succeeds, they see a standard thank-you message.
+- `fullscreen` and `remove_branding` come back on read only when you set them. When a run shows several pages together, the settings of the page displayed last apply to all of them.
 - Without the `weblink_clicked` trigger, validation reports the [broken reason](/docs/api/resource/automation/reference/errors#broken-reason-codes) `action_invalid`.
 - References in `webpage_body` that don't resolve show up as broken reasons when you validate.
 

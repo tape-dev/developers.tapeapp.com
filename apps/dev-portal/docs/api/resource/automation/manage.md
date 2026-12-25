@@ -55,10 +55,11 @@ The response is `201` with the new automation.
 
 **General behavior**
 
+- Only database apps can have automations. A dashboard or a form returns `400`.
 - A new automation starts *paused and not broken*: a valid draft that you finish and then [activate](#activate-an-automation).
 - Node IDs inside `filter` and `actions` are optional. Tape creates them when you leave them out.
 - `description` and `trigger` don't accept `null` here, unlike in [update](#update-an-automation).
-- Tape checks create and update bodies against a *closed schema*. Any top-level property that isn't in the table below returns `400`. So does an unknown key inside a trigger's `config`.
+- Tape checks create and update bodies against a *closed schema*. Any top-level property that isn't in the table below returns `400`. So does an unknown key on an action or directly in the `config` of a trigger or an action.
 - Each action in `actions[]` needs both `type` and `config`. The `config` can be an empty `{}`. An action without a `config` key returns `400`.
 
 :::note What happens to `app_id` in a trigger config?
@@ -78,7 +79,7 @@ An app can hold at most 500 automations. When an app reaches this limit, Tape re
 | `name`        | `string` | yes      | 1 to 5000 characters.                                                            |
 | `description` | `string` | no       | Up to 25000 characters.                                                          |
 | `trigger`     | `object` | no       | A [trigger](/docs/api/resource/automation/reference/triggers) `{ type, config }`. |
-| `filter`      | `object` | no       | A [filter group](/docs/api/resource/automation/reference/filters).               |
+| `filter`      | `object` \| `null` | no       | A [filter group](/docs/api/resource/automation/reference/filters), or `null` for no filter. |
 | `actions`     | `array`  | no       | An ordered list of [actions](/docs/api/resource/automation/reference/actions).   |
 
 ## Retrieve an automation
@@ -127,6 +128,7 @@ Each entry is a full automation object. The example is shortened.
 - Results are sorted *oldest first*, by ID.
 - `total` is a snapshot taken on the first page. `cursor` is `null` on the last page. See [Pagination](/docs/api/pagination).
 - The `cursor` is *bound to its scope*: this app, this workspace or your organization. A cursor sent to a different scope returns `400`, not an empty page. Send each cursor back only to the list call that produced it.
+- The `cursor` also keeps the `query` of the first page. On the next pages, send the same `query` or leave it out. A different one returns `400`.
 
 **Requirements:** `automations:read`, and the **Admin** role in the workspaces you list. Works with a personal access token, an OAuth access token or a user API key.
 
@@ -215,8 +217,8 @@ The response is `200` with the whole automation, wrapped as `{ "automation": { â
 **General behavior**
 
 - No request body.
-- Tape checks the definition again on every call. A broken definition returns `409`. Use `validate` to see the reasons.
-- Activating an automation that is already live succeeds and changes nothing, as long as the definition stays valid.
+- Tape checks the definition again on every call. A broken definition returns `409`. Use `validate` to see the reasons. An action with an `app_id` that never existed returns `404`.
+- Activating an automation that is already live succeeds and only sets a new `updated_at`, as long as the definition stays valid.
 
 **Requirements:** `automations:edit`, and the **Admin** role in the app's workspace. Works with a personal access token, an OAuth access token or a user API key.
 
@@ -236,7 +238,7 @@ The response is `200` with the whole automation, wrapped as `{ "automation": { â
 **General behavior**
 
 - No request body.
-- Pausing twice changes nothing. A broken definition never blocks a pause.
+- Pausing twice only sets a new `updated_at`. A broken definition never blocks a pause.
 
 **Requirements:** `automations:edit`, and the **Admin** role in the app's workspace. Works with a personal access token, an OAuth access token or a user API key.
 
@@ -264,7 +266,7 @@ The three *list* endpoints cost `2x` base credits. Every other endpoint on this 
 
 ## Errors
 
-- A body with a property the schema doesn't know, an action without `config`, a path ID that isn't an integer, or a `cursor` sent to another scope returns `400`.
+- A body with a property the schema doesn't know, an action without `config`, a path ID that isn't an integer, or a `cursor` sent to another scope or with another `query` returns `400`. So does creating an automation in a dashboard, in a form or in an app that reached its limit.
 - A credential that doesn't act on behalf of a user, for example an automation API key, returns `401`.
 - A token without `automations:read` or `automations:edit` returns `403`.
 - An automation, app or workspace that isn't available to you returns `404`. This includes automations in workspaces you don't administer and apps outside your personal access token's content access.

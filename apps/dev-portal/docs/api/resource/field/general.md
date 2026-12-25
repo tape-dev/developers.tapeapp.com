@@ -12,7 +12,7 @@ A "Contacts" app could have the fields "First Name" (**Single line text**), "Las
 
 You create, update and delete fields through the app endpoints, see [Create and update fields](#create-and-update-fields). Responses that return a full app also return its fields.
 
-The API reads and writes most settings of the field types in Tape, such as default values, number formats and colors, date formats, custom labels and field icons. The page of each field type lists its settings. Field permissions, and the search filters and the record template of a relation field, aren't part of the API. Set them in Tape.
+The API reads and writes most settings of the field types in Tape, such as default values, number formats and colors, date formats, custom labels and field icons. The page of each field type lists its settings. Field access, and the search filters and the record template of a relation field, aren't part of the API. Set them in Tape.
 
 ```json title="Field object"
 {
@@ -216,6 +216,8 @@ To change the order of the fields, use [Update an app's field order](/docs/api/r
 - Without `primary`, Tape makes the first field of a new app the primary field. It skips `unique_id`, `created_on`, `created_by`, `last_modified_on` and `last_modified_by` fields, unless the request has only fields of these types. Adding fields to an app that has fields leaves its primary field unchanged.
 - Set `primary` to `true` to make a field the primary field. The field that was the primary field before loses the role. In a field update, leaving out `primary` keeps the primary field as it is.
 - Fields that aren't in the request stay unchanged.
+- You can't create a `calculation` field together with a new app. The request returns `400`. Add the field afterwards with [Update an app](/docs/api/resource/app#update-an-app).
+- An app can have only one `status` field. A second one returns `400`.
 
 **Requirements:** `apps:edit`. Creating an app needs a workspace role that may edit apps in the workspace, updating one needs **Full access** to the app. Works with a personal access token, an OAuth access token or a user API key.
 

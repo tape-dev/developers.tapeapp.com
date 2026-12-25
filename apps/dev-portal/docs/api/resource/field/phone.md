@@ -56,7 +56,7 @@ A phone field has the [common field properties](/docs/api/resource/field/overvie
 | `config.settings.custom_labels` | `array` | The field's own labels, in the order Tape offers them, `[]` for none. They work as on an [email field](/docs/api/resource/field/email#custom-labels). | `[]` |
 | `config.settings.default_value` | `object` | What a new phone entry starts with in the Tape app, or `null`. `type` is a built-in label (`mobile`, `work`, `home`, `main`, `work_fax`, `home_fax`, `pager`, `other`) or the text of a custom label, `value` is a phone number. Both are `null` when not set. See [Default values](/docs/api/resource/field/overview#default-values). | `{ "type": "mobile", "value": null }` |
 
-<MediaFrame caption="The type labels a phone field offers, chosen in its settings."><img src={PhoneLabelsPng} alt="Settings of a Phone field with the choice of type labels" /></MediaFrame>
+<MediaFrame caption="The Phone labels setting decides which type labels a phone field offers."><img src={PhoneLabelsPng} alt="Edit field menu of a Phone field with the Phone labels setting marked" /></MediaFrame>
 
 ## App creation
 

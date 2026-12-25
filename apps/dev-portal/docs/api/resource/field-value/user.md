@@ -167,16 +167,17 @@ The example creates the meeting "Quarterly pipeline review" in the meetings app 
 **General behavior**
 
 - Use the field ID or the field's slug (returned as `external_id` in records) as the key in `fields`.
-- Identify a user by user ID, email address or name. Tape compares email addresses and names case-insensitively and looks only at users of your organization. Tape also accepts objects like `{ "user_id": 1 }` or `{ "value": 1 }`, and arrays of these.
+- Identify a user by user ID, email address or name. Tape compares email addresses and names case-insensitively and looks only at active users of your organization. If two users have the same name, Tape takes one of them, so send the user ID or email address. Select a deactivated user by user ID. Tape also accepts objects like `{ "user_id": 1 }` or `{ "value": 1 }`, and arrays of these.
 - Find user IDs with [Retrieve organization users](/docs/api/resource/user#retrieve-organization-users).
 - Send one user to a `single_user` field. If you send an array, Tape uses its first user.
-- Tape drops a user ID that belongs to no user.
+- Tape drops a user ID that belongs to no user. If no user is left, an update clears the field without an error. If the field is required, the update returns `400` instead.
 
 **Requirements:** `records:edit`. Works with a personal access token, an OAuth access token or a user API key.
 
 **Errors**
 
-- An email address or name that matches no user of your organization returns `400` with the message `Could not resolve a user for "<value>".`
+- An email address or name that matches no user of your organization returns `400` with `validation` and the message `Invalid input for user field with ID …. Could not resolve a user for "<value>".`
+- When you create a record, the same user twice in a `multi_user` field returns `400`, also when you send the user once by ID and once by email address. An update saves the user once.
 
 See [Errors](/docs/api/errors) for all error codes.
 

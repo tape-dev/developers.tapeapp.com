@@ -14,7 +14,7 @@ Use a category field to let a record pick from a fixed list of options, like a p
 Tape has two category field types:
 
 - `single_category` is the **Single select** field. A record holds at most one option.
-- `multi_category` is the **Multiple select** field. A record holds any number of options.
+- `multi_category` is the **Multiple select** field. A record can hold several options.
 
 A category field has the [common field properties](/docs/api/resource/field/overview#common-properties) and `settings` with its options, their order and the options a new record starts with. To read and set the selected options of a record, see [Category field value](/docs/api/resource/field-value/category).
 
@@ -58,8 +58,8 @@ A category field has the [common field properties](/docs/api/resource/field/over
 | `type` | `string` | `"category"` for both category field types. | `"category"` |
 | `field_type` | `string` | `"single_category"` or `"multi_category"`. | `"single_category"` |
 | `config.settings.multiple` (read-only) | `boolean` | `false` for `single_category`, `true` for `multi_category`. | `false` |
-| `config.settings.layout` | `string` | Older layout setting: `"dropdown"` (default), `"list"` or `"inline"`. Tape stores and returns the value, but it doesn't change how the options look. Set that in the record layout of the app. | `"dropdown"` |
-| `config.settings.options` | `array` | The options of the field, in their order. | |
+| `config.settings.layout` | `string` | Older layout setting: `"dropdown"` (default), `"list"` or `"inline"`. Only Classic, the record experience before Tape 2.0, uses it. Everywhere else, Tape stores and returns the value, but it doesn't change how the options look. Set that in the record layout of the app. | `"dropdown"` |
+| `config.settings.options` | `array` | The options of the field, in their order. This is always the custom order. `sorting` doesn't change it, so for an alphabetical list, sort the options by `text` in your code. | |
 | `config.settings.options[].id` | `number` | ID of the option. Use it to change the option or to select it in a record. | `2` |
 | `config.settings.options[].text` | `string` | Label of the option. Required for every option you send. | `"Contacted"` |
 | `config.settings.options[].color` | `string` | Color of the option. Responses return a hex value without `#`. See [Option colors](#option-colors). | `"0077DE"` |
@@ -67,7 +67,7 @@ A category field has the [common field properties](/docs/api/resource/field/over
 | `config.settings.options[].description` | `string` | Short explanation that users see when they pick a value. A description that is too long returns `400`. Missing when the option has none. In an update, send `null` or `""` to remove it. | `"The contract is signed."` |
 | `config.settings.options_to_delete` (write-only) | `array` | App update only. The IDs of the options to delete. | `[{ "id": 4 }]` |
 | `config.settings.sorting` | `string` | Order in which Tape offers the options: `"custom"` (default), `"alphabetical"` or `"alphabetical_reverse"`. | `"custom"` |
-| `config.settings.show_option_icons` | `boolean` | Whether Tape shows each option's icon next to its text. Default: `false`. | `false` |
+| `config.settings.show_option_icons` | `boolean` | Whether the options can show their icon next to their text. In a record layout or form, the field shows the icons only when its field block also has `category_show_option_icons` set to `true`, see [Style keys of a field block](/docs/api/resource/block#style-keys-of-a-field-block). Default: `false`. | `false` |
 | `config.settings.default_value` | `array` | The options a record created in the Tape app starts with. Responses return option IDs, `[]` for none. Send option IDs or exact option texts. A `single_category` field takes at most one option. See [Default values](/docs/api/resource/field/overview#default-values). | `[1]` |
 
 ### Option colors

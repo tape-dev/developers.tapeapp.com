@@ -60,7 +60,7 @@ Each value of an [image field](/docs/api/resource/field/image) is one image. The
 | `values[].value.last_modified_on` | `string` | When the image last changed, in your timezone. | `"2026-03-02 09:15:00"` |
 | `values[].value.last_modified_on_utc` | `string` | When the image last changed, in UTC. | `"2026-03-02 08:15:00"` |
 
-The signed URLs expire after some hours. Retrieve the record again to get new ones.
+The signed URLs expire within days. Retrieve the record again to get new ones.
 
 Each field in a record response also contains the field's `config`. The examples on this page leave it out. They also shorten each image to `file_id`, `name`, `size` and `mimetype`.
 
@@ -156,14 +156,16 @@ The example creates the property "12 Harbor View, Unit 4" and sets the "Photos" 
   - The `file_id` of a file in another image or attachment field, as a number. Tape copies the file, and the copy gets a new `file_id`.
 - Tape also accepts objects like `{ "file_id": "temporary-file-1" }` or `{ "value": "temporary-file-1" }`, and arrays of these.
 - Tape accepts images of type `jpeg`, `jpg`, `png`, `gif`, `tiff`, `bmp` and `webp`. It also accepts the media type `image/svg`, but not `image/svg+xml`, the usual type of SVG files.
-- Tape skips files from attachment fields that aren't images.
+- Tape skips files from attachment fields that aren't images. An update that contains only such files clears the field.
 
 **Requirements:** `records:edit`. Works with a personal access token, an OAuth access token or a user API key.
 
 **Errors**
 
 - An uploaded file or a comment or reply attachment that isn't an image returns `400`.
-- A temporary file ID that you didn't upload yourself returns `403`.
+- A temporary file ID that you didn't upload yourself returns `403`. One that doesn't exist returns `404`.
+- A numeric `file_id` that doesn't exist, or that belongs to a record you can't access, returns `403`.
+- A string that isn't a valid file ID returns `400`.
 
 See [Errors](/docs/api/errors) for all error codes.
 

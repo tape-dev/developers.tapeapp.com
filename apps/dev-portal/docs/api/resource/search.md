@@ -38,7 +38,7 @@ Both endpoints need a credential that belongs to a user: a [user API key](/docs/
 }
 ```
 
-Every search uses the permissions of the user behind the credential, and an automation API key has no user. Organization guests get a `401`.
+Every search uses the permissions of the user behind the credential, and an automation API key has no user. Organization guests can search with their user API key. Their personal access tokens return a `400`, and their OAuth access tokens return a `401`.
 
 Tape filters results by permission on every request, for records *and* apps. Two credentials of two users can return different results, and a different number of results, for the same query. Search never shows anything you can't open in Tape.
 
@@ -72,7 +72,7 @@ Every response has the same two keys:
 | `results` | `array` | The matches, in the requested order. Empty when nothing matched. | `[{ "type": "app", "app": { … } }]` |
 | `cursor` | `string` \| `null` | Send it back to get the next page. `null` means this was the last page. | `"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."` |
 
-There is *no `total`*, because counting matches would double the cost of every search. Page until `cursor` is `null`.
+There is *no `total`*. Page until `cursor` is `null`.
 
 Each entry in `results` has exactly two keys: `type`, and a payload named after it. Check `type` to know which payload you have.
 
@@ -100,7 +100,7 @@ The `app` payload is the same as an entry from [`GET /v1/app`](/docs/api/resourc
 | `type` | `string` | One of `database`, `dashboard`, `form`. Legacy apps without a type report `database`. | `"database"` |
 | `description` | `string` | Optional. Missing when the app has no description. | `"Every new customer, start to finish"` |
 | `position` | `number` | The app's position within its workspace. Fractional: Tape reorders apps by inserting between neighbors, so expect values like `107.125125118059`. | `3` |
-| `config` | `object` | Legacy-compatible copy of `name`, `item_name` and `description`. | `{ "name": "Customer Onboarding", … }` |
+| `config` | `object` | Legacy-compatible copy of `name`, `item_name` and `description`. Also holds `icon` and `item_icon` if they are set. | `{ "name": "Customer Onboarding", … }` |
 
 ### Record results
 
@@ -169,6 +169,7 @@ Send `text` to start a search, or `cursor` to continue one.
       "record": {
         "record_id": 170471696,
         "app_record_id": 42,
+        "record_url": "https://tapeapp.com/acme/record/170471696",
         "app_id": 4821,
         "app": {
           "app_id": 4821,
@@ -213,6 +214,7 @@ Send `text` to start a search, or `cursor` to continue one.
           "revision": 7,
           "record_id": 170471696,
           "created_on": "2026-08-10 16:02:11",
+          "created_on_utc": "2026-08-10 14:02:11",
           "created_by": {
             "id": 5501,
             "user_id": 5501,
@@ -227,6 +229,7 @@ Send `text` to start a search, or `cursor` to continue one.
           "revision": 0,
           "record_id": 170471696,
           "created_on": "2026-08-03 09:14:22",
+          "created_on_utc": "2026-08-03 07:14:22",
           "created_by": {
             "id": 5501,
             "user_id": 5501,
@@ -287,7 +290,7 @@ The example finds records that mention "onboarding" in two workspaces and change
 <TabItem value="curl" label="cURL">
 
 <ContextCodeBlock language="shell" title='Request'>
-{`curl -X POST #BASE_URL/v1/search?limit=20 \\
+{`curl -X POST "#BASE_URL/v1/search?limit=20" \\
   -H "Authorization: Bearer $TAPE_TOKEN" \\
   -H "Content-Type: application/json" \\
   --data '{
@@ -395,8 +398,8 @@ Use `last_modified_at_from` for an incremental sync. Send the time of your last 
 Send `last_modified_at_from_utc`. A local time has no offset, so it's ambiguous when daylight saving time ends.
 :::
 
-:::caution Why do unchanged apps and records drop out?
-An app or record nobody changed after creating it has no last-modified timestamp, so it drops out as soon as you set either bound. A sync built only on `last_modified_at_from` never sees new records nobody touched yet. Add a search with `created_at_from` over the same window, or start with a search without a filter.
+:::caution Why do unchanged records drop out?
+A record nobody changed after creating it has no last-modified timestamp, so it drops out as soon as you set either bound. A sync built only on `last_modified_at_from` never sees new records nobody touched yet. Add a search with `created_at_from` over the same window, or start with a search without a filter.
 :::
 
 ## Pagination
@@ -422,7 +425,7 @@ A cursor is an opaque, signed token. It holds the whole search: text, filter, `s
 A page can have fewer entries than `limit` and still not be the last page. For example, Tape drops a record whose workspace is being deleted instead of failing the request. Trust `cursor`, not the length of `results`.
 
 :::note Can a search stop before the last page?
-No, there is no partial mode. Tape rejects a search it can't page with a `400` instead of returning a cut-off first page, so a page with `cursor: null` means you've seen everything. [What matches](#what-matches) lists the queries Tape rejects.
+No, there is no partial mode. Tape rejects a search it can't page with a `400` instead of returning a cut-off first page, so a page with `cursor: null` means you've seen everything. The exception is `sort_by` with `last_modified_on`. There, records nobody edited after creation can be missing or make pages repeat. If you need every result, sort by `created_on`. If you need only edited records, set `last_modified_at_from`. [What matches](#what-matches) lists the queries Tape rejects.
 :::
 
 ## Sorting
@@ -445,14 +448,14 @@ Search runs over a text index for each app and each record, not over raw field v
 
 **Terms match as prefixes, and all terms must match.** Each word of the query matches from the start of an indexed word: `onboard` finds "onboarding", but `onboardings` doesn't. With several words, a result must match every word.
 
-**Matching ignores case** and knows common stop words.
+**Matching ignores case and accents.** Common words such as "the" aren't skipped. They must match too.
 
-**More than titles is indexed.** For a record, the index covers text and multi-line text fields, calculations, email, phone, link, location, unique ID, number, category, status, date and relation values, *and its comments*. A record can match on a comment, even though the result shows no comment data. For an app, the index covers its name, description and blocks. The index cuts long values at 2,000 characters per field.
+**More than titles is indexed.** For a record, the index covers text and multi-line text fields, calculations, email, phone, link, location, unique ID, number, category, status, date and relation values, the names of files in Files fields, the titles of task list entries, *and its comments*. A record can match on a comment, even though the result shows no comment data. For an app, the index covers its name, description and blocks. If a record holds a lot of text, the index doesn't cover all of it. Search can then miss text in its fields and some of its comments.
 
 **`text` is required and must contain a searchable term**, with 1 to 100 characters. Text made only of punctuation or symbols, such as `"..."` or `"!!!"`, returns a `400`, not an empty result. To narrow by filter alone, search for a term you expect and add the filter.
 
 :::note Does a short query return `400`?
-Most organizations can search for any term of one character or more. In a few very large organizations, a query with fewer than four characters returns a `400` that names the minimum. It's an error, not an empty `200`, so you can tell "query too short" apart from "nothing matched".
+Usually not. In most organizations, a term of one character is enough. If a query is too short for your organization, it returns a `400` that names the minimum. It's an error, not an empty `200`, so you can tell "query too short" apart from "nothing matched".
 :::
 
 Tape checks both rules only when a search *starts*. Continuing with a cursor doesn't check them again.
@@ -485,7 +488,7 @@ For body schema errors on `POST /v1/search`, `error_code` is `input_validation`,
 
 Other errors:
 
-- A request without a credential, or from an organization guest, returns `401`.
+- A request without a credential, or with a guest's OAuth access token, returns `401`. A guest's personal access token returns `400`.
 - A personal access token or OAuth access token with neither `apps:read` nor `records:read` returns `403`.
 - Too many searches return `429`. See [Rate limit credits](#rate-limit-credits).
 - A search never returns `404`. Anything you can't see is missing from `results`.

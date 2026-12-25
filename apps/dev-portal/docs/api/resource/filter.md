@@ -18,7 +18,7 @@ The same filter object works in two places:
 
 Everything on this page applies to both, except the [metadata filters](#record-metadata-filters). A view stores only field filters. [View filters](/docs/api/resource/view#filters) lists the rules that apply to views only.
 
-**Requirements:** `records:read` to retrieve filtered records, `apps:edit` and share access to the app to save filters in a view. Works with a personal access token, an OAuth access token or a user API key.
+**Requirements:** `records:read` to retrieve filtered records, `apps:edit` and share access to the app to save filters in a view. Works with a personal access token, an OAuth access token or a user API key. To retrieve filtered records, you can also use an automation API key.
 
 :::info Coming from the Podio API?
 Send `filters` as an array with one filter object and a `match_type` per field. Use the field ID: the slug (`external_id`) doesn't work here. Several category options go in one filter with `any`. A date range with `from` and `to` becomes `within` with `exact_range` and `end_date`, see [Single date](#single-date). Send `sort_by` (field ID or slug), `sort_desc`, `limit` and `cursor` in the query string, not in the body. There is no `offset`.
@@ -28,6 +28,8 @@ Send `filters` as an array with one filter object and a `match_type` per field. 
 
 Send your filters as an array in `filters`. A record matches only if it matches *every* filter (`AND`). There is no `OR`.
 
+When you retrieve filtered records, Tape leaves out a filter whose `field_id` isn't in the app or whose `type` doesn't fit the field. You get no error, and the other filters still apply. Check `filters` in the response. `applied` lists the filters Tape used, and `ignored` lists the ones it left out, each with a `reason`. In a view, a `field_id` from another app or a wrong `field_type` returns a `400`.
+
 Each *field filter* is a JSON object with these keys:
 
 | Property | Type | Description | Example value |
@@ -36,9 +38,17 @@ Each *field filter* is a JSON object with these keys:
 | `field_type` | string | Type of the field, for example `single_text`, `status` or `single_date`. Required for view filters. Optional for filtered records, where `field_id` identifies the field, but send it anyway. | `"single_text"` |
 | `type` | string | Legacy data type that goes with the field type, for example `text`, `status` or `date`. **Required.** A filter without it returns a `400`. | `"text"` |
 | `match_type` | string | The operator, for example `contains`, `equal` or `before`. Each section below lists the operators a field type accepts. | `"contains"` |
-| `values` | array | The operands, as `{ "value": … }` objects. Leave it out for `empty` and `not_empty`. | `[{ "value": "John" }]` |
+| `values` | array | The operands, as `{ "value": … }` objects. Leave it out for `empty` and `not_empty`. For several options, records or users on a field that holds only one, use `any` or `none`. There, `equal` with more than one returns a `400`, and `not_equal` uses only the first. | `[{ "value": "John" }]` |
 
 Some field types accept more optional keys, for example for relative dates, weekdays, the "@me" flag or task list entries. See [Operand keys](#operand-keys).
+
+The field type decides whether a negative match type also returns records with an empty field:
+
+- `not_equal` leaves them out for `multi_text`, `number`, `single_attachment` and `last_modified_on`. For all other field types, it returns them.
+- `not_contains` leaves them out for `single_text`, `multi_text`, `single_attachment`, `multi_attachment` and `multi_image`. For all other field types, it returns them.
+- `none` always returns them.
+
+To leave them out in every case, add a second filter with `not_empty`.
 
 This example matches all records whose field `1` contains the text `"John"` *and* whose status field `2` is set to option `123`:
 
@@ -283,6 +293,7 @@ Use this filter for **Single select** fields (`single_category`).
 - Label matching ignores case and leading and trailing whitespace.
 - A label that matches more than one option returns an error. Use the option ID instead.
 - `equal` takes exactly one option. More than one returns a `400`. Use `any` for several options.
+- `not_equal` compares only the first option and ignores the others without an error. Use `none` for several options.
 - When you read the filter back, operands come as option IDs.
 - `empty` and `not_empty` take no `values`.
 
@@ -675,7 +686,7 @@ Use this filter for **Date** fields with one date (`single_date`).
 
 Put the target date in the nested `values[0].value.date` as an ISO 8601 string. A bare value (`values[0].value: "2020-01-01"`) also works on input, but a `GET` returns the nested form, which you can send back unchanged. Leave out `values` for `empty` and `not_empty`.
 
-Tape resolves the date to match from `values[0].value.date`, the `relative_date_type` and, for the `num_days_*`, `num_weeks_*` and `num_months_*` types, `values[0].value.offset_amount`. For example, `num_days_before` with an offset of `1` and a date of `2020-01-01` resolves to `2019-12-31`. `today`, `tomorrow` and `yesterday` need no value ([all values](#operand-keys)).
+Tape resolves the date to match from `values[0].value.date`, the `relative_date_type` and, for the `num_days_*`, `num_weeks_*` and `num_months_*` types, `values[0].value.offset_amount`. For example, `num_days_before` with an offset of `1` and a date of `2020-01-01` resolves to `2019-12-31`. `today`, `tomorrow` and `yesterday` need no value ([all values](#operand-keys)). `equal`, `not_equal`, `before`, `after`, `on_or_before` and `on_or_after` always need a `relative_date_type`, also for a fixed date (`exact_date`). Without it, a request for filtered records returns a `400`, and a view saves the filter but doesn't apply it.
 
 Four operators select a period instead of a single day. Each reads its own operand key (values under [Operand keys](#operand-keys)):
 
@@ -755,13 +766,13 @@ Tape expands each date to a full day, from start of day to end of day in your ti
 |       `equal`        | Matches all records whose range *overlaps* the target day.                                   |
 |     `not_equal`      | Matches all records whose range does *not* overlap the target day.                           |
 |       `before`       | Matches all records whose range starts before the *start* of the target day.                 |
-|    `on_or_before`    | Matches all records whose range falls on or before the target day.                             |
+|    `on_or_before`    | Matches all records whose range starts on or before the target day. It may end later.                             |
 |       `after`        | Matches all records whose range falls after the *end* of the target day.                      |
-|    `on_or_after`     | Matches all records whose range falls on or after the target day.                              |
+|    `on_or_after`     | Matches all records whose range *overlaps* the target day or starts after it.                              |
 |       `within`       | Matches all records whose range *overlaps* the range selected by `relative_date_range_type`.  |
 |     `on_weekday`     | Matches all records whose range falls on the supplied `weekday`.                                |
-| `in_quarter_of_year` | Matches all records whose range falls in the supplied `quarter_of_year`.                        |
-|  `in_month_of_year`  | Matches all records whose range falls in the supplied `month_of_year`.                          |
+| `in_quarter_of_year` | Matches all records whose range starts or ends in the supplied `quarter_of_year`. A quarter in the middle of the range doesn't count.                        |
+|  `in_month_of_year`  | Matches all records whose range starts or ends in the supplied `month_of_year`. A month in the middle of the range doesn't count.                          |
 |       `empty`        | Matches all records whose field value is empty.                                                 |
 |     `not_empty`      | Matches all records whose field value is not empty.                                             |
 
@@ -1127,14 +1138,14 @@ Use this filter for **Files** fields that hold one file (`single_attachment`).
 
 - The `type` for an attachment field is `file`.
 - The filter matches the file *name*, never the file ID. Send the match value as a *string*.
-- Matching ignores case and leading and trailing whitespace in the match value.
+- Matching ignores leading and trailing whitespace in the match value. It also ignores case, except for `equal` and `not_equal`.
 
 **Match types**
 
 |   Match type   | Description                                                                    |
 | :------------: | ----------------------------------------------------------------------------- |
-|    `equal`     | Matches records whose attached file name *equals* the match value.           |
-|  `not_equal`   | Matches records whose attached file name does *not* equal the match value.   |
+|    `equal`     | Matches records whose attached file name *equals* the match value. This works only for file names without capital letters. For other names, use `contains` or `starts_with`.           |
+|  `not_equal`   | Matches records whose attached file name does *not* equal the match value. A file name with capital letters always matches, so use `not_contains` for such names.   |
 |   `contains`   | Matches records whose attached file name *contains* the match value.         |
 | `not_contains` | Matches records whose attached file name does *not* contain the match value. |
 | `starts_with`  | Matches records whose attached file name *starts with* the match value.      |
@@ -1170,7 +1181,8 @@ Use this filter for **Files** fields that hold several files (`multi_attachment`
 
 - As for Single attachment, the `type` is `file` and the filter matches file *names*. Send a string.
 - The field can hold several files, so every match type checks all of them.
-- `equal` and `not_equal` compare the match value with each file name exactly.
+- `equal` and `not_equal` compare the match value with each whole file name.
+- Matching ignores case and leading and trailing whitespace in the match value.
 
 **Match types**
 
@@ -1213,7 +1225,7 @@ Use this filter for **Image** fields (`multi_image`).
 
 - Image fields share the `type` `file` with attachment fields. `field_type` tells them apart.
 - The filter matches the image file *name*. Send a string.
-- The field can hold several images, so every match type checks all of them. `equal` and `not_equal` compare the match value with each file name exactly.
+- The field can hold several images, so every match type checks all of them. `equal` and `not_equal` compare the match value with each whole file name.
 - Matching ignores case and leading and trailing whitespace in the match value.
 
 **Match types**
@@ -1264,7 +1276,7 @@ The `type` is `checklist` for every task list filter. This table shows the match
 | ---------------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | _(omitted)_      | `empty`, `not_empty`                                                          | none, leave out `values`                                                                                                          |
 | `title`          | `contains`, `not_contains`, `empty`, `not_empty`                             | `values: [{ "value": "<text>" }]` (a string); leave out `values` for `empty` / `not_empty`                                        |
-| `assignee`       | `equal`, `not_equal`, `empty`, `not_empty`                                   | `values: [{ "value": <user_id> }, …]` (one or more user IDs) and/or `include_active_user: true`; leave out `values` for `empty` / `not_empty` |
+| `assignee`       | `equal`, `not_equal`, `empty`, `not_empty`                                   | `values: [{ "value": <user_id> }]` (one user ID, Tape ignores any others) or `include_active_user: true`; leave out `values` for `empty` / `not_empty` |
 | `status`         | `equal`                                                                       | `values: [{ "value": <boolean> }]`: `true` = completed, `false` = incomplete                                                      |
 | `due_date`       | `equal`, `not_equal`, `empty`, `not_empty`, `before`, `after`, `on_or_before`, `on_or_after`, `within` | a date operand, see [Operand keys](#operand-keys); leave out `values` for `empty` / `not_empty`                  |
 
@@ -1349,11 +1361,11 @@ The `type` is `checklist` for every task list filter. This table shows the match
 |   Match type   | Valid `entry_property`                          | Description                                                                                      |
 | :------------: | ----------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 |    `equal`     | `assignee`, `status`, `due_date`                | An entry matches the operand: assigned to the given user / completion equals the boolean / due date equals the date. |
-|  `not_equal`   | `assignee`, `due_date`                          | Negation of `equal`.                                                                             |
+|  `not_equal`   | `assignee`, `due_date`                          | `assignee`: at least one entry is assigned to someone else or to nobody, or the task list has no entries. `due_date`: no entry is due on the date.                                                                             |
 |   `contains`   | `title`                                         | An entry title contains the match value.                                                         |
 | `not_contains` | `title`                                         | No entry title contains the match value.                                                         |
 |    `empty`     | _(omitted)_, `title`, `assignee`, `due_date`    | Field level: the task list has no entries. Entry level: the title, assignee or due date of an entry is empty. Omit `values`. |
-|  `not_empty`   | _(omitted)_, `title`, `assignee`, `due_date`    | Complement of `empty`. Omit `values`.                                                            |
+|  `not_empty`   | _(omitted)_, `title`, `assignee`, `due_date`    | Field level: the task list has at least one entry. Entry level: at least one entry has a value for the chosen `entry_property`. For `assignee` and `due_date`, a task list with both filled and empty entries matches `empty` and `not_empty`. Omit `values`.                                                            |
 |    `before`    | `due_date`                                      | An entry's due date is before the resolved date.                                                 |
 |    `after`     | `due_date`                                      | An entry's due date is after the resolved date.                                                  |
 | `on_or_before` | `due_date`                                      | An entry's due date is on or before the resolved date.                                           |
@@ -1396,8 +1408,9 @@ Resolves a comparison (`equal`, `before`, `after`, `on_or_before`, `on_or_after`
 
 **General behavior**
 
-- For `single_date` and `range_date` fields, Tape applies the `num_*` offset to the date in `values[0].value.date`.
-- For `created_on`, `last_modified_on` and task list `due_date` filters, Tape applies the offset to the current date and ignores any date you send.
+- For `single_date` and `range_date` fields and task list `due_date` filters, Tape applies the `num_*` offset to the date in `values[0].value.date`. Without a date, it counts from today.
+- For `created_on` and `last_modified_on` filters, Tape applies the offset to the current date and ignores any date you send.
+- For a calculation that returns a date, send only `offset_amount`, and Tape counts from today.
 - `exact_date` accepts only an ISO 8601 *string*. A numeric epoch doesn't work. `end_date` accepts an epoch number.
 
 ### `relative_date_range_type`
@@ -1410,11 +1423,11 @@ Selects a date range for `match_type: within`. Supported values:
 | `next_num_days`, `past_num_days`                                                                                               | `values[0].value.offset_amount` (integer)               |
 | `exact_range`                                                                                                                  | `values[0].value.date` (start) *and* `end_date` (end) |
 
-`exact_range` works only on `date` fields. Task list `due_date` filters support every value *except* `exact_range`.
+`exact_range` works on filters with the `type` `date` and on calculations that return a date. Task list `due_date` filters support every value *except* `exact_range`.
 
 ### `end_date`
 
-The *end* of the range for a `within` filter with `exact_range` on a `date` field. Send an ISO date string or an epoch number. The *start* of the range comes from `values[0].value.date`.
+The *end* of the range for a `within` filter with `exact_range`. The filter has the `type` `date` or belongs to a calculation that returns a date. Send an ISO date string or an epoch number. The *start* of the range comes from `values[0].value.date`.
 
 ### `weekday`
 
@@ -1434,7 +1447,7 @@ A boolean "@me" flag for the user your credential belongs to. Set `include_activ
 
 - It works with user filters (`single_user`, `multi_user`, `created_by`, `last_modified_by`) and with task list `assignee` filters.
 - For a task list, it works *only* with `entry_property: "assignee"` and *only* with `equal` or `not_equal`, not with `empty` or `not_empty`.
-- You can combine it with user IDs in `values`.
+- You can combine it with user IDs in `values` for `any` and `none`, and on a `multi_user` field also for `equal` and `contains`. With `equal` and `not_equal` on other user fields and on task lists, Tape uses the user ID and ignores `include_active_user`.
 
 ### `entry_property`
 
@@ -1454,10 +1467,10 @@ Metadata filters match properties every record has, so they need *no field* in t
 | `last_modified_at` | When the record was last modified                                               | nested, `{ "date": "…" }`    |
 | `app_record_id`    | The app-specific ID of the record (the `app_record_id` property)  | bare value, for example `123` |
 
-Put metadata filters in the same `filters` array as field filters. They combine with the same `AND`.
+Put metadata filters in the same `filters` array as field filters. They combine with the same `AND`. Send only one `app_record_id` filter, because Tape uses the first one and ignores any others. For a range of record numbers, use two filters on a [Unique ID](#unique-id) field.
 
 :::caution Where does the timestamp match value go?
-`created_at` and `last_modified_at` read the match value from `values[0].value.date`, a nested object. Field filters and `app_record_id` use a bare value at `values[0].value`.
+`created_at` and `last_modified_at` read the match value from `values[0].value.date`, a nested object. `app_record_id` and most field filters use a bare value at `values[0].value`. Filters that compare dates use the nested object too.
 :::
 
 ### Created at (metadata) {#created-at-metadata}

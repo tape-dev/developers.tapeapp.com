@@ -121,8 +121,8 @@ The example comes from a user whose timezone is one hour ahead of UTC. Each plai
 **General behavior**
 
 - The response contains one page of runs, without logs.
-- All body parameters are optional. An empty object `{}` lists every run you may see. A request without a body returns `400`.
-- An ID that *exists but that you don't administer* returns `404`. This applies to an app, an automation or a workspace, including one in another organization.
+- All body parameters are optional. An empty object `{}` lists every run you may see. Always send a body, at least `{}`. An empty body can return `400`.
+- An ID that *exists but that you don't administer* returns `404`. This applies to an app, an automation or a workspace.
 - A *completely unknown* ID is handled differently per filter. An unknown `app_ids` or `workspace_ids` value returns `404`.
 - An unknown `automation_ids` value is a *filter, not a lookup*. An ID that never existed, or a soft-deleted automation whose runs you would otherwise see, matches no runs. The response is `200` with an empty list, not `404`.
 - Don't use this endpoint to test whether an automation exists. Use `GET /v1/automation/{id}`, which returns `404` in those cases.
@@ -174,7 +174,7 @@ Each entry in `automation_runs` has these fields. So does the `automation_run` y
 | `error_message` | `string` \| `null` | Readable error detail for a failed run. `null` otherwise. | `null` |
 | `triggered_on_record_id` | `integer` \| `null` | The record this run executed on. `null` if no record triggered the run. | `5001` |
 | `triggered_on_record_revision_id` | `integer` \| `null` | The revision of that record. `null` if no record triggered the run. | `4` |
-| `triggered_by_automation_id` | `integer` \| `null` | The automation that started this run, if another automation called it. `null` otherwise. | `null` |
+| `triggered_by_automation_id` | `integer` \| `null` | The automation that started this run, if another automation called it or created the weblink that was clicked. `null` otherwise. | `null` |
 
 Timestamps use the [Tape API datetime format](/docs/api/date-timezone) `YYYY-MM-DD HH:mm:ss`, with no `T` separator, no `Z` suffix and no milliseconds. Each plain field is in your timezone, and its `_utc` twin carries the same instant in UTC. Use the plain field for display and the `_utc` field for comparing, sorting and storing.
 
@@ -192,7 +192,7 @@ Timestamps use the [Tape API datetime format](/docs/api/date-timezone) `YYYY-MM-
 
 Use `created_at_from` and `created_at_to` to list only runs whose `created_at` falls within a window. Both bounds are *inclusive*, and you can send either one on its own.
 
-Both use the format of `created_at` and are read in your timezone, so you can send a value from a response back as a bound.
+Both use the format of `created_at` and are read in your timezone, so you can send a value from a response back as `created_at_from`. As `created_at_to`, send one second more. Tape stores runs with milliseconds that `created_at` doesn't show, so a run created during the second you send can be left out.
 
 <ContextCodeBlock language="shell" title='Request'>
 {`curl -X POST #BASE_URL/v1/automation-run \\
@@ -200,7 +200,7 @@ Both use the format of `created_at` and are read in your timezone, so you can se
   -H "Content-Type: application/json" \\
   --data '{
     "created_at_from": "2024-01-18 00:00:00",
-    "created_at_to": "2024-01-18 23:59:59"
+    "created_at_to": "2024-01-19 00:00:00"
   }'`}
 </ContextCodeBlock>
 
@@ -250,7 +250,7 @@ This variant of [List automation runs](#list-automation-runs) is locked to the a
   -H "Authorization: Bearer $TAPE_TOKEN" \\
   -H "Content-Type: application/json" \\
   --data '{
-    "limit": 2
+    "limit": 1
   }'`}
 </ContextCodeBlock>
 
@@ -391,7 +391,9 @@ To find `automation_run_id`, use the `id` of a run from a listing. The run has t
         "type": "trigger",
         "status": "success",
         "label": "When a record is created triggered by Record ID 5001",
-        "messages": [],
+        "messages": [
+          { "message": "[07:12:04.250] When a record is created trigger executed successfully (Record ID: 5001)", "level": null }
+        ],
         "action_id": null,
         "record_id": 5001,
         "logged_at": "2024-01-18 08:12:04",
@@ -403,12 +405,12 @@ To find `automation_run_id`, use the `id` of a run from a listing. The run has t
         "status": "success",
         "label": "And if the following conditions are met",
         "messages": [
-          { "message": "[07:12:05.020] Filters executed successfully.", "level": null }
+          { "message": "[07:12:04.250] Filters executed successfully.", "level": null }
         ],
         "action_id": null,
-        "record_id": 5001,
-        "logged_at": "2024-01-18 08:12:05",
-        "logged_at_utc": "2024-01-18 07:12:05"
+        "record_id": null,
+        "logged_at": "2024-01-18 08:12:04",
+        "logged_at_utc": "2024-01-18 07:12:04"
       },
       {
         "id": "9042-action-a1b2c3-1",
@@ -421,9 +423,9 @@ To find `automation_run_id`, use the `id` of a run from a listing. The run has t
           { "message": "[07:12:07.412] Action execution succeeded.", "level": null }
         ],
         "action_id": "a1b2c3",
-        "record_id": 5001,
-        "logged_at": "2024-01-18 08:12:07",
-        "logged_at_utc": "2024-01-18 07:12:07"
+        "record_id": null,
+        "logged_at": "2024-01-18 08:12:06",
+        "logged_at_utc": "2024-01-18 07:12:06"
       },
       {
         "id": "9042-action-d4e5f6-1",
@@ -436,8 +438,8 @@ To find `automation_run_id`, use the `id` of a run from a listing. The run has t
         ],
         "action_id": "d4e5f6",
         "record_id": 5001,
-        "logged_at": "2024-01-18 08:12:09",
-        "logged_at_utc": "2024-01-18 07:12:09"
+        "logged_at": "2024-01-18 08:12:08",
+        "logged_at_utc": "2024-01-18 07:12:08"
       }
     ]
   }
@@ -457,7 +459,7 @@ To find `automation_run_id`, use the `id` of a run from a listing. The run has t
 A run is a sequence of *steps*: the trigger that started it, the filter that decided whether to go on, and one entry per executed action. This is the same view of a run as under **Automations** → **Runs** in Tape and in its export (**Export runs**), not the raw internal event stream.
 
 :::caution Missing the step of an action?
-A `completed` run does *not* guarantee a `success` step for every top-level action. Control-flow containers (`conditional`, `for_loop`) log only their *nested* actions, and a *deactivated* action (`deactivate: true`) logs *no* entry, not even a `skipped` one. Some actions finish without a step, for example a skipped `authenticated_http_call`, `collected_records_collect_referenced_records`, or a `referenced_records_update` on a record without related records in its app. Match on the `action_id` you expect: a missing step doesn't prove that the run failed.
+A `completed` run does *not* guarantee a `success` step for every top-level action. A *deactivated* action (`deactivate: true`) logs *no* entry, not even a `skipped` one. Some actions finish without a step, for example an `http_call` without a URL, an `authenticated_http_call` without a connection, or a `referenced_records_update` on a record without related records in its app. The control-flow containers (`conditional`, `for_loop`) log a step of their own, in addition to the steps of their nested actions. They can log more steps with the same `action_id`, for the branch a `conditional` took and each time a continue or break condition of a `for_loop` was met. Match on the `action_id` you expect: a missing step doesn't prove that the run failed.
 :::
 
 :::info Don't see all steps of a run yet?
@@ -473,15 +475,15 @@ The trigger and filter steps are there from the start. Tape buffers the action s
 | `messages` | `array` | The messages the step logged. Each has a `message` and a `level` (`info`, `warn`, `error`, `success` or `null`). A message starts with its time in UTC, `[HH:mm:ss.SSS]`. | `[{ "message": "[07:12:06.310] Action execution started.", "level": null }]` |
 | `action_id` | `string` \| `null` | The automation action this step executed. `null` for `trigger`, `filter` and `exception` steps. | `"a1b2c3"` |
 | `record_id` | `integer` \| `null` | The record this step acted on, if it acted on one. `null` otherwise. | `5001` |
-| `logged_at` | `string` | When the step was logged (`YYYY-MM-DD HH:mm:ss`), in your timezone. | `"2024-01-18 08:12:07"` |
-| `logged_at_utc` | `string` | Same instant as `logged_at`, in UTC. | `"2024-01-18 07:12:07"` |
+| `logged_at` | `string` | When the step was logged (`YYYY-MM-DD HH:mm:ss`), in your timezone. For an action, this is usually when it started. | `"2024-01-18 08:12:06"` |
+| `logged_at_utc` | `string` | Same instant as `logged_at`, in UTC. | `"2024-01-18 07:12:06"` |
 
 The trigger step has the ID `"{run_id}-trigger"` and the filter step `"{run_id}-filter"`. An action step also carries the execution it belongs to: `"{run_id}-action-{action_id}-{execution_id}"`. An action inside a loop runs more than once, and each execution is its own step. An action that changes several records in one execution, such as `collected_records_update`, writes one step per record with the same `id`. Tell them apart by `record_id`.
 
-Tape adds an `exception` step when a run failed and no single step recorded the failure.
+Tape adds an `exception` step when a run failed and no single step recorded the failure. Its ID starts with `exception-`, not with the run ID, and its message has no time in front.
 
 :::note When is a step `skipped`?
-When the run did not execute it on purpose. That is the *trigger* step of a manual or simulation run, and the *filter* step of a simulation run. In a simulation, the steps of actions that change records, such as `record_create` or `current_record_update`, read `skipped` too. Other action steps of a simulation, for example `custom_variable` or `send_email`, read `success`, but the simulation still has no side effects. A regular run produces no `skipped` steps.
+When the run did not execute it on purpose. That is the *trigger* step of a manual or simulation run, and the *filter* step of a simulation run. In a simulation, the steps of actions that change records, such as `record_create` or `current_record_update`, read `skipped` too. Other action steps of a simulation, for example `custom_variable` or `send_email`, read `success`, but the simulation sends no email. Requests to other services are still sent. A regular run produces no `skipped` steps.
 :::
 
 :::info Why are labels and messages in English?
@@ -497,7 +499,7 @@ A malformed body returns a `400` validation error. For example, a `cursor` sent 
   "status_code": 400,
   "endpoint": "/v1/automation-run",
   "error_code": "input_validation",
-  "error_message": "Invalid input: data must match exactly one schema in oneOf ([...])"
+  "error_message": "Invalid input: data must NOT be valid, data must NOT be valid, data must match exactly one schema in oneOf ([...])"
 }`}
 </ContextCodeBlock>
 

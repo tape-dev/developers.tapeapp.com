@@ -12,7 +12,7 @@ A "Contacts" app could have the fields "First Name" (**Single line text**), "Las
 
 Looking for the format of one field type? See [Formats by field type](#formats-by-field-type).
 
-The record endpoints return field values in the `fields` array of a record. A field without a value isn't in the array, except a [calculation](/docs/api/resource/field-value/calculation) whose result became empty. Each entry is a field value object:
+The record endpoints return field values in the `fields` array of a record. A field without a value isn't in the array. Each entry is a field value object:
 
 ```json title="Field value object"
 {
@@ -48,7 +48,7 @@ Each field value has a `type` and a `field_type`. The `type` is the kind of data
 
 The [field type table](/docs/api/resource/field/overview#field-type) lists all values. The `field_type` says whether a field holds one value or several values.
 
-A `single_category` field value never has more than one option. Switching a field from `single_category` to `multi_category` converts the field and all its values.
+A `single_category` field value never has more than one option. If someone switches the field to `multi_category` in Tape, Tape replaces it with a new field that has the same slug and all values, but a new `field_id` and new option IDs.
 
 **Read-only field values**
 
@@ -87,7 +87,7 @@ Use the [create record endpoint](/docs/api/resource/record#create-a-record) and 
 
 **General behavior**
 
-- Send the values in the `fields` object. Use the field ID or the field's slug (returned as `external_id` in records) as the key.
+- Send the values in the `fields` object. Use the field ID or the field's slug (returned as `external_id` in records) as the key. Tape ignores a slug that matches no field of the app and returns no error for it. A field ID that matches no field of the app returns an error.
 - Find the app ID, field IDs and slugs in the app's **Developer** window, see [Find the app ID and field IDs](/docs/api/resource/app#find-app-and-field-ids), or in the `fields` of [Retrieve a single app](/docs/api/resource/app#retrieve-a-single-app).
 - Each field type accepts its own input formats. See [Formats by field type](#formats-by-field-type).
 - When you create a record, send a value for every required field (`"required": true` in the field's `config`). A missing value returns `400`.

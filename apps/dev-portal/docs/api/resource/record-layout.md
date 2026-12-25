@@ -103,7 +103,7 @@ Endpoints that read record layouts need `apps:read`. Endpoints that change them 
 | `small_text` | `boolean` | Whether the record uses small text. |
 | `comments` | `boolean` | Whether the record shows comments. |
 | `activity` | `boolean` | Whether the record shows its activity. |
-| `templates` | `boolean` | Whether the record shows record templates. |
+| `templates` | `boolean` | Whether creating a record with this layout offers the app's record templates. |
 | `references_display` | `string` | When the record shows its references: `always_shown`, `shown_after_creation` or `off`. |
 | `floating_table_of_contents` | `object` | The table of contents at the right edge of the record, with three switches. `show` decides whether the record shows it. `include_tabs` also lists the tabs of tabs blocks with their headings. `include_questions` also lists the field and reference blocks whose label is shown on top in a question size. Headings in the details panel are never listed. |
 
@@ -154,9 +154,11 @@ Each target has at most one layout per app. Assigning a target to a second layou
 
 A visitor of a shared record gets the layout assigned to `visitors`, or else the app's default layout.
 
+If someone picks another layout in the layout switcher, records of the app open with it on that device. This lasts until the layout is no longer offered to them or the layout chosen by the order above changes.
+
 An assignment decides which layout a record opens with. It doesn't change what anyone may see or edit.
 
-A *pinned* layout is offered to every member in the layout switcher of a record. `pinned_position` orders the pinned layouts. Deleting a layout removes its assignments. Guests of the organization only read the targets that concern them, and they can't change assignments.
+A *pinned* layout is offered to every member and every guest of the organization in the layout switcher of a record. `pinned_position` orders the pinned layouts. Deleting a layout removes its assignments. Guests of the organization only read the targets that concern them, and they can't change assignments.
 
 <Link id="remove-an-assignment" />
 

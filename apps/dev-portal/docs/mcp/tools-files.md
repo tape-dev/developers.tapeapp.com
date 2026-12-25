@@ -25,7 +25,7 @@ This needs a client that can read files on your computer and send an HTTP reques
 - **A file goes into an attachment or image field** of a record with `tape-create-records` or `tape-update-record`. On an update the assistant sends the files the field already holds too, because a write replaces the whole list.
 - **An uploaded picture can go into an image block** of a dashboard, a form or a record layout with `tape-update-blocks`.
 - **A file that is already attached to a record can be reused** without a new upload.
-- **There is no tool to download files.**
+- **There is no tool to download files.** A record or a comment that the assistant reads has a link to each of its files, and the link expires.
 
 ## Technical reference
 

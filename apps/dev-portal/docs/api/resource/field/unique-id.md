@@ -54,7 +54,7 @@ A unique ID field has the [common field properties](/docs/api/resource/field/ove
 | `config.settings.prefix` | `string` | Text in front of the number, for example `"DEAL-"` for deals or `"TASK-"` for tasks. A short text. In an update, send `null` to remove it. | `"DEAL-"` |
 | `config.settings.suffix` | `string` | Text after the number. A short text. In an update, send `null` to remove it. | `"-EU"` |
 | `config.settings.unit_location` | `string` | Which labels Tape shows: `"prefix"`, `"suffix"` or `"prefix_and_suffix"`. | `"prefix"` |
-| `config.settings.unit` | `string` | The prefix, or the suffix if `unit_location` is `"suffix"`. Kept for compatibility with number fields. Tape ignores `unit` when the request has `prefix` or `suffix`. | `"DEAL-"` |
+| `config.settings.unit` | `string` | The prefix, or the suffix if `unit_location` is `"suffix"`. To set a suffix with `unit`, send `unit_location` in the same request, also in an update. Kept for compatibility with number fields. Tape ignores `unit` when the request has `prefix` or `suffix`. | `"DEAL-"` |
 | `config.settings.unit_label` (read-only) | `string` | Same as `unit`, kept for backwards compatibility. | `"DEAL-"` |
 
 Record responses return the value of a unique ID field like other field values, for example `{ "value": 12, "formatted": "DEAL-0012" }`. `value` is the number without prefix and suffix, `formatted` is the ID as Tape shows it.

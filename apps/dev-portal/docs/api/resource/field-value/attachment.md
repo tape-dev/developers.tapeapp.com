@@ -60,7 +60,7 @@ Attachment fields accept any file type. For a field that holds only images, see 
 | `values[].value.last_modified_on` | `string` | When the file last changed, in your timezone. | `"2026-03-02 09:15:00"` |
 | `values[].value.last_modified_on_utc` | `string` | When the file last changed, in UTC. | `"2026-03-02 08:15:00"` |
 
-The signed URLs expire after some hours. Retrieve the record again to get new ones.
+The signed URLs expire within days. Retrieve the record again to get new ones.
 
 Each field in a record response also contains the field's `config`. The examples on this page leave it out. They also shorten each file to `file_id`, `name`, `size` and `mimetype`.
 
@@ -180,7 +180,8 @@ The example creates the applicant "Zoe Maxwell". It sets the "Letter of recommen
 
 **Errors**
 
-- A temporary file ID that you didn't upload yourself returns `403`.
+- A temporary file ID that you didn't upload yourself returns `403`. One that doesn't exist returns `404`.
+- A numeric `file_id` that doesn't exist, or that belongs to a record you can't access, returns `403`.
 - A string that isn't a valid file ID returns `400`.
 
 See [Errors](/docs/api/errors) for all error codes.
@@ -335,17 +336,17 @@ The example replaces the letter of recommendation of the applicant with ID `1` w
       "values": [
         {
           "value": {
-            "file_id": 102,
-            "name": "tax-form.pdf",
-            "size": 160000,
+            "file_id": 104,
+            "name": "employment-contract-signed.pdf",
+            "size": 152000,
             "mimetype": "application/pdf"
           }
         },
         {
           "value": {
-            "file_id": 104,
-            "name": "employment-contract-signed.pdf",
-            "size": 152000,
+            "file_id": 102,
+            "name": "tax-form.pdf",
+            "size": 160000,
             "mimetype": "application/pdf"
           }
         }
@@ -359,7 +360,7 @@ The example replaces the letter of recommendation of the applicant with ID `1` w
 
 - The files in the request replace the old files. To keep a file, send its `file_id` again.
 - In a `multi_attachment` field, a file that's already in the field keeps its `file_id`.
-- Tape lists the files in the order they were added, not in the order of the request. A kept file comes before a new one.
+- Tape lists the files in the order of the request. To change the order, send the `file_id` values in the new order. Use one form for all files, because Tape puts objects with `file_id` before plain file IDs.
 - To clear the field, send `null` or an empty array `[]`.
 - You can't clear a required field. The request returns `400`.
 - Fields that aren't in the request keep their values.

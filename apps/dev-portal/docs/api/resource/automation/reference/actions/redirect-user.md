@@ -39,7 +39,8 @@ A manager opens the weblink to approve a task. This action sends the manager to 
 - `redirect_url` is the only key, and it's required. It has no default.
 - `redirect_url` is a template value. References in it resolve when the automation runs.
 - The redirect happens when the person opens the weblink and the automation reaches this action.
-- Validation doesn't check the trigger for this action. A wrong trigger doesn't show up as a broken reason, so pick `weblink_clicked` yourself.
+- Validation doesn't check this action. A wrong trigger or a broken reference in `redirect_url` doesn't show up as a broken reason, so pick `weblink_clicked` and check the references yourself.
+- With an empty `redirect_url`, Tape saves the action and skips it when the automation runs.
 
 ## Requirements
 

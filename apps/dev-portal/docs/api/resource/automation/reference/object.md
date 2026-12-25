@@ -2,7 +2,7 @@
 id: object
 title: The automation object
 sidebar_label: Automation object
-description: The Tape automation object — its fields, the paused/broken status model, and identifiers.
+description: The Tape automation object with its fields, the paused and broken status, and its identifiers.
 ---
 
 import ContextCodeBlock from '@site/src/components/context-code-block/context-code-block.component';
@@ -35,7 +35,7 @@ Retrieve, create, update, the lifecycle endpoints and delete return it wrapped a
       ]
     },
     "actions": [
-      { "id": "3f9a2c", "type": "send_email", "group": "action", "config": { "to_address": ["juliet@acme.com"], "subject": ["A new lead was created"] } }
+      { "id": "3f9a2c", "type": "send_email", "group": "action", "config": { "to_address": ["juliet@acme.com"], "subject": ["A new lead was created"], "reply_address": [], "cc_address": [], "bcc_address": [], "from_address": [], "from_name": [], "message_body": ["A new lead is waiting for you."], "attach_files_variable_defs": [], "attach_files_match_type": "all", "attach_files_match_condition": null } }
     ],
     "created_at": "2024-05-14 11:12:31",
     "created_at_utc": "2024-05-14 09:12:31",
@@ -73,13 +73,13 @@ The object has *no `status` field*. The state is the pair `paused` and `broken`.
 
 `broken` shows the last verdict Tape *stored*. Create, update, `activate` and `validate` never write it, and a failed `activate` returns `409` with the object unchanged. So a newly saved definition that can't run still reads `broken: false`, and `broken_reason` can differ from what [`validate`](/docs/api/resource/automation/execution) returns.
 
-Tape *does* set `broken: true` when a run finds that a valid automation stopped working, for example because:
+Tape *does* set `broken: true` when it notices that a valid automation stopped working, for example because:
 
 - its filter can't be built anymore,
-- a field it watches is deleted,
+- all the fields its `record_updated` trigger watches are deleted,
 - a connection it uses is removed.
 
-Until such a run, the object still reads `broken: false`: `activate` refuses with `409`, but a manual run or a simulation is accepted and fails. Once `broken` is `true`:
+A removed connection sets the flag right away. Other problems show up only when Tape runs the automation or checks an updated record. Until then, the object still reads `broken: false`: `activate` refuses with `409`, but a manual run or a simulation is accepted and fails. Once `broken` is `true`:
 
 - the trigger doesn't fire the automation,
 - a manual run or a simulation returns `409`,
@@ -91,7 +91,7 @@ Call [`validate`](/docs/api/resource/automation/execution) for a current verdict
 
 `id`, `app_id` and `workspace_id` are plain JSON *integers*. A [revision](/docs/api/resource/automation/revisions) ID is a 64-bit value, sent as a string.
 
-Node IDs inside `filter` and `actions` are opaque *strings*: treat them as handles, not numbers. Tape keeps an ID you send and creates a UUID when you leave it out.
+Node IDs inside `filter` and `actions` are opaque *strings*: treat them as handles, not numbers. Tape keeps an ID you send if it's unique within `filter` or within `actions`. It creates a UUID when you leave the ID out, send an empty one or use the same ID again there.
 
 ## Next steps
 

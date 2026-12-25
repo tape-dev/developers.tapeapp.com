@@ -144,6 +144,7 @@ The example sets two email addresses in the "Email" field (ID `2`, type `multi_e
 **Errors**
 
 - A `type` that matches more than one custom label of the field returns `400`. Use a unique label.
+- An email address that isn't a string, like `{ "email": 5 }`, returns `400` with `validation` and the message `Invalid input for email field with ID …`.
 
 See [Errors](/docs/api/errors) for all error codes.
 
@@ -188,7 +189,7 @@ Use the [retrieve record endpoint](/docs/api/resource/record#retrieve-a-record) 
 
 **General behavior**
 
-- An email address without a label shows `"type": "work"`. This includes all email addresses of a field with `"label_setting": "none"`.
+- An email address without a label shows `"type": "work"`. This includes email addresses added while the field's `label_setting` is `"none"`. Email addresses added before keep their label, but lose it when you send them again in an update.
 
 **Requirements:** `records:read`. Works with a personal access token, an OAuth access token or a user API key.
 
@@ -284,10 +285,9 @@ A cleared field isn't in the `fields` of the response.
 
 **Errors**
 
-Same errors as under [Record creation](#record-creation). An update also returns these errors:
+Same errors as under [Record creation](#record-creation). An update also returns this error:
 
-- An email address that isn't a string, like `{ "email": 5 }`, returns `400` with `validation` and the message `Invalid input for email field with ID …`.
-- An entry that's `null`, or an object without `email`, `value`, `type` or `id`, returns the same error.
+- An entry that's `null`, or an object without `email`, `value`, `type` or `id`, returns `400` with `validation` and the message `Invalid input for email field with ID …`.
 
 See [Errors](/docs/api/errors) for all error codes.
 

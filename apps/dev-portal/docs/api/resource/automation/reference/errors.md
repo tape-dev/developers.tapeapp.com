@@ -32,10 +32,11 @@ Besides a malformed envelope, the input schema of a definition rejects the follo
   - an empty comparison value,
   - a value-arity mismatch: a value on an operator with arity `none` such as `is_empty`, or a missing value on an operator that needs one.
 - An explicitly *empty top-level `filter` group* (`rows: []`). Send `filter: null` to run without a filter.
+- An *empty group nested inside another group*, in the `filter` or in a condition inside an action. Remove the empty group.
 - A *malformed `value` union in a filter condition*:
   - a payload key that belongs to a different channel than its `type` tag (each `type` branch accepts only its own keys),
   - a relative `date` value with an `operator` or `unit` outside the listed values,
-  - a scalar `amount` (it must be a code-value array),
+  - an `amount` sent as a plain number (send an array of strings or a string),
   - an unknown member.
 
 Problems of meaning don't return `400` on write. Examples: a member that only validation requires, a referenced ID that doesn't exist, or an operator outside a field's channel. They show up as [broken-reason codes](#broken-reason-codes) when you `validate` or activate, and some only when the automation runs. One exception: an action `app_id` that never existed (not a deleted app) makes `validate` and activate return `404`.
@@ -46,7 +47,7 @@ Tape IDs are unique across all organizations, so existence and access *collapse 
 
 ## The broken state
 
-An automation's `broken_reason` is `{ errors: [...] }` or `null`. It's also `null` when `broken` is `true` because Tape marked the automation broken during a run. [`GET /v1/automation/{id}/validate`](/docs/api/resource/automation/execution) returns `{ valid, errors }` with the same entry shape, computed fresh.
+An automation's `broken_reason` is `{ errors: [...] }` or `null`. It's also `null` when `broken` is `true` because Tape marked the automation broken later, for example in a run or after a connection was removed. [`GET /v1/automation/{id}/validate`](/docs/api/resource/automation/execution) returns `{ valid, errors }` with the same entry shape, computed fresh.
 
 Each error entry:
 
@@ -55,10 +56,10 @@ Each error entry:
 | `code`                                                                                      | `string`           | Machine-readable reason. See [Broken-reason codes](#broken-reason-codes).                                                                                                                         |
 | `message`                                                                                   | `string`           | English description. Not translated.                                                                                                                                                              |
 | `deactivated`                                                                               | `boolean`          | `true` when the fault is inside a deactivated block, which doesn't break the automation. `false` on filter and action entries in an active block. Absent on trigger entries. Treat a missing value as `false`: test `!entry.deactivated`, not `=== false`. |
-| `block_id` / `action_id`                                                                    | `string` \| `null` | The node at fault. `action_id` is `null` for a top-level fault, for example a filter or field assignment reason.                                                                                  |
+| `block_id` / `action_id`                                                                    | `string` \| `null` | The node at fault. `action_id` is `null` when the fault is in the automation's top-level `filter`. A fault in a field assignment or in a condition inside an action carries the ID of that action. Both are absent on trigger entries.                                                                                  |
 | `app_id` / `field_id` / `view_id` / `automation_id` / `user_id` / `record_id` / `option_id` | `integer`          | The referenced entity at fault, depending on `code`.                                                                                                                                             |
-| `match_type`                                                                                | `string`           | Present for `filter_match_type_invalid`: the invalid filter match type.                                                                                                                          |
-| `assignment_type`                                                                           | `string`           | Present for `field_assignment_type_invalid`: the invalid field assignment type.                                                                                                                  |
+| `match_type`                                                                                | `string`           | Present for `filter_match_type_invalid`: the invalid operator in upper case, for example `HAS_CHANGED` for `has_changed`.                                                                                                                          |
+| `assignment_type`                                                                           | `string`           | Present for `field_assignment_type_invalid`: the invalid `assignment_type` in upper case, for example `UNSET` for `unset`.                                                                                                                  |
 | `call_argument`                                                                             | `string`           | Present for `action_call_argument_invalid`: the ID of the invalid call argument.                                                                                                                 |
 
 :::note Why can `broken` lag behind the current definition?
@@ -83,18 +84,18 @@ The codes use public names, never internal ones. **Where** shows where the fault
 | `filter_value_variable_missing` | Filter | A filter condition's value references a variable that no longer exists. |
 | `filter_value_value_missing` | Filter | A filter condition's value references a value that no longer exists. |
 | `filter_user_missing` | Filter | A filter condition references a user that no longer exists. |
-| `filter_app_missing` | Filter | A filter condition references an app that no longer exists. |
+| `filter_app_missing` | Filter | *Reserved.* A filter condition references an app that no longer exists. No validation path returns it, see the note below. |
 | `filter_record_missing` | Filter | A filter condition references a record that no longer exists. |
 | `filter_option_missing` | Filter | A filter condition references a select option that no longer exists. |
 | `field_assignment_type_invalid` | Field assignment | A field assignment has an invalid type. |
 | `field_assignment_end_date_disabled` | Field assignment | A field assignment sets an end date on a field that has end dates disabled. |
 | `field_assignment_variable_missing` | Field assignment | A field assignment references a field that no longer exists. |
-| `field_assignment_value_missing` | Field assignment | A field assignment references a value that no longer exists. |
+| `field_assignment_value_missing` | Field assignment | *Reserved.* A field assignment references a value that no longer exists. No validation path returns it, see the note below. |
 | `field_assignment_value_variable_missing` | Field assignment | A field assignment's value references a variable that no longer exists. |
 | `field_assignment_value_variable_invalid` | Field assignment | A field assignment's value references a variable that is not valid here. |
 | `field_assignment_value_value_missing` | Field assignment | A field assignment's value references a value that no longer exists. |
 | `field_assignment_user_missing` | Field assignment | A field assignment references a user that no longer exists. |
-| `field_assignment_app_missing` | Field assignment | A field assignment references an app that no longer exists. |
+| `field_assignment_app_missing` | Field assignment | *Reserved.* A field assignment references an app that no longer exists. No validation path returns it, see the note below. |
 | `field_assignment_record_missing` | Field assignment | A field assignment references a record that no longer exists. |
 | `field_assignment_option_missing` | Field assignment | A field assignment references a select option that no longer exists. |
 | `checklist_property_value_variable_missing` | Checklist property | A checklist property assignment references a variable that no longer exists. |
@@ -111,10 +112,10 @@ The codes use public names, never internal ones. **Where** shows where the fault
 | `action_automation_invalid` | Action | An action calls an automation that is not callable here. |
 | `action_call_argument_invalid` | Action | An action passes a call argument that the target automation does not accept. |
 
-:::note What about `filter_value_missing`?
-`filter_value_missing` is still part of the published `AutomationBrokenReasonCode` type, but no validation path returns it. Treat it as *reserved*: your code can keep handling it, but don't expect it.
+:::note Which codes are reserved?
+`filter_value_missing`, `filter_app_missing`, `field_assignment_value_missing` and `field_assignment_app_missing` are still part of the published `AutomationBrokenReasonCode` type, but no validation path returns them. Treat them as *reserved*: your code can keep handling them, but don't expect them.
 
-`validate` checks only meaning, and create and [update](/docs/api/resource/automation/manage) already reject a malformed value with `400`. A value that references a deleted field or variable returns `filter_value_variable_missing`. A value that resolves to empty isn't a `validate` fault: it [matches every record when the automation runs](/docs/automations/troubleshooting/filter-values).
+`validate` checks only meaning, and create and [update](/docs/api/resource/automation/manage) already reject a malformed value with `400`. A value that references a deleted field or variable returns `filter_value_variable_missing`. A value that resolves to empty isn't a `validate` fault. An empty text or number value [matches every record when the automation runs](/docs/automations/troubleshooting/filter-values).
 :::
 
 ## Next steps

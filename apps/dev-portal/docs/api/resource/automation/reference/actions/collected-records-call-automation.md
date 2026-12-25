@@ -57,10 +57,10 @@ Each `call_arguments` entry has the same shape as in [`current_record_call_autom
 - No key is required by the schema. Tape saves the action without `automation_id`, `record_collection` or `call_arguments`.
 - Tape calls the target automation *once per record* in the collection.
 - Without `record_collection`, validation reports `action_invalid`. It also reports `action_automation_invalid`, because Tape then has no database app to check the target against.
-- A `record_collection` without a matching earlier action fails validation with `action_variable_missing`. Tape resolves the reference to the nearest earlier action that creates a collection for the same `app_id`.
+- A `record_collection` without a matching earlier action fails validation with `action_variable_missing`. Each database app has one collection per run, and the reference finds it by `app_id`. A second `collect_app_records` or `collect_app_view_records` for the same database app adds its records to that collection.
 - The target automation must exist. Otherwise validation reports `action_automation_missing`.
 - The target must live in the database app of the collected records and use the `automation_called` trigger. Otherwise validation reports `action_automation_invalid`.
-- A *paused* target is a valid reference.
+- A *paused* target is a valid reference, but a call to it creates no run. New automations start paused, so [activate](/docs/api/resource/automation/manage#activate-an-automation) the target first.
 - Each `call_arguments` label must match a custom variable of the target's trigger, with `custom_variable_defs_enabled` set to `true`. Otherwise validation reports `action_call_argument_invalid`.
 
 ## Requirements

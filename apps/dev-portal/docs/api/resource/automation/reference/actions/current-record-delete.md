@@ -26,14 +26,13 @@ This action deletes the current record with the defaults:
 }
 ```
 
-This action removes a cancelled solar installation request without notifications and attributes the deletion to the user who created the record:
+This action removes a cancelled solar installation request and attributes the deletion to the user who created the record:
 
 ```json
 {
   "type": "current_record_delete",
   "config": {
-    "author_id": { "kind": "variable", "source": "meta", "meta_type": "created_by", "app_id": 87 },
-    "silent": true
+    "author_id": { "kind": "variable", "source": "meta", "meta_type": "created_by", "app_id": 87 }
   }
 }
 ```
@@ -44,19 +43,20 @@ The action has no keys of its own. It takes only the keys that every record-chan
 
 | Property | Type | Description | Example value |
 | --- | --- | --- | --- |
-| `author_id` | integer \| [reference](/docs/api/resource/automation/dynamic-values) | User Tape attributes the deletion to: a reference to the creator, the last modifier or a user field. Left out, the automation itself is the author. | `{ "kind": "variable", "source": "meta", "meta_type": "created_by", "app_id": 87 }` |
+| `author_id` | integer \| [reference](/docs/api/resource/automation/dynamic-values) | User Tape attributes the deletion to: a user ID, or a reference to the creator, the last modifier or a user field. Left out, the automation itself is the author. | `{ "kind": "variable", "source": "meta", "meta_type": "created_by", "app_id": 87 }` |
 | `trigger_webhooks` | boolean | Whether the deletion fires outbound webhooks. Default `false`. | `false` |
 | `trigger_other_flows` | boolean | Whether the deletion starts other automations. Default `false`. | `false` |
-| `silent` | boolean | Whether Tape sends no notifications for the deletion. Default `false`. | `true` |
+| `silent` | boolean | Whether Tape sends no notifications for the deletion. Currently without effect, because the deletion never sends notifications. Default `false`. | `true` |
 
-In the action menu of the automation editor, these keys are **Author**, **Trigger webhooks**, **Trigger automations** and **Silent**.
+In the action menu of the automation editor, these keys are **Author**, **Trigger webhooks**, **Trigger automations** and **Silent**. To find a user ID for `author_id`, see [Retrieve organization users](/docs/api/resource/user#retrieve-organization-users).
 
 ## General behavior {#validation--behavior}
 
 - No key is required.
 - The action deletes the record the run works on.
 - Without a trigger that has a record, validation reports the [broken reason](/docs/api/resource/automation/reference/errors#broken-reason-codes) `action_invalid`. `periodic` and `webhook_received` have no record.
-- Without `author_id`, the automation itself is the author. Use a reference in `author_id`: with a literal user ID, `validate` reports `action_user_missing`, even for an existing user, and activation fails.
+- When the `record_deleted` trigger starts the run, the current record is already deleted, so this action fails.
+- Without `author_id`, the automation itself is the author. A user ID that Tape can't find gives the broken reason `action_user_missing`.
 - Tape returns `silent` on every read. It's `false` when you left it out.
 - To bring the record back later in the same run, add [`current_record_restore`](/docs/api/resource/automation/reference/actions/current-record-restore).
 

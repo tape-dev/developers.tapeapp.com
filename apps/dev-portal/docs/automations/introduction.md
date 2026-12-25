@@ -98,14 +98,30 @@ Use the `tape` client to call the [Tape API](/docs/api/introduction). It covers 
 ```js
 const { data, headers } = await tape.Record.get(1234);
 
-console.log({ record: data });
+console.log(JSON.stringify(data, null, 2));
 ```
 
-`data` is the record itself, with `record_id`, `title` and `fields`. You don't need to handle authentication. Each run gets its own token, valid for that run.
+`data` is the record itself, with `record_id`, `title` and `fields`. You don't need to handle authentication. Each run gets its own [automation API key](/docs/api/authentication#automation-api-key), valid for that run. It has no user behind it, so some calls fail with it, for example creating an app or a webhook. Those need your own key.
 
 :::caution Setting your own key with `tape.setApiKey()`?
 Your user API key or personal access token then applies to all following actions too, including action blocks, because they use the same client.
 :::
+
+The ID of the record that started the run is in `current_record_id`. Load the record to get the ID of its app and the ID and slug (`external_id`) of its fields:
+
+```js
+const { data } = await tape.Record.get(current_record_id);
+
+console.log('App ID: ' + data.app_id);
+
+for (const field of data.fields) {
+  console.log(field.label + ': ' + field.field_id + ', ' + field.external_id);
+}
+```
+
+- A field without a value isn't in `fields`. To see all fields of an app, use [Retrieve a single app](/docs/api/resource/app#retrieve-a-single-app).
+- Runs that start with **Webhook received** or **On schedule** have no current record. With **Record deleted**, loading the record fails with the error `record_deleted`.
+- To change the current record, use a [custom variable](#custom-variables) and the action **Update the current record**. To change another record from the script, use `tape.Record.update()` with the record ID and the new `fields`. It needs no token of your own.
 
 #### HTTP client
 
@@ -114,11 +130,11 @@ Use the `http` client to call other services, like the **Send a HTTP request** a
 ```js
 const { data, headers } = await http.get('https://jsonplaceholder.typicode.com/posts');
 
-console.log({ data });
-console.log({ headers });
+console.log(JSON.stringify(data, null, 2));
+console.log(JSON.stringify(headers, null, 2));
 ```
 
-`http` also has `post`, `put`, `patch` and `delete`. Pass request headers in the `headers` option and a body in `data`. A JSON response arrives parsed in `data`, any other response as text.
+`http` also has `post`, `put`, `patch` and `delete`. Pass request headers in the `headers` option and a body in `data`. Use `upload` to send a file from a URL and `postFormData` to send form data. A response with the content type `application/json` arrives parsed in `data`, any other response as text.
 
 An error status doesn't make the call fail. Check `statusCode` and [throw an error](/docs/automations/troubleshooting/automations-troubleshooting-errors#throwing-custom-errors) to stop the run:
 
@@ -134,6 +150,9 @@ if (statusCode !== 200) {
 var_usd_rate = data.rates.USD;
 ```
 
+- **The request fails with a certificate error?** The certificate of the other server is expired, incomplete, self-signed or made for another address. Ask the owner of the server to fix it.
+- **A web page gets a CORS error?** Browsers block requests from a page to another site that doesn't allow them. Scripts in automations run on Tape's servers, so CORS doesn't apply to them. Make the request in an automation or on your own server instead.
+
 Does the other service only accept known IP addresses? Allow the [IP addresses of automations](https://help.tapeapp.com/en/articles/18448976-automation-ip-addresses) in its firewall.
 
 ### Custom variables
@@ -143,8 +162,12 @@ These actions create variables you can use in all following actions:
 - **Perform a calculation**
 - **Execute a script**
 - **Send a HTTP request**
+- **Send an API request**
+- **Create a PDF**
+- **Create a web link for the current record**
+- **Rollup collected values**
 
-A variable exists only after the action that creates it. There is no block scope. A later action with the same variable name overwrites the value.
+A variable exists only after the action that creates it. It has no block scope. A `const` or `let` inside a script exists only in that script. A later action with the same variable name overwrites the value.
 
 In **Execute a script**, assign the value to the variable of the action. Its name is `var_` plus its label in lower case, with other characters as `_`: the label `USD rate` becomes `var_usd_rate`. To save the value in a field, use the variable in a later **Update the current record** action.
 
@@ -163,7 +186,7 @@ Every action that changes data has two options:
 
 Set both for each action. Example: an action updates a record and **Trigger automations** is off. Automations with the trigger **Record updated** don't run for that change.
 
-In **Execute a script**, the `tape` client has the same options. The code editor shows them in the types.
+In **Execute a script**, the `tape` client has the same options, but the defaults differ. In a new action, both options are off. In a script, creating, updating or deleting a record triggers automations and webhooks unless you pass `noWorkflow: true` and `noWebhook: true`. The code editor shows the options in the types.
 
 <a id="useful-execution-variables"></a>
 
@@ -177,6 +200,7 @@ Tape sets these variables for every run:
 | `current_workflow_id` | ID of the automation. Send it to other systems for debugging. |
 | `current_workflow_name` | Name of the automation. Send it to other systems for debugging. |
 | `current_workflow_timezone` | Timezone of the automation. Set it in the automation editor. |
+| `current_record_id` | ID of the record that started the run. Not set for the triggers **Webhook received** and **On schedule**. |
 | `current_date_local`, `current_date_utc` | Date of the run, in the timezone of the automation or in UTC. `current_date_formatted` holds it as display text. |
 | `current_datetime_local`, `current_datetime_utc` | Date and time of the run. `current_datetime_formatted` holds it as display text. |
 | `current_time_local`, `current_time_utc` | Time of the run. `current_time_formatted` holds it as display text. |
@@ -193,6 +217,12 @@ Use `console.log` to log any variable. The output appears in the logs of the run
 ```js
 console.log('initial field value was: ' + task_field_estimation_days_decimal_value)
 console.log('result of calculation was: ' + var_calculation_result)
+```
+
+See `[object Object]` in the log? The value is an object, for example an API response. Turn it into text first:
+
+```js
+console.log(JSON.stringify(data, null, 2));
 ```
 
 ## Next steps

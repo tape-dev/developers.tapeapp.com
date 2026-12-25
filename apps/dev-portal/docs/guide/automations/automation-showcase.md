@@ -3,9 +3,9 @@ id: automation-showcase
 title: Automation showcase
 ---
 
-See how six companies use automations with code in Tape.
+Explore example automations from the Tape Community, from creating subtasks to running a script that calls another service.
 
-- [Tape Community: Automation Showcase](https://community.tapeapp.com/t/showcase-6-companies-workflow-automation/116): real automations, with the scripts behind them.
+- [Tape Community: Showcases overview](https://community.tapeapp.com/t/showcases-overview-workflow-automation/110): example automations for tasks, projects, deals, files, event registrations and invoices, and one that runs a script.
 
 ## Next steps
 

@@ -159,7 +159,7 @@ The example sets the homepage and the LinkedIn profile in the "Website" field (I
 - `type` is optional. Without it, or with a `type` Tape doesn't know, the link has no label (`"link_type": null`).
 - A `type` that matches the text of a custom label of the field (not case-sensitive) gets that label.
 - If the field's `label_setting` is `"none"`, Tape ignores `type`.
-- A URL without a scheme gets `https://`, for example `acme.com` becomes `https://acme.com`.
+- A URL without `://` gets `https://` in front, for example `acme.com` becomes `https://acme.com`. This also happens to addresses like `mailto:juliet@acme.com`, so they don't work as links.
 - Tape creates the link previews in the background. Right after the request, `title` and `description` are empty. [Retrieve the record](#record-retrieval) later to read them.
 - A required link field needs at least one link on a new record. An empty array `[]` counts as missing.
 
@@ -321,9 +321,11 @@ The example keeps the homepage with `embed_id` `100`, removes the LinkedIn profi
 **General behavior**
 
 - The new list replaces the old list. Tape removes links that aren't in the request.
+- Links you keep stay in their old order, even if you send their `embed_id` values in a new order. To set a new order, clear the field first, then send the URLs of all links in that order. The links get new `embed_id` values and new previews.
 - To keep a link with its preview, send its `embed_id`. Tape ignores `url`, `title` and `description` next to an `embed_id` the field holds.
 - An `embed_id` the field doesn't hold returns `400`. If you send a `url` next to it, Tape adds a new link from that `url` instead.
 - Send the `type` of a kept link again. A link you send without `type` loses its label.
+- If you send the same URL twice in one request, both links get the same `embed_id`.
 - Each URL adds a new link with a new `embed_id`, even if the record already has the same URL. Tape creates its preview in the background.
 - You can't change the URL of a link. Remove the link and add a new one.
 - To clear the field, send `null` or an empty array `[]`. This also works for a required link field.

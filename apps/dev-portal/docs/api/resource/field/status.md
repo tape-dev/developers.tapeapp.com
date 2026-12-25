@@ -26,7 +26,7 @@ A status value holds one option. An app has at most one status field, and every 
 
 In Tape, the field settings show these options as **Completed** and **Incomplete**. Tape uses them for **Focus**. A record with an incomplete status can appear in the Focus of its users, a record with a completed status leaves it. Learn more about [Focus](https://help.tapeapp.com/en/articles/6394049-focus).
 
-<MediaFrame caption="The options of a status field, some of them marked Completed."><img src={StatusFieldSettingsPng} alt="Settings of a Status field with its options, some of them marked Completed" /></MediaFrame>
+<MediaFrame caption="The options of a status field. Done is marked Completed."><img src={StatusFieldSettingsPng} alt="Settings of a Status field with the options To do, In progress and Done, Done marked Completed" /></MediaFrame>
 
 <MediaFrame caption="A record with a status field, opened from Focus."><img src={FocusOpenRecordPng} alt="Focus in Tape with an open record from a database app with a status field" /></MediaFrame>
 
@@ -97,8 +97,8 @@ A status field has the [common field properties](/docs/api/resource/field/overvi
 | `field_type` | `string` | `"status"`. | `"status"` |
 | `config.required` | `boolean` | `true` for every status field. | `true` |
 | `config.settings.multiple` (read-only) | `boolean` | `false` for every status field. | `false` |
-| `config.settings.layout` | `string` | `"dropdown"`, `"list"`, `"inline"` (default) or `"process"`. `"process"` shows the options as the steps of a process. The other three are older layout settings. Tape stores and returns them, but they don't change how the options look. Set that in the record layout of the app. Fields with the `"process"` layout used to read as `"list"`. | `"process"` |
-| `config.settings.options` | `array` | The options of the field, in their order. | |
+| `config.settings.layout` | `string` | `"dropdown"`, `"list"`, `"inline"` (default) or `"process"`. This is an older layout setting that only Classic, the record experience before Tape 2.0, uses, and there `"process"` looks like `"inline"`. Everywhere else, Tape stores and returns the value, but it doesn't change how the options look. Set that in the record layout of the app. Fields with the `"process"` layout used to read as `"list"`. | `"process"` |
+| `config.settings.options` | `array` | The options of the field, in their order. This is always the custom order. `sorting` doesn't change it, so for an alphabetical list, sort the options by `text` in your code. | |
 | `config.settings.options[].id` | `number` | ID of the option. Use it to change the option or to select it in a record. | `2` |
 | `config.settings.options[].text` | `string` | Label of the option. Required for every option you send. | `"In Progress"` |
 | `config.settings.options[].means_completed` | `boolean` | Whether the option marks the record as done. Required for every option you send. | `false` |
@@ -107,7 +107,7 @@ A status field has the [common field properties](/docs/api/resource/field/overvi
 | `config.settings.options[].description` | `string` | Short explanation that users see when they pick a value. A description that is too long returns `400` with a message that names the limit. Missing when the option has none. In an update, send `null` or `""` to remove it. | `"Work has started."` |
 | `config.settings.options_to_delete` (write-only) | `array` | App update only. The IDs of the options to delete. | `[{ "id": 4 }]` |
 | `config.settings.sorting` | `string` | Order in which Tape offers the options: `"custom"` (default), `"alphabetical"` or `"alphabetical_reverse"`. | `"custom"` |
-| `config.settings.show_option_icons` | `boolean` | Whether Tape shows each option's icon next to its text. Default: `false`. | `false` |
+| `config.settings.show_option_icons` | `boolean` | Whether the options can show their icon next to their text. A record layout or form shows the icons only when its field block also has `category_show_option_icons` set to `true`, see [Style keys of a field block](/docs/api/resource/block#style-keys-of-a-field-block). Default: `false`. | `false` |
 | `config.settings.default_value` | `array` | The option a record created in the Tape app starts with, as a list of at most one option. Responses return the option ID, `[]` for none. Send an option ID or the exact option text. See [Default values](/docs/api/resource/field/overview#default-values). | `[1]` |
 
 ## App creation
@@ -116,7 +116,7 @@ Use the [create app endpoint](/docs/api/resource/app#create-an-app) to create a 
 
 <EndpointBadge method="POST" url="https://api.tapeapp.com/v1/app" />
 
-The example creates a tasks app in the workspace with ID `1`. The app gets a `status` field "Status" with the process layout, two open options and one completed option. "In Progress" gets an icon and a description, and Tape shows the option icons. A new task starts as "Open". The example leaves out other fields of a tasks app, like "Title" or "Due date".
+The example creates a tasks app in the workspace with ID `1`. The app gets a `status` field "Status" with the process layout, two open options and one completed option. "In Progress" gets an icon and a description, and the option icons are switched on for the field. A new task starts as "Open". The example leaves out other fields of a tasks app, like "Title" or "Due date".
 
 Find the workspace ID with [Retrieve workspaces](/docs/api/resource/workspace#retrieve-workspaces).
 

@@ -35,7 +35,7 @@ When an invoice record comes in, this action leaves a note for the finance team:
 | --- | --- | --- | --- |
 | `comment_content` | [template value](/docs/api/resource/automation/dynamic-values) | **Required.** Text of the comment. A plain string works too. Tape turns it into an array. | `["Invoice approved."]` |
 | `author_id` | integer \| [reference](/docs/api/resource/automation/dynamic-values) | User Tape attributes the comment to: a user ID, or a reference to the creator, the last modifier or a user field. Left out, the automation itself is the author. | `812` |
-| `trigger_webhooks` | boolean | Whether the comment fires outbound webhooks. Default `false`. | `false` |
+| `trigger_webhooks` | boolean | Whether the comment fires outbound webhooks. Currently without effect, because comments that automations add fire no webhooks. Default `false`. | `false` |
 | `trigger_other_flows` | boolean | Whether the comment starts other automations. Default `false`. | `false` |
 | `silent` | boolean | Whether Tape sends no notifications for the comment. Default `false`. | `true` |
 
@@ -48,8 +48,10 @@ When an invoice record comes in, this action leaves a note for the finance team:
 - If the references in `comment_content` resolve to empty text when the automation runs, the action fails, and so does the run.
 - Mentions in `comment_content` can only point to members of the workspace that the trigger's database app belongs to.
 - Without a trigger that has a record, validation reports the [broken reason](/docs/api/resource/automation/reference/errors#broken-reason-codes) `action_invalid`. `periodic` and `webhook_received` have no record.
-- Without `author_id`, the automation itself is the author. A user ID that Tape can't find gives the broken reason `action_user_missing`.
+- When the `record_deleted` trigger starts the run, the current record is already deleted, so this action fails. If the record should come back, put [`current_record_restore`](/docs/api/resource/automation/reference/actions/current-record-restore) before it.
+- Without `author_id`, the automation itself is the author. A user ID that Tape can't find gives the broken reason `action_user_missing`. The author also needs permission to comment on the record. Otherwise, the action fails when the automation runs.
 - Tape returns `silent` on every read. It's `false` when you left it out.
+- Keep `trigger_other_flows` at `false` to avoid a loop when the automation triggers on comments.
 
 ## Requirements
 

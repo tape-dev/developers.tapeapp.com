@@ -61,7 +61,7 @@ curl https://api.tapeapp.com/v1/record/1 \
 - can be limited to the capabilities, workspaces and apps your code needs
 - can be revoked on its own without affecting anything else
 
-The user your integration should act as creates the token and hands it to your integration.
+The user your integration should act as creates the token and hands it to your integration. There is no API key for a whole organization. For an integration that shouldn't depend on one person, create the token from a [dedicated user](#attribution).
 
 Coming from the Podio API? Instead of app authentication, use a [personal access token limited to that app](/docs/guide/api/coming-from-podio#switch-authentication).
 
@@ -86,7 +86,7 @@ Existing user API keys keep working, but you can't limit them to capabilities, w
 
 ## User API key
 
-Each Tape user has one user API key. It acts as a bearer token for the API.
+A user API key acts as a bearer token for the API. Tape doesn't create new ones, so you have one only if you got it earlier. A user has at most one.
 
 :::info Where do you find the user API key?
 1. Select your profile picture, then select **Preferences**.
@@ -131,6 +131,7 @@ The key has no user behind it, so endpoints that need a user reject it, mostly w
 - [listing the views of an app](/docs/api/resource/app#retrieve-views-for-an-app)
 - [retrieving a single app](/docs/api/resource/app#retrieve-a-single-app)
 - the record endpoints the built-in actions call: retrieve, create, update, delete and restore a record, filter records, retrieve the records of a view, record references and their statistics
+- [retrieving the records of an app](/docs/api/resource/record#retrieve-records-for-an-app)
 - [batch creating](/docs/api/resource/record#batch-create-multiple-records) and [batch updating](/docs/api/resource/record#batch-update-multiple-records) records
 - all [record revision endpoints](/docs/api/resource/record-revision)
 - [unfollowing all records in a database app](/docs/api/resource/record-follow)
@@ -145,7 +146,7 @@ Requests with an automation API key count against the run's own budget, not a us
 
 ## Attribution
 
-Every credential belongs to a user. Changes made with it show that user as the author, for example in the record's activity. You also don't get notifications for your own changes on records you follow.
+A personal access token, an OAuth access token and a user API key each belong to a user. Changes made with them show that user as the author, for example in the record's activity. You also don't get notifications for your own changes on records you follow.
 
 To show an integration under its own name, create a dedicated user, for example "API User", and create the credential from that account.
 
@@ -199,6 +200,6 @@ Check that you send the whole token, prefix included, after `Bearer `. If the to
 
 - [Quickstart](/docs/guide/api/getting-started): make your first request with a personal access token.
 - [Personal access tokens](/docs/api/personal-access-tokens): create and limit a token.
-- [Capabilities](/docs/api/capabilities): what each endpoint requires.
+- [Capabilities](/docs/api/capabilities): what each capability allows.
 - [OAuth overview](/docs/api/oauth/overview): connect apps and MCP clients.
 - [Errors](/docs/api/errors): handle all error codes.

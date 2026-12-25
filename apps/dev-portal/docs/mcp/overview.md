@@ -19,7 +19,7 @@ The **Model Context Protocol (MCP)** is an open standard that connects AI applic
 | **Health check**   | `https://mcp.tapeapp.com/health`                                       |
 
 :::tip Which way should I connect?
-Using Claude, Claude Code, ChatGPT, Cursor, VS Code or another client that can sign in? [Sign in with your Tape account](/docs/mcp/connect), no token needed. Want read-only access, only some workspaces, or a client without a browser? [Connect with a personal access token](/docs/mcp/connect-with-token). [Authentication](#authentication) compares both.
+Using Claude, Claude Code, ChatGPT, Cursor (now Grok Build), VS Code or another client that can sign in? [Sign in with your Tape account](/docs/mcp/connect), no token needed. Want read-only access, only some workspaces, or a client without a browser? [Connect with a personal access token](/docs/mcp/connect-with-token). [Authentication](#authentication) compares both.
 :::
 
 ## What you can do
@@ -32,7 +32,7 @@ With the Tape MCP Server connected, you can ask your AI assistant to:
 - **Create and update** records, post comments, and create file upload URLs.
 - **Build structure** by creating and updating workspaces, database apps, fields, and views.
 - **Build dashboards, forms and record layouts (beta)** by creating dashboards with reports, forms that create records, and record layouts, and by changing their blocks. See [Build dashboards, forms and record layouts](/docs/mcp/tools-blocks).
-- **Work with automations.** Read their definitions and run history, create and change them, and trigger one manually, which runs it with its owner's rights.
+- **Work with automations.** Read their definitions and run history, create and change them, and trigger one manually, which runs it with the automation's own access.
 
 Two things are absent by design:
 
@@ -61,7 +61,7 @@ MCP client  ──HTTPS──▶  mcp.tapeapp.com  ──▶  Tape Developer API
 
 The credential is yours, so the Tape MCP Server reaches only what you can reach. Its capabilities narrow that further, and for a token, so does its content access.
 
-The *automation* capabilities are the exception. An automation runs with its owner's rights, not with your credential's. So [`automations:run`](/docs/mcp/connect-with-token#automations-run-as-their-owner) can start one that reaches further than the credential, and `automations:edit` can rewrite what a live automation does before its own trigger fires it.
+The *automation* capabilities are the exception. An automation runs with its own access, not with your credential's. So [`automations:run`](/docs/mcp/connect-with-token#automations-run-as-their-owner) can start one that reaches further than the credential, and `automations:edit` can rewrite what a live automation does before its own trigger fires it.
 
 ## Resources
 
@@ -86,7 +86,7 @@ Besides tools, MCP defines *resources*. They're reference documents a client rea
 | Views, the whole specification           | `tape://docs/view-spec`                       |
 | Automations, the whole schema            | `tape://docs/automation-schema`               |
 | Automations, one trigger, action or field type | `tape://docs/automation-schema/{block_type}` |
-| Blocks, the whole grammar (beta)         | `tape://docs/block-spec`                      |
+| Blocks, the index of the grammar (beta)  | `tape://docs/block-spec`                      |
 | Blocks, one block type (beta)            | `tape://docs/block-spec/{type}`               |
 | `tape-fetch` results, every kind         | `tape://docs/fetch-shapes`                    |
 | `tape-fetch` results, one kind           | `tape://docs/fetch-shapes/{type}`             |
@@ -105,13 +105,13 @@ A placeholder value Tape doesn't know is refused with the JSON-RPC error `-32002
 The accepted shape of each value depends on the field's `field_type`. Most wrong shapes are refused with `400`, but some are accepted and *clear the field silently*, for example a user ID that doesn't exist. Read the specification before a write, and read the record back after it.
 
 - The specification describes field *types in general*. For an app's own fields, their required flags and option lists, fetch the app itself.
-- `field_type` is not `type`. A status field reads back as `category`, attachment and image both read back as `file`, and the single- and multi-value variants of one type accept different shapes. A single-value field that gets a list keeps only its first entry, without an error.
+- `field_type` is not `type`. A status field reads back as `category`, attachment and image both read back as `file`, and the single- and multi-value variants of one type accept different shapes. A single category or status field refuses a list with more than one option. A single user, date or attachment field keeps only the first entry of a list, and a single relation field keeps only one of the records, without an error.
 :::
 
 :::note Your client can't read resources?
 Use `tape-fetch`. It serves all six specifications under `type: "field_value_spec"`, `"filter_spec"`, `"view_spec"`, `"app_field_spec"`, `"automation_schema"` and `"block_spec"`.
 
-Unlike the resources, it needs a credential, though no capability. Only `block_spec` takes a narrowing, `block_type` (for example `"report"`). The other types ignore a valid `block_type` and refuse an invalid one. So `"automation_schema"` serves the whole ~75 KB catalog. The `tape-fetch` result shapes are a resource only.
+Unlike the resources, it needs a credential, though no capability. Only `block_spec` takes a narrowing, `block_type` (for example `"report"`). Without it, you get the index of the block grammar, not the schemas of each type. The other types ignore a valid `block_type` and refuse an invalid one. So `"automation_schema"` serves the whole ~75 KB catalog. The `tape-fetch` result shapes are a resource only.
 :::
 
 Resource URIs are stable public API. Clients bookmark them, and a person who attached one to a conversation keeps a reference to that exact string. Tape treats a changed URI as a breaking change, the same as a renamed tool.
@@ -147,7 +147,7 @@ Connecting (`initialize`) and every tool call need a credential. Listing the too
 
 ### Errors at the connection level
 
-These answers replace the JSON-RPC result. The body is JSON with `statusCode` and a fixed `message` that never repeats your token.
+These answers replace the JSON-RPC result. The body is JSON with `statusCode` and a fixed `message` that never repeats your token. Only a changed `Host` header gets a JSON-RPC error instead, with the message `Invalid Host header`.
 
 | Situation | Status | What the client gets |
 | --- | --- | --- |

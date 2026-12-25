@@ -61,7 +61,7 @@ A user field has the [common field properties](/docs/api/resource/field/overview
 | `config.settings.notify_assignees` | `boolean` | Whether Tape notifies users when they're added to the field. Default: `true`. | `true` |
 | `config.settings.assignees_auto_follow` | `boolean` | Whether users follow the record when they're added to the field. Default: `true`. | `true` |
 | `config.settings.show_all_organization_users` | `boolean` | Whether every member and guest of the organization can be selected, even without access to the record. With `false`, only users with access to the record can be selected. Default: `false`. | `false` |
-| `config.settings.show_in_focus` | `boolean` | Whether the records assigned to a user through this field show in that user's **Focus**. Default: `false`. | `true` |
+| `config.settings.show_in_focus` | `boolean` | Whether the records assigned to a user through this field show in that user's **Focus**. This works only in an app with a [status field](/docs/api/resource/field/status). Default: `false`. | `true` |
 
 ## App creation
 
@@ -69,7 +69,7 @@ Use the [create app endpoint](/docs/api/resource/app#create-an-app) to create us
 
 <EndpointBadge method="POST" url="https://api.tapeapp.com/v1/app" />
 
-The example creates a meetings app in the workspace with ID `1`. The app gets a `single_user` field "Responsible for Note taking" and a `multi_user` field "Participants". A meeting created in Tape starts with its creator as a participant, and meetings show in the **Focus** of their participants. The example leaves out other fields of a meetings app, like "Date" or "Notes".
+The example creates a meetings app in the workspace with ID `1`. The app gets a `single_user` field "Responsible for Note taking" and a `multi_user` field "Participants". A meeting created in Tape starts with its creator as a participant. With `show_in_focus`, meetings show in the **Focus** of their participants when the app also has a [status field](/docs/api/resource/field/status). The example leaves out other fields of a meetings app, like "Status", "Date" or "Notes".
 
 Find the workspace ID with [Retrieve workspaces](/docs/api/resource/workspace#retrieve-workspaces).
 

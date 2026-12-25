@@ -291,7 +291,7 @@ Use this endpoint to read one record with all its field values.
 
 The response is shortened and shows one `single_text` field. A record also returns `app_record_id` (its number in the app), `record_url`, `created_by`, `created_via` and its revisions. See [The record object](#the-record-object).
 
-A field without a value isn't in `fields`. A [calculation](/docs/api/resource/field-value/calculation) whose result became empty is the exception: it stays with an empty `values` array.
+A field without a value isn't in `fields`. This also applies to a [calculation](/docs/api/resource/field-value/calculation) whose result became empty.
 
 :::info Don't know a record ID?
 Open the record in Tape, select **•••** (**Follow, export and more…**), then select **Developer**. The window shows the **Record ID**. Or list the records of a database app with [Retrieve records for an app](#retrieve-records-for-an-app).
@@ -505,7 +505,7 @@ Use this endpoint to list the records of a database app, page by page.
 <EndpointBadge method="GET" url="https://api.tapeapp.com/v1/record/app/{app_id}" />
 
 <ContextCodeBlock language="shell" title='Request'>
-{`curl #BASE_URL/v1/record/app/1?limit=2 \\
+{`curl "#BASE_URL/v1/record/app/1?limit=2" \\
   -H "Authorization: Bearer $TAPE_TOKEN"`}
 </ContextCodeBlock>
 
@@ -614,6 +614,22 @@ Use this endpoint to list only the records of a database app that match your fil
 <ContextCodeBlock language="json" title='Response'>
 {`{
   "total": 3,
+  "filters": {
+    "applied": [
+      {
+        "field_id": "1",
+        "field_type": "single_text",
+        "match_type": "contains",
+        "values": [
+          {
+            "value": "John"
+          }
+        ],
+        "type": "text"
+      }
+    ],
+    "ignored": []
+  },
   "cursor": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJibGFiRGVmSWQiOjgsInZhbHVlcyI6WzE1OV0sImV4cCI6MTY1MDYxODc3OH0.iY5TnLSBDGCnFXbStcrLPTmP6MATnS_JKywbvC4tx3g",
   "records": [
     {
@@ -700,6 +716,13 @@ Use this endpoint to list only the records of a database app that match your fil
 
 All filters must match (`AND`). Put the field ID in `field_id`, because the slug doesn't work in filters. For every other field type, see [Filter](/docs/api/resource/filter).
 
+A filter whose `field_id` isn't a field of the app, or whose `type` doesn't match the field, returns no error. Tape leaves it out and applies the others, so you can get more records than you expect. To see what happened, read `filters` in the response. `applied` lists the filters Tape used, and `ignored` lists the ones it left out, each with a `reason`:
+
+- `unknown_field`: the app has no field with this ID.
+- `field_type_mismatch`: the `type` doesn't match the field.
+- `duplicate_meta_filter`: a second `app_record_id` filter. Tape uses only the first one.
+- `not_evaluated`: you sent a `cursor` together with different filters. Tape uses the filters of the first request.
+
 To get the next page, send the returned `cursor` in the query string of your next request.
 
 **Requirements:** `records:read`. Works with a personal access token, an OAuth access token, a user API key or an automation API key.
@@ -728,7 +751,7 @@ Use this endpoint to list the records of a view, page by page.
 To find a `view_id`, see [Retrieve views for an app](/docs/api/resource/app#retrieve-views-for-an-app), which lists the public views of an app.
 
 <ContextCodeBlock language="shell" title='Request'>
-{`curl #BASE_URL/v1/record/view/1?limit=2 \\
+{`curl "#BASE_URL/v1/record/view/1?limit=2" \\
   -H "Authorization: Bearer $TAPE_TOKEN"`}
 </ContextCodeBlock>
 
@@ -809,7 +832,7 @@ Use this endpoint to list the records that were shared with you individually, ne
 <EndpointBadge method="GET" url="https://api.tapeapp.com/v1/record/shared" isNew="true" />
 
 <ContextCodeBlock language="shell" title='Request'>
-{`curl #BASE_URL/v1/record/shared?limit=20 \\
+{`curl "#BASE_URL/v1/record/shared?limit=20" \\
   -H "Authorization: Bearer $TAPE_TOKEN"`}
 </ContextCodeBlock>
 
@@ -912,7 +935,7 @@ The example sums up the number field `12` over all records related to record `1`
 | --- | --- | --- |
 | `aggregation_type` | `string` | One of `COUNT` (default), `COUNT_NOT_EMPTY`, `COUNT_EMPTY`, `PERCENT_EMPTY`, `PERCENT_NOT_EMPTY`, `SUM`, `AVG`, `MEDIAN`, `MIN` or `MAX`. |
 
-`SUM`, `AVG`, `MEDIAN`, `MIN` and `MAX` work only on number fields and on calculation fields that return a number.
+`SUM`, `AVG`, `MEDIAN`, `MIN` and `MAX` work only on number fields. On any other field, also on a calculation field, they return `400`.
 
 <a id="retrieve-record-references"></a>
 
@@ -925,7 +948,7 @@ Use this endpoint to get the records of another database app that are related to
 The example returns the records of app `2` that are related to the records `100` and `101` of app `1`.
 
 <ContextCodeBlock language="shell" title='Request'>
-{`curl -X POST #BASE_URL/v1/record/app/1/ref/2?limit=10 \\
+{`curl -X POST "#BASE_URL/v1/record/app/1/ref/2?limit=10" \\
   -H "Authorization: Bearer $TAPE_TOKEN" \\
   -H "Content-Type: application/json" \\
   --data '{ "recordIds": [100, 101], "direction": "forward" }'
@@ -1014,6 +1037,7 @@ The example returns the records of app `2` that are related to the records `100`
 | `direction` | `string` | Direction of the relations. `forward`: relation fields of the source records point to the target records. `reverse`: relation fields of the target records point to the source records. `both`: either way. |
 | `recordIds` | `integer[]` | IDs of the source records. All must belong to the app `app_id`. |
 | `relationFieldIds` | `integer[]` | IDs of the relation fields to follow. Optional. |
+| `filters` | `Array` | Filters for the related records of the app `ref_app_id`, as in [Retrieve filtered records for an app](#retrieve-filtered-records-for-an-app). Optional. |
 
 ## Find relatable records for a relation field
 
@@ -1024,7 +1048,7 @@ Use this endpoint to search for records you can add to a relation field.
 In the example, field `1` is a relation field to the app Contacts.
 
 <ContextCodeBlock language="shell" title='Request'>
-{`curl #BASE_URL/v1/record/field/1/find?text=adam \\
+{`curl "#BASE_URL/v1/record/field/1/find?text=clara" \\
   -H "Authorization: Bearer $TAPE_TOKEN"`}
 </ContextCodeBlock>
 
@@ -1062,7 +1086,7 @@ The endpoint returns at most 10 records. It has no pagination and accepts no `cu
 
 Use this endpoint to create up to 50 records in one request.
 
-<EndpointBadge method="POST" url="https://api.tapeapp.com/v1/record/app/batch/{app_id}" isNew="true" />
+<EndpointBadge method="POST" url="https://api.tapeapp.com/v1/record/app/batch/{app_id}" />
 
 Send one object per record in the `inputs` array. Each object has a `fields` object, as in [Create a record](#create-a-record).
 
@@ -1181,7 +1205,7 @@ Send one object per record in the `inputs` array. Each object has a `fields` obj
 
 Use this endpoint to update up to 50 records of a database app in one request.
 
-<EndpointBadge method="PUT" url="https://api.tapeapp.com/v1/record/app/batch/{app_id}" isNew="true" />
+<EndpointBadge method="PUT" url="https://api.tapeapp.com/v1/record/app/batch/{app_id}" />
 
 Send one object per record in the `inputs` array. Each object has a `record_id` and a `fields` object, as in [Update a record](#update-a-record).
 

@@ -47,7 +47,7 @@ Each step has the same keys as in [`collect_referenced_records`](/docs/api/resou
 
 - `direction` (*required*): `outgoing`, `incoming` or `both`.
 - `match_type` (*required*): `all` keeps every related record, `filtered` keeps only the records that match `match_condition`.
-- `app_id`: the related database app. Validation reports `action_app_missing` without it.
+- `app_id` (*required*): the related database app. Validation reports `action_app_missing` without it.
 - `via_field_ids`: the relation fields to follow.
 - `match_condition`: a [filter group](/docs/api/resource/automation/reference/filters) for the `filtered` mode. An empty AND group when left out, read back as `null`.
 - `id`: stable ID of the step. Tape creates one when you leave it out and returns it on read.
@@ -64,7 +64,7 @@ Each step creates a `record_collection` for its `app_id`. A later action referen
 { "kind": "variable", "source": "action", "action_type": "record_collection", "app_id": 91 }
 ```
 
-- Tape resolves the reference to the nearest earlier action that creates a collection for the same `app_id`.
+- Each database app has one collection per run, and the reference finds it by `app_id`. Each step of this action empties the collection of its `app_id` first, so afterwards it holds only the records that the step found. If a step leads back to the database app of `record_collection`, its records replace the ones you started from. A later `collect_app_records` or `collect_app_view_records` for the same database app adds its records to them.
 - Use it in `filter_record_collection`, `sort_record_collection`, `clear_record_collection`, the `collected_records_*` actions and the `iterable` of a `for_loop`.
 - See [Record collections](/docs/api/resource/automation/reference/actions#record-collections) for the pattern.
 
@@ -74,9 +74,11 @@ Each step creates a `record_collection` for its `app_id`. A later action referen
 - `record_collection` has no default. Without it, Tape saves the action, and validation reports `action_invalid`.
 - A `record_collection` without a matching earlier action fails validation with `action_variable_missing`.
 - `direction` and `match_type` have no default. Send both on every step, as lower-case tokens.
-- Neither the save nor [`validate`](/docs/api/resource/automation/execution) reports a step without `direction` or `match_type`. The step then reads back without both keys.
+- Neither the save nor [`validate`](/docs/api/resource/automation/execution) reports a step without `direction` or `match_type`. When you read the step back, only the key you left out is absent. Don't activate an automation with an incomplete step. A later action could change the wrong records.
 - Each step's `app_id` must relate to the database app before it. Otherwise validation reports `action_app_invalid`.
+- In the `match_condition` of a step, use one `and` group that holds only conditions. For `or`, nested groups or a `code` condition, narrow the collection after this action with [`filter_record_collection`](/docs/api/resource/automation/reference/actions/filter-record-collection). A later step in the same action still starts from all records that the step before it found.
 - For each step, the run log shows how many records Tape collected.
+- Each step stops at 1000 records when the automation runs, without an error. It keeps the records with the lowest record IDs. See [Limits and throttling](/docs/automations/limitations).
 
 ## Requirements
 

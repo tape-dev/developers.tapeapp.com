@@ -20,7 +20,7 @@ All revision endpoints need `records:read`. See [Capabilities](/docs/api/capabil
 
 Every record has a revision number, `current_revision.revision` in the record. It starts at `0` when the record is created and goes up by one with each change. Use this number as `revision_id` in the endpoints below.
 
-A revision contains its author as `created_by`, its date and time as `created_on` and its revision number.
+A revision contains its author as `created_by`, its date and time as `created_on` and `created_on_utc`, its revision number as `revision` and its `type`: `creation`, `update`, `deletion` or `restoration`. `created_by` is `null` when no user made the change, for example when an automation did.
 
 ## Retrieve revisions for a record
 
@@ -47,6 +47,7 @@ The example reads the revisions of record `1`. User `Dan Jacob` (ID `600`) creat
         "type": "user"
       },
       "created_on": "2022-03-16 14:25:00",
+      "created_on_utc": "2022-03-16 13:25:00",
       "type": "creation",
       "revision": 0
     },
@@ -57,6 +58,7 @@ The example reads the revisions of record `1`. User `Dan Jacob` (ID `600`) creat
         "type": "user"
       },
       "created_on": "2022-03-16 14:30:00",
+      "created_on_utc": "2022-03-16 13:30:00",
       "type": "update",
       "revision": 1
     }
@@ -161,8 +163,8 @@ Use this endpoint to read a record as it was before its most recent change.
   "app_id": 1,
   "created_on": "2022-03-16 14:25:00",
   "created_on_utc": "2022-03-16 13:25:00",
-  "last_modified_on": "2022-03-16 14:25:00",
-  "last_modified_on_utc": "2022-03-16 13:25:00",
+  "last_modified_on": "2022-03-16 14:30:00",
+  "last_modified_on_utc": "2022-03-16 13:30:00",
   "created_by": {
     "user_id": 600,
     "name": "Dan Jacob",
@@ -173,20 +175,11 @@ Use this endpoint to read a record as it was before its most recent change.
     "name": "Dan Jacob",
     "type": "user"
   },
-  "fields": [
-    {
-      "field_id": 2000,
-      "external_id": "notes",
-      "label": "Notes",
-      "type": "text",
-      "field_type": "single_text",
-      "values": []
-    }
-  ]
+  "fields": []
 }
 ```
 
-The response has the same `fields` format as a record.
+The response has the same `fields` format as a record. A field that had no value isn't listed, so `fields` is empty here. Only `fields` shows the earlier state. `last_modified_on`, `last_modified_by` and `created_by` describe the most recent change.
 
 **Requirements:** `records:read`. Works with a personal access token, an OAuth access token, a user API key or an automation API key.
 

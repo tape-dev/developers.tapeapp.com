@@ -32,9 +32,9 @@ Send every request to `https://api.tapeapp.com`. The API sends and receives JSON
 | organization | organization | A token works in one organization. See [Organization](/docs/api/resource/organization). |
 | contact | – | No Tape endpoint. Use [users](/docs/api/resource/user) for people in your organization and records for external contacts. |
 | app, app field | app, field | Change fields with [Update an app](/docs/api/resource/app#update-an-app). |
-| calculation field | calculation field | JavaScript with plain field names, like `First_name` instead of `@First name`. See the [syntax table](https://help.tapeapp.com/en/articles/18449157-calculation-syntax-examples). |
+| calculation field | calculation field | JavaScript. Through the API, a script references a field by its ID, for example `@[First name](field_1)`. The editor in Tape shows this as `First_name`. See [Writing scripts](/docs/api/resource/field/calculation#writing-scripts-for-calculation-fields-via-the-api) and [Calculation syntax & examples](https://help.tapeapp.com/en/articles/18449157-calculation-syntax-examples). |
 | view | view | See [View](/docs/api/resource/view). |
-| filter | filter | Send `filters` as an array of filter objects, each with a field ID (not a slug) and a `match_type`. Send `sort_by`, `sort_desc`, `limit` and `cursor` in the query string, not in the body. Date ranges and categories: see [Filter](/docs/api/resource/filter). |
+| filter | filter | Send `filters` as an array of filter objects, each with a field ID (not a slug), a `type` and a `match_type`. Send `sort_by`, `sort_desc`, `limit` and `cursor` in the query string, not in the body. Date ranges and categories: see [Filter](/docs/api/resource/filter). |
 | hook | webhook | Same verification flow. See [Move your webhooks](#move-your-webhooks). |
 | flow, Podio Workflow Automation (Globiflow) | automation | Build them in the [automation editor](/docs/automations/introduction) or with the [Automation API](/docs/api/resource/automation/overview). See [Move your flows](#move-your-flows). |
 | app authentication, OAuth | personal access token, OAuth | See [Switch authentication](#switch-authentication). |
@@ -100,7 +100,9 @@ What changes:
 
 - Tape sends `hook.verify` right after you create a webhook. Call [Request hook verification](/docs/api/resource/webhook#request-hook-verification) only if your endpoint missed it.
 - Tape sends a JSON body, not form parameters.
-- Events start with `record.` instead of `item.`, for example `record.create`. Tape adds `record.restore`.
+- Events start with `record.` instead of `item.`, for example `record.create`. Tape adds `record.restore`. The types `comment.create`, `comment.delete` and `app.update` keep their names.
+- There is no `file.change`. A change in an attachment field arrives as `record.update`.
+- Tape sends no webhooks for tags, forms or a deleted app, and none for a whole workspace, for example for tasks, members or new apps.
 - The payload carries `record_id` and `revision_id` instead of `item_id` and `item_revision_id`.
 - Webhooks apply to a whole app. To react to one field, use an automation with a filter.
 
@@ -151,7 +153,7 @@ Each response carries rate limit headers. After a `429`, wait the seconds in `Re
 
 - Tape has no client libraries for PHP or Ruby. Call the API over HTTPS from any language.
 - Tasks, status updates, and the activity stream have no Tape endpoints. Use a checklist field and record revisions instead.
-- Tape adds endpoints the Podio API doesn't have: [batch create and update](/docs/api/resource/record#batch-create-multiple-records), [restore a record](/docs/api/resource/record#restore-a-record), the [Automation API](/docs/api/resource/automation/overview), and the [Tape MCP server](/docs/mcp/overview).
+- Tape adds endpoints the Podio API doesn't have: [batch create and update](/docs/api/resource/record#batch-create-multiple-records), [restore a record](/docs/api/resource/record#restore-a-record), and the [Tape MCP server](/docs/mcp/overview).
 
 ## Next steps
 

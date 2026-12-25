@@ -100,7 +100,7 @@ The response is `{ blocks, has_more, next_cursor }`. `blocks` lists the children
 | Parameter | Type | Description |
 | :-- | :-- | :-- |
 | `limit` | `integer` | How many children to return per page. Every page has a maximum size, which is also the default. A larger value is refused with `400`, not reduced. |
-| `cursor` | `string` | The `next_cursor` of the previous page. |
+| `cursor` | `string` | The `next_cursor` of the previous page. If the block it points to was deleted or moved away in the meantime, the request returns `400`. Start again without `cursor`. |
 
 ## Next steps
 

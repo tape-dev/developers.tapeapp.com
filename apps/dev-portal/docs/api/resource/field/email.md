@@ -50,7 +50,7 @@ An email field has the [common field properties](/docs/api/resource/field/overvi
 | `type` | `string` | `"email"` for an email field. | `"email"` |
 | `field_type` | `string` | `"multi_email"`. | `"multi_email"` |
 | `config.settings.only_allow_single_entry` | `boolean` | If `true`, users can add only one email address in Tape. The API still accepts more than one. Default: `false`. | `false` |
-| `config.settings.label_setting` | `string` | Which type labels the field offers: `"default"` (`home`, `work`, `other`, plus the field's own labels), `"custom_only"` (only the field's own labels) or `"none"`. With `"none"`, Tape ignores a `type` you send with a field value. Default: `"default"`. | `"default"` |
+| `config.settings.label_setting` | `string` | Which type labels the field offers: `"default"` (`home`, `work`, `other`, plus the field's own labels), `"custom_only"` (only the field's own labels) or `"none"`. With `"none"`, Tape ignores a `type` you send with a field value. Email addresses added before keep their label until you send them again in an update. Default: `"default"`. | `"default"` |
 | `config.settings.custom_labels` | `array` | The field's own labels, in the order Tape offers them, `[]` for none. See [Custom labels](#custom-labels). | `[{ "id": "3f6c...", "label": "Billing" }]` |
 | `config.settings.default_value` | `object` | What a new email entry starts with in the Tape app, or `null`. `type` is a built-in label or the text of a custom label, `value` is an email address. Both are `null` when not set. See [Default values](/docs/api/resource/field/overview#default-values). | `{ "type": "work", "value": null }` |
 
@@ -58,7 +58,7 @@ An email field has the [common field properties](/docs/api/resource/field/overvi
 
 Each custom label has an `id` and a non-empty `label`. A field can hold a limited number of custom labels, and two labels of a field can't have the same text, ignoring case.
 
-- Sending `custom_labels` replaces the field's labels as a whole. A label with an `id` stays and takes the text and position you send. A label without `id` is new. A label of the field that isn't in the list is removed. `[]` removes all labels.
+- Sending `custom_labels` replaces the field's labels as a whole. A label with an `id` stays and takes the text and position you send. A label without `id` is new. A label of the field that isn't in the list is removed. `[]` removes all labels. Email addresses that carry a removed label stay in their records without a label, and the API returns them with `"type": "work"`.
 - Renaming a label renames it in every record entry that carries it.
 - When you create a field, Tape gives every label a new ID and ignores an `id` you send. So you can send the labels of a field you read to create a new field.
 - In record requests and in `default_value`, name a custom label by its text.

@@ -108,7 +108,8 @@ The response is the moved [block object](/docs/api/resource/block#the-block-obje
 - To reorder a block, send its current parent as `parent_block_id`.
 - Roots and system blocks can't be moved. A callout can't be moved either, except inside a block that holds it.
 - A column that joins or leaves a column list changes the widths of the other columns. See [Column widths](/docs/api/resource/block#block-types).
-- A section never moves into another section, at any depth. Such a move is refused with `placement_not_allowed`.
+- A section never moves into another section, and a group never into another group, at any depth. Such a move is refused with `placement_not_allowed`.
+- A move is also refused if it would leave a column without a block, a column list with a single column, or a `tabs` block without a tab.
 - With `if_version`, the move is refused with `409` if the block changed since you read it. See [Versions](/docs/api/resource/block#versions).
 
 **Requirements:** `apps:edit`, and **Full access** to the app. Works with a personal access token, an OAuth access token or an existing user API key. Automation API keys are refused.

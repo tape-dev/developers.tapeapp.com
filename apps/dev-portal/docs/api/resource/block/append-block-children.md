@@ -518,7 +518,7 @@ The example is shortened. `blocks` shows the section only. See [Toggle](/docs/ap
 
 ### Add fields to a form
 
-This request adds a heading and field blocks to the form whose root block is `6fa33c75-f2e0-4b9c-b390-af03dcea818d` and whose data source is the app `90217`. The budget field block is shown only while the stage field holds the option `833501`. The last block creates a new `multi_text` field "Notes" in the data source.
+This request adds a heading and field blocks to the form whose root block is `6fa33c75-f2e0-4b9c-b390-af03dcea818d` and whose data source is the app `90217`. The budget field block is shown only while the stage field holds the option `833501`. The last block creates a new `multi_text` field "Notes" in the data source. For that you also need **Full access** to the data source app, not only to the form. A token limited to selected apps must include it.
 
 ```json title="Request"
 {
@@ -752,7 +752,7 @@ The example is shortened. `blocks` shows the budget field block only, with the r
 
 - All blocks are created, or none.
 - Children can be nested to any depth up to the nesting limit. A deeper request is refused with `400` and nothing is created.
-- A `key` is any string that is unique in the request. Tape doesn't store it.
+- A `key` is a name you choose. It can't be empty, and each key can appear only once in the request. Tape doesn't store it.
 - Without `position`, the blocks go to the end of the parent's children.
 - A block that Tape doesn't let you create is refused, for example a root, a system block or a callout. Callouts are created in the Tape app only.
 

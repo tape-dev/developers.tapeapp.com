@@ -58,14 +58,14 @@ Each entry in `field_assignments` sets one field on every related record.
 
 - `field_type` tells the 20 field-type shapes apart, for example `single_text` or `number`.
 - `variable_def` is a [reference](/docs/api/resource/automation/dynamic-values) to the target field.
-- `assignment_type` picks how Tape produces the value. `set` uses `field_value`, `set_code` uses `code`. The unused value stays empty.
+- `assignment_type` picks how Tape produces the value. The modes and the key that holds the value depend on the field type. On a `single_text` field, `set` uses `field_value`. On a `single_category` field, `set` uses `field_category_option_id`. `set_code` uses `code`.
 
 [`meta/action`](/docs/api/resource/automation/discovery) describes the populated shape only loosely. Copy the shapes from [`current_record_update`](/docs/api/resource/automation/reference/actions/current-record-update#field-assignments) and check the live `config_schema` before you send filled assignments.
 
 ## General behavior {#validation--behavior}
 
 - No key is required by the schema. Validation needs `app_id`.
-- Tape updates the records in `app_id` that relate to the current record, in both directions.
+- Tape updates the records in `app_id` that relate to the current record, in both directions. When the `record_deleted` trigger starts the run, the current record is already deleted, so Tape finds no related records. To update them, put [`current_record_restore`](/docs/api/resource/automation/reference/actions/current-record-restore) before this action. The record then stays restored.
 - An `app_id` that doesn't relate to the trigger's database app fails validation with `action_app_invalid`.
 - Validation doesn't check the trigger for this action. With a trigger that has no record, such as `periodic`, Tape skips the action when the automation runs.
 - Left out or `[]`, `field_assignments` changes no field value. The action still logs a `success` step for each related record.

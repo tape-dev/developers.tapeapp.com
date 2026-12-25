@@ -206,7 +206,7 @@ The response is the new [record layout object](/docs/api/resource/record-layout#
 - Tape creates both root blocks and the references block of each tree itself.
 - The layout and its blocks are created in one write. If a block is refused, nothing is created.
 - Without `position`, the layout goes after the app's last layout. A `position` that another layout of the app has returns `400` with `duplicate_value` at `/position`.
-- Settings you leave out take their defaults.
+- Settings you leave out take their defaults: `record_width` is `default`, `page_width` is `full`, `small_text`, `comments`, `activity` and `templates` are `true`, and `references_display` is `shown_after_creation`. The floating table of contents is off, with `include_tabs` set to `true` and `include_questions` to `false`.
 - If the app has no main layout yet, Tape creates it first.
 - Tape creates the layout only for database apps. A dashboard or form app returns `400` at `/app_id`.
 - An app holds a limited number of record layouts. Creating one more than the limit returns `400` with `limit_exceeded`.

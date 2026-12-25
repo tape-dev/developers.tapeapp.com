@@ -63,7 +63,7 @@ A date field has the [common field properties](/docs/api/resource/field/overview
 
 In Tape, `time` is the **Time** setting of the field. `"disabled"` is **Hidden**, `"enabled"` is **Shown**, `"required"` is **Required**. `end` is the **End date** setting.
 
-<MediaFrame caption="The time options and the end date in the settings of a date field."><img src={DateFieldSettingsPng} alt="Settings of a Date field with the Time options and the End date setting" /></MediaFrame>
+<MediaFrame caption="The Time and End date settings of a date field."><img src={DateFieldSettingsPng} alt="Edit field menu of a Date field. The rows Time and End date are framed, both set to Shown" /></MediaFrame>
 
 ## App creation
 
@@ -440,7 +440,7 @@ curl -X PUT #BASE_URL/v1/app/1 \\
 **General behavior**
 
 - A field with `field_id` updates that field. A field without `field_id` creates a new field and needs a `field_type`.
-- Send `calendar`, `time` and `end` with every update of a date field. Tape sets a missing `time` to `"enabled"` and a missing `calendar` of a `single_date` field to `false`. On a `range_date` field, an update can't switch the time off. There, `"disabled"` only keeps a time that is already off. Switch it off in Tape. Without `end`, an end date that is `"disabled"` stays `"disabled"`, and any other becomes `"enabled"`.
+- Send `calendar`, `time` and `end` with every update of a date field. Tape sets a missing `time` to `"enabled"` and a missing `calendar` of a `single_date` field to `false`. Changing `time` also changes the dates in existing records. If you switch a `single_date` field to `"disabled"`, its dates lose their time. If you switch a field from `"disabled"` to `"enabled"` or `"required"`, or leave `time` out of the update, its whole days become dates with a time. On a `range_date` field, an update can't switch the time off. There, `"disabled"` only keeps a time that is already off. Switch it off in Tape. Without `end`, an end date that is `"disabled"` stays `"disabled"`, and any other becomes `"enabled"`.
 - Without `date_format` or `default_value`, they stay as they are. Send `null` to go back to the default format or to remove the default value. `"date_format": "visual"` changes nothing.
 - Send `required`, `always_hidden` and `hidden_if_empty` with every field you update. Tape sets left-out switches to `false`. Without `description` and `show_description`, the help text stays as it is. See [Create and update fields](/docs/api/resource/field/overview#create-and-update-fields).
 - Fields that aren't in the request stay unchanged.
