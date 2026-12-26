@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="generator" content="Docusaurus v3.10.2">
 <title data-rh="true">Work with automations | Tape Developers</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:url" content="https://developers.tapeapp.com/docs/mcp/tools-automations"><meta data-rh="true" property="og:locale" content="en"><meta data-rh="true" name="docusaurus_locale" content="en"><meta data-rh="true" name="docsearch:language" content="en"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="Work with automations | Tape Developers"><meta data-rh="true" name="description" content="Read automations and their run history, create and change them, and run one from your AI assistant when you need it."><meta data-rh="true" property="og:description" content="Read automations and their run history, create and change them, and run one from your AI assistant when you need it."><link data-rh="true" rel="icon" href="/img/favicon.svg"><link data-rh="true" rel="canonical" href="https://developers.tapeapp.com/docs/mcp/tools-automations"><link data-rh="true" rel="alternate" href="https://developers.tapeapp.com/docs/mcp/tools-automations" hreflang="en"><link data-rh="true" rel="alternate" href="https://developers.tapeapp.com/docs/mcp/tools-automations" hreflang="x-default"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Supported tools","item":"https://developers.tapeapp.com/docs/mcp/supported-tools"},{"@type":"ListItem","position":2,"name":"Work with automations","item":"https://developers.tapeapp.com/docs/mcp/tools-automations"}]}</script><link rel="stylesheet" href="/assets/css/styles.0776c53e.css">
-<script src="/assets/js/runtime~main.85d3a591.js" defer="defer"></script>
-<script src="/assets/js/main.5e576bd8.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.07d15c94.js" defer="defer"></script>
+<script src="/assets/js/main.a9df6b37.js" defer="defer"></script>
 </head>
 <body>
 <svg style="display: none;"><defs>
@@ -23,9 +23,9 @@
 <ul>
 <li class="">Every automation tool needs the <strong>Admin</strong> role in the app&#x27;s workspace, plus its own capability.</li>
 <li class="">An automation belongs to one database app. Dashboards and forms hold no automations.</li>
-<li class="">A new automation is paused. It only acts on live data after someone activates it.</li>
+<li class="">A new automation is paused. Its trigger starts no runs until someone activates it, but <code>tape-run-automation</code> can already run it with real effects.</li>
 <li class="">No tool deletes an automation. Pausing is the way to stop one.</li>
-<li class="">Running an automation starts a program somebody wrote. Its actions can send email, call other systems and change or delete records, with the rights of the automation&#x27;s owner. The assistant reads the automation first and tells you what it does.</li>
+<li class="">Running an automation starts a program somebody wrote. Its actions can send email, call other systems and change or delete records, with the automation&#x27;s own access, not yours. The assistant reads the automation first and tells you what it does.</li>
 </ul>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="technical-reference">Technical reference<a href="#technical-reference" class="hash-link" aria-label="Direct link to Technical reference" title="Direct link to Technical reference" translate="no">​</a></h2>
 <p>See the <a class="" href="/docs/mcp/tools-automations-reference">technical reference</a> for each tool&#x27;s details, the trigger and action catalog, example prompts and limits.</p>

@@ -1,6 +1,6 @@
 # Automation
 
-> The Tape Automation API — discover the catalog, then create, version, validate, and run automations (a trigger, an optional filter, and ordered actions) scoped to an app.
+> Use the Tape Automation API to discover the catalog, then create, version, validate and run the automations of an app, each with a trigger, an optional filter and ordered actions.
 
 Use the Automation API to build, version, check and run automations in Tape through code.
 
@@ -103,7 +103,7 @@ The example is shortened. `status` is `pending` or `running` while the run works
 
 > Does the automation have to be live?
 > 
-> No, a manual run also starts a paused automation. Only a broken one returns `409`. To test without side effects, [simulate](https://developers.tapeapp.com/docs/api/resource/automation/execution#simulate-an-automation) it.
+> No, a manual run also starts a paused automation. Only a broken one returns `409`. To test it first, [simulate](https://developers.tapeapp.com/docs/api/resource/automation/execution#simulate-an-automation) it. Built-in actions that change data in Tape only pretend to run. Some `tape` calls in scripts and all requests to other services are still real.
 
 > Want another system to start the automation without a token?
 > 
@@ -117,7 +117,7 @@ The example is shortened. `status` is `pending` or `running` while the run works
 | **Filter** | 0 or 1 | A recursive `and`/`or` tree of conditions the triggering record must match. Omitted or `null` means the automation runs every time. See [Filters](https://developers.tapeapp.com/docs/api/resource/automation/reference/filters). |
 | **Actions** | 0 or more | An ordered list of steps: send an email, create a record, branch, loop, and so on. See [The action object](https://developers.tapeapp.com/docs/api/resource/automation/reference/actions#the-action-object). |
 
-The discovery endpoints serve the live *catalog* of trigger types, action types and filter operators, with the exact `config` each one accepts. Build against it instead of hard-coding the list: new types show up there without an API change.
+The discovery endpoints serve the live *catalog* of trigger types, action types and filter operators, with the exact `config` each trigger and action accepts. Build against it instead of hard-coding the list: new types show up there without an API change.
 
 > Coming from Podio?
 > 
@@ -176,7 +176,7 @@ An automation has no single `status` field. Its state is the pair of booleans `p
 Most IDs on this resource are plain JSON *integers*: `id`, `app_id`, `workspace_id`, and the `automation_id` in a path. Two are *strings*:
 
 -   A revision ID is a 64-bit value, returned as a string so any language can handle it safely.
--   Action `id`s are opaque. Treat them as handles, not numbers.
+-   The node IDs of actions, filter groups and filter conditions are opaque. Treat them as handles, not numbers.
 
 All timestamps use the Tape API datetime format `YYYY-MM-DD HH:mm:ss`, with no `T` separator, no `Z` suffix and no milliseconds. A plain timestamp such as `created_at` is in your timezone, and its `_utc` twin holds the same instant in UTC. See [Date & timezone](https://developers.tapeapp.com/docs/api/date-timezone).
 
@@ -196,7 +196,7 @@ Errors use the standard envelope: `status_code`, `endpoint`, `error_code` and `e
 -   A malformed body, a path ID that isn't an integer, or a run body that doesn't match the trigger returns `400`.
 -   A credential that doesn't act on behalf of a user, where the endpoint needs one, returns `401`.
 -   A token without the capability the endpoint needs returns `403`. See [Capabilities](https://developers.tapeapp.com/docs/api/capabilities).
--   An automation, app, workspace, revision or record that isn't available to you returns `404`. See [Unavailable automations return `404`](#unavailable-automations-return-404).
+-   An automation, app, workspace or revision that isn't available to you returns `404`. See [Unavailable automations return `404`](#unavailable-automations-return-404). For records, see [Run & simulate](https://developers.tapeapp.com/docs/api/resource/automation/execution#run-an-automation).
 -   Activating, running or simulating a broken automation returns `409`.
 
 See [Errors & broken reasons](https://developers.tapeapp.com/docs/api/resource/automation/reference/errors) for the Automation API and [Errors](https://developers.tapeapp.com/docs/api/errors) for all error codes.

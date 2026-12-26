@@ -19,7 +19,7 @@ curl -X PUT https://api.tapeapp.com/v1/block/d6f9ce8f-3f94-4792-96e0-338b1c8037c
   --data '{
     "dashboard": {
       "style": {
-        "page_width": "wide",
+        "page_width": "full",
         "small_text": true,
         "floating_table_of_contents": {
           "show": true
@@ -37,7 +37,7 @@ curl -X PUT https://api.tapeapp.com/v1/block/d6f9ce8f-3f94-4792-96e0-338b1c8037c
 {
   "dashboard": {
     "style": {
-      "page_width": "wide",
+      "page_width": "full",
       "small_text": true,
       "floating_table_of_contents": {
         "show": true
@@ -79,7 +79,7 @@ curl -X PUT https://api.tapeapp.com/v1/block/d6f9ce8f-3f94-4792-96e0-338b1c8037c
   "deleted_on_utc": null,
   "dashboard": {
     "style": {
-      "page_width": "wide",
+      "page_width": "full",
       "small_text": true,
       "floating_table_of_contents": {
         "show": true
@@ -146,7 +146,7 @@ Set `style.heading` on the toggle. `null` makes it a toggle list again.
 
 **General behavior**
 
--   This is a partial update. Inside the payload, an omitted key keeps its value and `null` clears it. Nested objects such as `style` are merged key by key. Lists, icons and rich text are replaced as a whole.
+-   This is a partial update. Inside the payload, an omitted key keeps its value and `null` clears it. Some keys can't be cleared and refuse `null`, for example `rich_text`, a section's `title`, a field block's `field_id`, `report_type` and a column's `width_ratio`. To empty a text, send `[]`. Nested objects such as `style` are merged key by key. Lists, icons and rich text are replaced as a whole.
 -   `type` is optional. If you send it, it must equal the block's type, because a block never changes its type.
 -   `rules`, when sent, replaces the block's rules. Rules that hold custom code stay.
 -   A field block can't create a field on update. Use `field_id`.

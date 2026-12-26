@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="generator" content="Docusaurus v3.10.2">
 <title data-rh="true">Delete a block | Tape Developers</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:url" content="https://developers.tapeapp.com/docs/api/resource/block/delete-a-block"><meta data-rh="true" property="og:locale" content="en"><meta data-rh="true" name="docusaurus_locale" content="en"><meta data-rh="true" name="docsearch:language" content="en"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="Delete a block | Tape Developers"><meta data-rh="true" name="description" content="Delete a block with all its children."><meta data-rh="true" property="og:description" content="Delete a block with all its children."><link data-rh="true" rel="icon" href="/img/favicon.svg"><link data-rh="true" rel="canonical" href="https://developers.tapeapp.com/docs/api/resource/block/delete-a-block"><link data-rh="true" rel="alternate" href="https://developers.tapeapp.com/docs/api/resource/block/delete-a-block" hreflang="en"><link data-rh="true" rel="alternate" href="https://developers.tapeapp.com/docs/api/resource/block/delete-a-block" hreflang="x-default"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Delete a block","item":"https://developers.tapeapp.com/docs/api/resource/block/delete-a-block"}]}</script><link rel="stylesheet" href="/assets/css/styles.0776c53e.css">
-<script src="/assets/js/runtime~main.85d3a591.js" defer="defer"></script>
-<script src="/assets/js/main.5e576bd8.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.07d15c94.js" defer="defer"></script>
+<script src="/assets/js/main.a9df6b37.js" defer="defer"></script>
 </head>
 <body>
 <svg style="display: none;"><defs>
@@ -23,7 +23,7 @@
 <li class="">To be able to restore a block in its old place, delete it with a <a class="" href="/docs/api/resource/block/batch-update-blocks#delete-and-restore-in-place">batch</a>, which returns its <code>position</code>.</li>
 <li class="">Deleting a field block never deletes its field. In the desktop tree of a database app&#x27;s main record layout, a field block can only be deleted if its field no longer exists.</li>
 <li class="">Roots and system blocks can&#x27;t be deleted.</li>
-<li class="">Tape doesn&#x27;t clean up for you. If a delete would leave a column list with a single column, or an empty column, it is refused.</li>
+<li class="">Tape doesn&#x27;t clean up for you. If a delete would leave a column list with a single column, an empty column or a <code>tabs</code> block without a tab, it is refused. Delete the surrounding block instead. To keep blocks from it, move them out and delete it in the same <a class="" href="/docs/api/resource/block/batch-update-blocks">batch</a>.</li>
 <li class="">A callout can be deleted, but the API can&#x27;t restore it. The same goes for a block that holds one.</li>
 <li class="">This endpoint takes no body, so no <code>if_version</code>. To delete only if the block hasn&#x27;t changed, use a <a class="" href="/docs/api/resource/block/batch-update-blocks">batch</a> with <code>if_version</code>.</li>
 <li class="">When you delete a column, its width goes to the other columns of the list in equal parts.</li>

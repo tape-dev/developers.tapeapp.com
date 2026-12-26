@@ -8,9 +8,9 @@
 - [Coming from the Podio API](https://developers.tapeapp.com/docs/guide/api/coming-from-podio.md): Move your Podio API integration to Tape. Map items, spaces, and hooks to records, workspaces, and webhooks, and switch authentication.
 - [Quickstart](https://developers.tapeapp.com/docs/guide/api/getting-started.md): Retrieve a record from your Tape organization with a personal access token and a single API request.
 - [Working with webhooks](https://developers.tapeapp.com/docs/guide/api/working-with-webhooks.md): Receive record changes from Tape in your own backend. Build a webhook handler in Node.js, verify it, avoid endless loops, and test it locally.
-- [Automation showcase](https://developers.tapeapp.com/docs/guide/automations/automation-showcase.md): See how six companies use automations with code in Tape.
+- [Automation showcase](https://developers.tapeapp.com/docs/guide/automations/automation-showcase.md): Explore example automations from the Tape Community, from creating subtasks to running a script that calls another service.
 - [Convert a PDF file to text](https://developers.tapeapp.com/docs/guide/automations/convert-pdf-to-text.md): Build an automation that extracts the text of an attached PDF file and saves it in the record's description.
-- [Build an MCP client for Tape](https://developers.tapeapp.com/docs/mcp/build-a-client.md): What an MCP client needs to connect to Tape — Streamable HTTP and OAuth 2.1 with PKCE — with links to the details.
+- [Build an MCP client for Tape](https://developers.tapeapp.com/docs/mcp/build-a-client.md): What an MCP client needs to connect to Tape over Streamable HTTP and OAuth 2.1 with PKCE, with links to the details.
 - [Connect to Tape MCP](https://developers.tapeapp.com/docs/mcp/connect.md): Add Tape to Claude, Claude Code, ChatGPT, Cursor, VS Code, Codex, Gemini Enterprise or any other MCP client, and sign in with your Tape account.
 - [Connect with a personal access token](https://developers.tapeapp.com/docs/mcp/connect-with-token.md): Connect an MCP client to Tape with a personal access token instead of signing in, for headless use, narrower access, or clients without OAuth support.
 - [Tape MCP Server](https://developers.tapeapp.com/docs/mcp/overview.md): Connect an MCP client to Tape, so your AI assistant can search, read and change your records and apps, and build dashboards, forms and record layouts.
@@ -22,7 +22,7 @@
 - [Build dashboards, forms and record layouts](https://developers.tapeapp.com/docs/mcp/tools-blocks.md): Ask your AI assistant for a dashboard with reports, a form that creates records or a record layout, and the Tape MCP Server builds it. These tools are in beta.
 - [Build dashboards, forms and record layouts: technical reference](https://developers.tapeapp.com/docs/mcp/tools-blocks-reference.md): Arguments, commands, results, block types and limits of the tools that build dashboards, forms and record layouts with the Tape MCP Server.
 - [Work together in Tape](https://developers.tapeapp.com/docs/mcp/tools-comments.md): Read the discussion on a record and add comments that mention your teammates.
-- [Work together in Tape: technical reference](https://developers.tapeapp.com/docs/mcp/tools-comments-reference.md): Details, example prompts and limits for the work together in tape tools of the Tape MCP Server.
+- [Work together in Tape: technical reference](https://developers.tapeapp.com/docs/mcp/tools-comments-reference.md): Details, example prompts and limits for the tools of the Tape MCP Server that read and add comments.
 - [Manage databases and views](https://developers.tapeapp.com/docs/mcp/tools-databases.md): Create databases and their fields, organize them in workspaces, and add views that show the right records.
 - [Manage databases and views: technical reference](https://developers.tapeapp.com/docs/mcp/tools-databases-reference.md): Details, example prompts and limits for the manage databases and views tools of the Tape MCP Server.
 - [Work with files](https://developers.tapeapp.com/docs/mcp/tools-files.md): Attach files to records and put pictures on dashboards, forms and record layouts from your AI assistant.
@@ -49,13 +49,13 @@
 - [App](https://developers.tapeapp.com/docs/api/resource/app.md): Use these endpoints to create, read, update and delete the apps of a workspace.
 - [Automation run](https://developers.tapeapp.com/docs/api/resource/automation-run.md): List and retrieve Tape automation runs and their step logs through the Developer API.
 - [Automation usage report](https://developers.tapeapp.com/docs/api/resource/automation-usage-report.md): Retrieve your organization's automation consumption, with actions consumed and run outcomes, aggregated into time buckets.
-- [Action examples](https://developers.tapeapp.com/docs/api/resource/automation/action-examples.md): Copy-paste config for the most common Tape automation actions — records, email, HTTP, code, control flow, and collections.
+- [Action examples](https://developers.tapeapp.com/docs/api/resource/automation/action-examples.md): Copy-paste config for the most common Tape automation actions, such as records, email, HTTP, code, control flow and collections.
 - [Advanced / sandbox](https://developers.tapeapp.com/docs/api/resource/automation/advanced.md): The sandbox endpoints behind a Tape automation's call-automation and generate-weblink actions.
-- [Discovery](https://developers.tapeapp.com/docs/api/resource/automation/discovery.md): Discover the live Automation catalog — trigger types, action types, and filter operators, each with the config schema to build against.
-- [Dynamic values & references](https://developers.tapeapp.com/docs/api/resource/automation/dynamic-values.md): How Tape automation values reference live record and run data — the dynamic-value array and reference model.
-- [Run & simulate](https://developers.tapeapp.com/docs/api/resource/automation/execution.md): Run and simulate a Tape automation against a record, and validate a definition — including the asynchronous run model.
+- [Discovery](https://developers.tapeapp.com/docs/api/resource/automation/discovery.md): Discover the live automation catalog of trigger types, action types and filter operators, with the config schemas to build against.
+- [Dynamic values & references](https://developers.tapeapp.com/docs/api/resource/automation/dynamic-values.md): How Tape automation values reference live record and run data, with the dynamic value array and the reference model.
+- [Run & simulate](https://developers.tapeapp.com/docs/api/resource/automation/execution.md): Run and simulate a Tape automation against a record, validate a definition, and see how asynchronous runs work.
 - [Manage automations](https://developers.tapeapp.com/docs/api/resource/automation/manage.md): Create, retrieve, list, update, replace the trigger, activate, pause, and delete Tape automations through the Developer API.
-- [Automation](https://developers.tapeapp.com/docs/api/resource/automation/overview.md): The Tape Automation API — discover the catalog, then create, version, validate, and run automations (a trigger, an optional filter, and ordered actions) scoped to an app.
+- [Automation](https://developers.tapeapp.com/docs/api/resource/automation/overview.md): Use the Tape Automation API to discover the catalog, then create, version, validate and run the automations of an app, each with a trigger, an optional filter and ordered actions.
 - [Automation API quickstart](https://developers.tapeapp.com/docs/api/resource/automation/quickstart.md): Build a Tape automation end to end with copy-paste API calls — discover, create, configure, validate, activate, run, and observe.
 - [Actions](https://developers.tapeapp.com/docs/api/resource/automation/reference/actions.md): The 35 Tape automation action types, grouped by family, each with its label and where to read its config schema.
 - [authenticated_http_call](https://developers.tapeapp.com/docs/api/resource/automation/reference/actions/authenticated-http-call.md): Config reference for the Tape automation authenticated_http_call action, with its config keys, defaults and an example.
@@ -94,10 +94,10 @@
 - [send_email](https://developers.tapeapp.com/docs/api/resource/automation/reference/actions/send-email.md): Config reference for the Tape automation send_email action, with its config keys, defaults and an example.
 - [sort_record_collection](https://developers.tapeapp.com/docs/api/resource/automation/reference/actions/sort-record-collection.md): Config reference for the Tape automation sort_record_collection action, with its config keys, defaults and an example.
 - [Errors & broken reasons](https://developers.tapeapp.com/docs/api/resource/automation/reference/errors.md): HTTP status codes and the broken-reason codes returned across the Tape Automation API.
-- [Filters](https://developers.tapeapp.com/docs/api/resource/automation/reference/filters.md): The Tape automation filter model — the recursive and/or condition tree, the operators, and the tagged value union.
-- [The automation object](https://developers.tapeapp.com/docs/api/resource/automation/reference/object.md): The Tape automation object — its fields, the paused/broken status model, and identifiers.
+- [Filters](https://developers.tapeapp.com/docs/api/resource/automation/reference/filters.md): The filter model of a Tape automation, with the recursive and/or condition tree, the operators and the tagged value union.
+- [The automation object](https://developers.tapeapp.com/docs/api/resource/automation/reference/object.md): The Tape automation object with its fields, the paused and broken status, and its identifiers.
 - [Triggers](https://developers.tapeapp.com/docs/api/resource/automation/reference/triggers.md): The nine Tape automation trigger types and how to configure them.
-- [Revisions](https://developers.tapeapp.com/docs/api/resource/automation/revisions.md): Every automation edit appends an immutable revision — list and retrieve the version history, and roll a definition back.
+- [Revisions](https://developers.tapeapp.com/docs/api/resource/automation/revisions.md): Every automation edit adds an immutable revision. List and retrieve the version history, and roll a definition back.
 - [Block (beta)](https://developers.tapeapp.com/docs/api/resource/block.md): Read and edit dashboards, forms and record layouts, block by block.
 - [Append block children](https://developers.tapeapp.com/docs/api/resource/block/append-block-children.md): Create blocks under a block that holds children, nested to any depth up to the nesting limit, all in one call.
 - [Batch update blocks](https://developers.tapeapp.com/docs/api/resource/block/batch-update-blocks.md): Run several block commands as a single change. Either all of them apply or none.
@@ -146,7 +146,7 @@
 - [User field](https://developers.tapeapp.com/docs/api/resource/field/user.md): Use a user field to assign users of your organization to a record.
 - [File](https://developers.tapeapp.com/docs/api/resource/file.md): Use these endpoints to upload files to Tape, so you can attach them to records, comments and emails.
 - [Filter](https://developers.tapeapp.com/docs/api/resource/filter.md): Use filters to choose which records of a database app a request returns.
-- [Icon](https://developers.tapeapp.com/docs/api/resource/icon.md): Use an icon object to set the icon of an app, of the records of a database app, of a workspace, of a field, or of an option of a category or status field.
+- [Icon](https://developers.tapeapp.com/docs/api/resource/icon.md): Use an icon object to set the icon of an app, of the records of a database app, of a workspace, of a record layout, of a field, or of an option of a category or status field.
 - [Organization](https://developers.tapeapp.com/docs/api/resource/organization.md): Use this endpoint to read the organization your credential belongs to.
 - [Record](https://developers.tapeapp.com/docs/api/resource/record.md): Use these endpoints to create, read, update, delete and restore the records of a database app.
 - [Record comment](https://developers.tapeapp.com/docs/api/resource/record-comment.md): Use these endpoints to create, read and delete the comments and replies on a record.
@@ -155,7 +155,7 @@
 - [Add assignments](https://developers.tapeapp.com/docs/api/resource/record-layout/add-assignments.md): Assign a record layout to users, user groups or roles.
 - [Create a record layout](https://developers.tapeapp.com/docs/api/resource/record-layout/create-a-record-layout.md): Create a record layout in a database app, optionally with the first blocks of its desktop tree.
 - [Delete a record layout](https://developers.tapeapp.com/docs/api/resource/record-layout/delete-a-record-layout.md): Delete a record layout of a database app.
-- [Pin a record layout](https://developers.tapeapp.com/docs/api/resource/record-layout/pin-a-record-layout.md): Offer a layout to every member when a record of its app opens.
+- [Pin a record layout](https://developers.tapeapp.com/docs/api/resource/record-layout/pin-a-record-layout.md): Offer a layout to every member and guest when a record of its app opens.
 - [Remove a role assignment](https://developers.tapeapp.com/docs/api/resource/record-layout/remove-a-role-assignment.md): Remove a role from the targets of a record layout.
 - [Remove a user assignment](https://developers.tapeapp.com/docs/api/resource/record-layout/remove-a-user-assignment.md): Remove a user from the targets of a record layout.
 - [Remove a user group assignment](https://developers.tapeapp.com/docs/api/resource/record-layout/remove-a-user-group-assignment.md): Remove a user group from the targets of a record layout.
@@ -180,7 +180,7 @@
 
 - [Base64 image payload](https://developers.tapeapp.com/docs/automations/base64-guide.md): Copy this sample payload to test an automation that receives a Base64-encoded image.
 - [Date, time & timezones](https://developers.tapeapp.com/docs/automations/date-timezone.md): Read, format and set dates in automations, and avoid timezone surprises in your scripts.
-- [Execution types](https://developers.tapeapp.com/docs/automations/execution-types.md): Run an automation through its trigger, by hand, or as a simulation that changes no data in Tape. The execution type of a run decides if filters apply and if changes are real.
+- [Execution types](https://developers.tapeapp.com/docs/automations/execution-types.md): Run an automation through its trigger, by hand, or as a simulation whose built-in actions change no data in Tape. The execution type of a run decides if filters apply and if changes are real.
 - [Automations](https://developers.tapeapp.com/docs/automations/introduction.md): Write your own JavaScript in automations to filter, calculate and call the Tape API or other services.
 - [Available libraries (automations)](https://developers.tapeapp.com/docs/automations/libraries.md): Use these Node.js libraries in the code of your automations without importing them.
 - [Limits and throttling](https://developers.tapeapp.com/docs/automations/limitations.md): Keep each automation run within the limits for time, actions and computing power. Tape also throttles organizations with very heavy use.

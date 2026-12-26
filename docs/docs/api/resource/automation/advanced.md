@@ -13,7 +13,7 @@ Both endpoints are the *engine behind specific automation actions*: an automatio
 
 > Which capability do I need?
 > 
-> Both endpoints need **Run automations** (`automations:run`). They work with a [personal access token](https://developers.tapeapp.com/docs/api/personal-access-tokens), an [OAuth access token](https://developers.tapeapp.com/docs/api/oauth/overview), a [user API key](https://developers.tapeapp.com/docs/api/authentication#user-api-key) or an automation API key. See [Capabilities](https://developers.tapeapp.com/docs/api/capabilities).
+> Both endpoints need **Run automations** (`automations:run`). With a token or a user API key, you also need the **Admin** role in the workspace of the automation's app. Both endpoints work with a [personal access token](https://developers.tapeapp.com/docs/api/personal-access-tokens), an [OAuth access token](https://developers.tapeapp.com/docs/api/oauth/overview), a [user API key](https://developers.tapeapp.com/docs/api/authentication#user-api-key) or an automation API key. See [Capabilities](https://developers.tapeapp.com/docs/api/capabilities).
 
 > How do these endpoints differ from the rest of the resource?
 > 
@@ -48,7 +48,7 @@ The response is `202` with an empty body `{}`. Like [manual-run](https://develop
     -   its filter rejects the record, or
     -   it's *paused or broken*. New automations start paused, so [activate](https://developers.tapeapp.com/docs/api/resource/automation/manage) the target first.
 
-**Requirements:** `automations:run`. Works with a personal access token, an OAuth access token, a user API key or an automation API key.
+**Requirements:** `automations:run`. With a token or a user API key, you also need the **Admin** role in the workspace of the automation's app. Works with a personal access token, an OAuth access token, a user API key or an automation API key.
 
 **Errors**
 
@@ -66,7 +66,7 @@ The response is `202` with an empty body `{}`. Like [manual-run](https://develop
 | `triggered_by_workflow_def_id` | `integer` | no | The automation that started the call. |
 | `trigger_with_arguments` | `object` | no | Values for the automation's custom input variables, keyed by *internal variable name*. See the note below. |
 | `is_manual_run` | `boolean` | no | Defaults to `false`. |
-| `is_simulation` | `boolean` | no | Defaults to `false`. |
+| `is_simulation` | `boolean` | no | Starts a simulation run and skips the target's filter. Defaults to `false`. |
 
 > How do I build a `trigger_with_arguments` key?
 > 
@@ -127,7 +127,7 @@ curl -X POST https://api.tapeapp.com/v1/automation/weblink/generate \
 -   Send `trigger_workflow_def_id` and `trigger_on_record_id` in every request. The endpoint needs the automation to fire and the record to scope the weblink to.
 -   You need view access to the record.
 
-**Requirements:** `automations:run`. Works with a personal access token, an OAuth access token, a user API key or an automation API key.
+**Requirements:** `automations:run`. With a token or a user API key, you also need the **Admin** role in the workspace of the automation's app. Works with a personal access token, an OAuth access token, a user API key or an automation API key.
 
 **Errors**
 
@@ -145,7 +145,7 @@ curl -X POST https://api.tapeapp.com/v1/automation/weblink/generate \
 | `triggered_by_record_id` | `integer` | no | The record that started the generation. |
 | `triggered_by_workflow_def_id` | `integer` | no | The automation that started the generation. |
 | `trigger_with_arguments` | `object` | no | Arguments the weblink carries into the run, keyed by *internal variable name*, as for [Call an automation](#call-an-automation). |
-| `expiration_type` | `string` | no | One of `NEVER`, `ONE_DAY`, `ONE_WEEK`, `ONE_MONTH`, `ONE_YEAR`. |
+| `expiration_type` | `string` | no | One of `NEVER`, `ONE_DAY`, `ONE_WEEK`, `ONE_MONTH`, `ONE_YEAR`. Defaults to `ONE_MONTH`. |
 | `expire_after_first_click` | `boolean` | no | Make the weblink invalid after its first click. |
 | `is_manual_run` | `boolean` | no | Defaults to `false`. |
 | `is_simulation` | `boolean` | no | Defaults to `false`. |

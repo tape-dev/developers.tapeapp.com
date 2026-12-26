@@ -19,7 +19,7 @@ The value of a [location field](https://developers.tapeapp.com/docs/api/resource
     {
       "city": "San Francisco",
       "country": "United States",
-      "map_in_sync": false,
+      "map_in_sync": true,
       "original_formatted_address": "221 Elm St, San Francisco, CA 94107, USA",
       "postal_code": "94107",
       "state": "California",
@@ -49,7 +49,7 @@ The value of a [location field](https://developers.tapeapp.com/docs/api/resource
 | `values[].lat`, `values[].lng` | `number` | The same coordinates under their older names. | `37.7694` |
 | `values[].original_formatted_address` (read-only) | `string` | The address as Google Maps formatted it when a user picked it in Tape. | `"221 Elm St, San Francisco, CA 94107, USA"` |
 | `values[].name` (read-only) | `string` | Name of the place, such as a business or a landmark, when a user picked it in Tape. | `"221 Elm St"` |
-| `values[].map_in_sync` (read-only) | `boolean` | Despite its name, `true` means the address was typed or changed by hand and doesn't come from a place picked on the map. Through the API, the value doesn't tell you whether the map matches: a record created through the API gets `true`, an update through the API sets `false`. | `true` |
+| `values[].map_in_sync` (read-only) | `boolean` | `true` if the address has coordinates and wasn't typed or changed by hand in Tape. An address you set when you create a record through the API gets `false`. An address you set in an update through the API gets `true` if you send both coordinates. | `true` |
 
 A part without a value isn't in the response.
 
@@ -131,7 +131,7 @@ curl -X POST https://api.tapeapp.com/v1/record/app/1 \
         {
           "city": "San Francisco",
           "country": "United States",
-          "map_in_sync": true,
+          "map_in_sync": false,
           "postal_code": "94107",
           "state": "California",
           "street_address": "221 Elm Street",
@@ -206,7 +206,7 @@ curl https://api.tapeapp.com/v1/record/1 \
         {
           "city": "San Francisco",
           "country": "United States",
-          "map_in_sync": true,
+          "map_in_sync": false,
           "postal_code": "94107",
           "state": "California",
           "street_address": "221 Elm Street",
@@ -298,7 +298,7 @@ curl -X PUT https://api.tapeapp.com/v1/record/1 \
         {
           "city": "San Francisco",
           "country": "United States",
-          "map_in_sync": false,
+          "map_in_sync": true,
           "postal_code": "94107",
           "state": "California",
           "street_address": "225 Elm Street",

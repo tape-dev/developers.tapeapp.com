@@ -1,8 +1,8 @@
 # Pin a record layout
 
-> Offer a layout to every member when a record of its app opens.
+> Offer a layout to every member and guest when a record of its app opens.
 
-Use this endpoint to pin a record layout. Every member is offered a pinned layout in the layout switcher of a record of its app.
+Use this endpoint to pin a record layout. Every member and every guest of the organization is offered a pinned layout in the layout switcher of a record of its app.
 
 `POST https://api.tapeapp.com/v1/record-layout/{record_layout_id}/pin`
 

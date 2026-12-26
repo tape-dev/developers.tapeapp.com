@@ -8,7 +8,7 @@ A trigger is a flat object `{ type, config }`, and an automation has zero or one
 
 ## Trigger types
 
-`Label` is the name that `meta/trigger` returns. **Name in Tape** is the name in the automation editor.
+`Label` is the name that `meta/trigger` returns. **Name in Tape** is the short name in Tape. The trigger picker in the automation editor words it as a sentence, for example **When a record is created**.
 
 | `type` | Label | Name in Tape | Fires when … |
 | --- | --- | --- | --- |
@@ -34,7 +34,7 @@ This trigger fires only when the field with ID `512` changes:
 { "type": "record_updated", "config": { "trigger_on_changes_field_ids": [512] } }
 ```
 
-Each type has its own `config` shape, described by its `config_schema`. Values can be [dynamic](https://developers.tapeapp.com/docs/api/resource/automation/dynamic-values) where the type allows it.
+Each type has its own `config` shape, described by its `config_schema`. A trigger config takes fixed values only, no [dynamic values](https://developers.tapeapp.com/docs/api/resource/automation/dynamic-values).
 
 > Which field changes fire `record_updated`?
 > 
@@ -55,6 +55,10 @@ Each type has its own `config` shape, described by its `config_schema`. Values c
 > Some config values only take effect when a boolean next to them, `<field>_enabled`, is `true`. The `automation_called` and `weblink_clicked` triggers pair `triggering_app_ids` with `triggering_app_ids_enabled`, and `custom_variable_defs` with `custom_variable_defs_enabled`.
 > 
 > A minimal `{}` config is accepted, because all members are optional. Send the paired `_enabled` flag whenever you set its value.
+
+> What does a `webhook_received` run get from the request?
+> 
+> The body and uploaded files. Headers and query parameters aren't passed on, so send every value in the body. Tape answers every accepted request with status `200` and an empty body, and you can't change this answer.
 
 ## Set or remove a trigger
 

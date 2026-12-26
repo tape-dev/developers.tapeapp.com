@@ -54,7 +54,7 @@ curl https://api.tapeapp.com/v1/user \
 
 The response contains the user, the name of their organization and the `authentication` block of the credential. The endpoint returns only the credential's own user. Use it to find your own `user_id`.
 
-`phone` and `job_description` appear only when the user has set them.
+`phone`, `short_name` and `job_description` appear only when the user has set them. `short_name` is the **Display name** from the user's profile.
 
 The `authentication` block describes the credential of the request:
 
@@ -114,7 +114,7 @@ Tape takes the organization from your credential. The example lists the users of
 **General behavior**
 
 -   The list includes deactivated users. Their `status` is `deactivated`.
--   `phone` and `job_description` appear only when the user has set them.
+-   `phone`, `short_name` and `job_description` appear only when the user has set them. `short_name` is the **Display name** from the user's profile.
 
 **Requirements:** `organization:read`. Works with a personal access token, an OAuth access token or a user API key. Guests of the organization can't list its users.
 
@@ -239,7 +239,7 @@ curl -X POST https://api.tapeapp.com/v1/org/user/10002/resend-invitation \
 {}
 ```
 
-Use it to invite a user you created with `skip_invitation`. You can send it more than once.
+Use it to invite a user you created with `skip_invitation`. You can send it more than once, as long as the invitation is pending. If the user has no pending invitation, for example because they already accepted it, the request returns `400`.
 
 **Requirements:** `organization.members:manage`, and the **Owner** or **Admin** role in the organization. Works with a personal access token, an OAuth access token or a user API key.
 

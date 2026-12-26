@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="generator" content="Docusaurus v3.10.2">
 <title data-rh="true">record_create | Tape Developers</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:url" content="https://developers.tapeapp.com/docs/api/resource/automation/reference/actions/record-create"><meta data-rh="true" property="og:locale" content="en"><meta data-rh="true" name="docusaurus_locale" content="en"><meta data-rh="true" name="docsearch:language" content="en"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="record_create | Tape Developers"><meta data-rh="true" name="description" content="Config reference for the Tape automation record_create action, with its config keys, defaults and an example."><meta data-rh="true" property="og:description" content="Config reference for the Tape automation record_create action, with its config keys, defaults and an example."><link data-rh="true" rel="icon" href="/img/favicon.svg"><link data-rh="true" rel="canonical" href="https://developers.tapeapp.com/docs/api/resource/automation/reference/actions/record-create"><link data-rh="true" rel="alternate" href="https://developers.tapeapp.com/docs/api/resource/automation/reference/actions/record-create" hreflang="en"><link data-rh="true" rel="alternate" href="https://developers.tapeapp.com/docs/api/resource/automation/reference/actions/record-create" hreflang="x-default"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Actions","item":"https://developers.tapeapp.com/docs/api/resource/automation/reference/actions"},{"@type":"ListItem","position":2,"name":"record_create","item":"https://developers.tapeapp.com/docs/api/resource/automation/reference/actions/record-create"}]}</script><link rel="stylesheet" href="/assets/css/styles.0776c53e.css">
-<script src="/assets/js/runtime~main.85d3a591.js" defer="defer"></script>
-<script src="/assets/js/main.5e576bd8.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.07d15c94.js" defer="defer"></script>
+<script src="/assets/js/main.a9df6b37.js" defer="defer"></script>
 </head>
 <body>
 <svg style="display: none;"><defs>
@@ -28,8 +28,8 @@
 <ul>
 <li class=""><code>field_type</code> (<em>required</em>): the type of the target field, for example <code>single_text</code> or <code>single_category</code>. It selects the shape of the entry.</li>
 <li class=""><code>variable_def</code> (<em>required</em>): a field <a class="" href="/docs/api/resource/automation/dynamic-values">reference</a> to the target field, with <code>source: &quot;field&quot;</code>, <code>field_id</code> and <code>field_type</code>.</li>
-<li class=""><code>assignment_type</code>: how Tape produces the value. The modes depend on the field type. A <code>single_text</code> entry takes <code>set</code>, <code>unset</code> or <code>set_code</code>.</li>
-<li class="">A value member that fits the mode: <code>field_value</code> for <code>set</code> on a text field, <code>field_category_option_id</code> for <code>set</code> on a category field, <code>code</code> for <code>set_code</code>. <code>unset</code> carries no value.</li>
+<li class=""><code>assignment_type</code>: how Tape produces the value. The modes depend on the field type. A <code>single_text</code> entry takes <code>set</code> or <code>set_code</code>. A new record has no value to clear, so <code>unset</code> fails validation with <code>field_assignment_type_invalid</code>.</li>
+<li class="">A value member that fits the mode: <code>field_value</code> for <code>set</code> on a text field, <code>field_category_option_id</code> for <code>set</code> on a <code>single_category</code> field, <code>field_category_option_ids</code> with a list for <code>set</code> on a <code>multi_category</code> field, <code>code</code> for <code>set_code</code>.</li>
 <li class=""><code>id</code>: stable ID of the entry. Tape creates one when you leave it out and returns it on read.</li>
 </ul>
 <p><a class="" href="/docs/api/resource/automation/discovery"><code>meta/action</code></a> describes the populated shape only loosely. Copy the shapes from the example above and check the live <code>config_schema</code> before you send filled assignments.</p>
@@ -40,8 +40,8 @@
 <ul>
 <li class="">No key is required by the schema. Send <code>app_id</code> anyway. Without it, the action saves but creates no record.</li>
 <li class="">An <code>app_id</code> of a deleted app gives the <a class="" href="/docs/api/resource/automation/reference/errors#broken-reason-codes">broken reason</a> <code>action_app_missing</code>. An <code>app_id</code> that never existed makes <code>validate</code> and activate return <code>404</code>.</li>
-<li class="">Tape refuses an entry with <code>400</code> when its mode needs a value that the entry doesn&#x27;t send. For example, <code>set</code> without <code>field_value</code> on a text field.</li>
-<li class="">Without <code>author_id</code>, the automation itself is the author. A user ID that Tape can&#x27;t find gives the broken reason <code>action_user_missing</code>.</li>
+<li class="">Send the value that the mode of an entry needs. Without it, a <code>single_text</code> entry returns <code>400</code>, for example <code>set</code> without <code>field_value</code>. Tape doesn&#x27;t check every field type, so another entry can save without an error and write no value.</li>
+<li class="">Without <code>author_id</code>, the automation itself is the author. A user ID that Tape can&#x27;t find gives the broken reason <code>action_user_missing</code>. The author also needs permission to create records in the app. Otherwise, the action fails when the automation runs.</li>
 <li class="">Tape returns <code>silent</code> on every read. It&#x27;s <code>false</code> when you left it out.</li>
 <li class="">Keep <code>trigger_other_flows</code> at <code>false</code> to avoid a loop when the automation triggers on the same database app.</li>
 </ul>
@@ -50,6 +50,7 @@
 <li class="">To add or change this action through the API, your token needs the <code>automations:edit</code> capability. See <a class="" href="/docs/api/capabilities">Capabilities</a>.</li>
 <li class="">You must administer the workspace that the automation&#x27;s database app belongs to.</li>
 <li class="">The target database app must exist in your organization.</li>
+<li class="">To create a record in another organization, use <a class="" href="/docs/api/resource/automation/reference/actions/http-call"><code>http_call</code></a> with <a class="" href="/docs/api/resource/record#create-a-record">Create a record</a> and a personal access token of a user in that organization.</li>
 </ul>
 <a id="see-also"></a>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="next-steps">Next steps<a href="#next-steps" class="hash-link" aria-label="Direct link to Next steps" title="Direct link to Next steps" translate="no">​</a></h2>

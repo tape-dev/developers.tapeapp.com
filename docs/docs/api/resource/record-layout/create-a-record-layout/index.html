@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="generator" content="Docusaurus v3.10.2">
 <title data-rh="true">Create a record layout | Tape Developers</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:url" content="https://developers.tapeapp.com/docs/api/resource/record-layout/create-a-record-layout"><meta data-rh="true" property="og:locale" content="en"><meta data-rh="true" name="docusaurus_locale" content="en"><meta data-rh="true" name="docsearch:language" content="en"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="Create a record layout | Tape Developers"><meta data-rh="true" name="description" content="Create a record layout in a database app, optionally with the first blocks of its desktop tree."><meta data-rh="true" property="og:description" content="Create a record layout in a database app, optionally with the first blocks of its desktop tree."><link data-rh="true" rel="icon" href="/img/favicon.svg"><link data-rh="true" rel="canonical" href="https://developers.tapeapp.com/docs/api/resource/record-layout/create-a-record-layout"><link data-rh="true" rel="alternate" href="https://developers.tapeapp.com/docs/api/resource/record-layout/create-a-record-layout" hreflang="en"><link data-rh="true" rel="alternate" href="https://developers.tapeapp.com/docs/api/resource/record-layout/create-a-record-layout" hreflang="x-default"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Create a record layout","item":"https://developers.tapeapp.com/docs/api/resource/record-layout/create-a-record-layout"}]}</script><link rel="stylesheet" href="/assets/css/styles.0776c53e.css">
-<script src="/assets/js/runtime~main.85d3a591.js" defer="defer"></script>
-<script src="/assets/js/main.5e576bd8.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.07d15c94.js" defer="defer"></script>
+<script src="/assets/js/main.a9df6b37.js" defer="defer"></script>
 </head>
 <body>
 <svg style="display: none;"><defs>
@@ -25,7 +25,7 @@
 <li class="">Tape creates both root blocks and the references block of each tree itself.</li>
 <li class="">The layout and its blocks are created in one write. If a block is refused, nothing is created.</li>
 <li class="">Without <code>position</code>, the layout goes after the app&#x27;s last layout. A <code>position</code> that another layout of the app has returns <code>400</code> with <code>duplicate_value</code> at <code>/position</code>.</li>
-<li class="">Settings you leave out take their defaults.</li>
+<li class="">Settings you leave out take their defaults: <code>record_width</code> is <code>default</code>, <code>page_width</code> is <code>full</code>, <code>small_text</code>, <code>comments</code>, <code>activity</code> and <code>templates</code> are <code>true</code>, and <code>references_display</code> is <code>shown_after_creation</code>. The floating table of contents is off, with <code>include_tabs</code> set to <code>true</code> and <code>include_questions</code> to <code>false</code>.</li>
 <li class="">If the app has no main layout yet, Tape creates it first.</li>
 <li class="">Tape creates the layout only for database apps. A dashboard or form app returns <code>400</code> at <code>/app_id</code>.</li>
 <li class="">An app holds a limited number of record layouts. Creating one more than the limit returns <code>400</code> with <code>limit_exceeded</code>.</li>

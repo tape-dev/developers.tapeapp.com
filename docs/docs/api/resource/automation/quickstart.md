@@ -73,7 +73,7 @@ curl -X PUT https://api.tapeapp.com/v1/automation/4021 \
   }'
 ```
 
-Replace `4021` with the `id` from step 2, `512` with a [category field](https://developers.tapeapp.com/docs/api/resource/field/category) of your app and `9001` with the ID of one of its options. [Retrieve a single app](https://developers.tapeapp.com/docs/api/resource/app#retrieve-a-single-app) returns the `field_id` and, in `config.settings.options`, the option IDs. To send the email for every new record, leave out `filter`.
+Replace `4021` with the `id` from step 2, `512` with a **Single select** [category field](https://developers.tapeapp.com/docs/api/resource/field/category) of your app (`field_type` `single_category`) and `9001` with the ID of one of its options. [Retrieve a single app](https://developers.tapeapp.com/docs/api/resource/app#retrieve-a-single-app) returns the `field_id` and, in `config.settings.options`, the option IDs. To send the email for every new record, leave out `filter`.
 
 Node IDs are optional: Tape creates them when you leave them out. The field reference in `subject` is a [dynamic value](https://developers.tapeapp.com/docs/api/resource/automation/dynamic-values) that pulls in live record data.
 
@@ -133,7 +133,7 @@ A `failed` run names the cause in `failure_reason` and `error_message`. [Retriev
 
 > Want to test without sending the email?
 > 
-> Send the same request to `/v1/automation/4021/simulate` instead of `/manual-run`. Tape creates a run with `type: "simulation"` and no side effects. Its filter step reads `skipped`. The email step reads `success`, and its log message says that Tape skipped the email because of the simulation. See [Simulate an automation](https://developers.tapeapp.com/docs/api/resource/automation/execution#simulate-an-automation).
+> Send the same request to `/v1/automation/4021/simulate` instead of `/manual-run`. Tape creates a run with `type: "simulation"` and sends no email. Its filter step reads `skipped`. The email step reads `success`, and its log message says that Tape skipped the email because of the simulation. See [Simulate an automation](https://developers.tapeapp.com/docs/api/resource/automation/execution#simulate-an-automation).
 
 ## Next steps
 

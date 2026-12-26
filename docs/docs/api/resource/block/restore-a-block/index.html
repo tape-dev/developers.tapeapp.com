@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="generator" content="Docusaurus v3.10.2">
 <title data-rh="true">Restore a block | Tape Developers</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:url" content="https://developers.tapeapp.com/docs/api/resource/block/restore-a-block"><meta data-rh="true" property="og:locale" content="en"><meta data-rh="true" name="docusaurus_locale" content="en"><meta data-rh="true" name="docsearch:language" content="en"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="Restore a block | Tape Developers"><meta data-rh="true" name="description" content="Bring back a deleted block with its children."><meta data-rh="true" property="og:description" content="Bring back a deleted block with its children."><link data-rh="true" rel="icon" href="/img/favicon.svg"><link data-rh="true" rel="canonical" href="https://developers.tapeapp.com/docs/api/resource/block/restore-a-block"><link data-rh="true" rel="alternate" href="https://developers.tapeapp.com/docs/api/resource/block/restore-a-block" hreflang="en"><link data-rh="true" rel="alternate" href="https://developers.tapeapp.com/docs/api/resource/block/restore-a-block" hreflang="x-default"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Restore a block","item":"https://developers.tapeapp.com/docs/api/resource/block/restore-a-block"}]}</script><link rel="stylesheet" href="/assets/css/styles.0776c53e.css">
-<script src="/assets/js/runtime~main.85d3a591.js" defer="defer"></script>
-<script src="/assets/js/main.5e576bd8.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.07d15c94.js" defer="defer"></script>
+<script src="/assets/js/main.a9df6b37.js" defer="defer"></script>
 </head>
 <body>
 <svg style="display: none;"><defs>
@@ -22,6 +22,7 @@
 <ul>
 <li class="">The block goes back to the <strong>end</strong> of its parent. Its old position isn&#x27;t kept. In the example, the text block was the first block of the dashboard and comes back as the last one.</li>
 <li class="">To put a block back where it was, delete and restore it with the commands of a <a class="" href="/docs/api/resource/block/batch-update-blocks#delete-and-restore-in-place">batch</a>. A batch&#x27;s <code>delete</code> returns the block&#x27;s <code>position</code>, which a batch&#x27;s <code>restore</code> takes.</li>
+<li class="">Children that were deleted on their own before the block stay deleted. Restore them after it.</li>
 <li class="">A restore is refused while the parent is deleted, or when the restored blocks would break a rule, for example a second block for one field.</li>
 <li class="">Column widths aren&#x27;t restored. When a column comes back, all columns of its list get an equal share.</li>
 <li class="">Every block that comes back is checked as if it were set anew. A report among them that ignores record permissions needs the rights to set that.</li>

@@ -140,6 +140,6 @@ take a user off the layout.
 
 Pin a record layout
 
-offer the layout to every member instead.
+offer the layout to every member and guest instead.
 
 ](https://developers.tapeapp.com/docs/api/resource/record-layout/pin-a-record-layout)

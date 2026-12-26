@@ -1,10 +1,10 @@
 # Discovery
 
-> Discover the live Automation catalog — trigger types, action types, and filter operators, each with the config schema to build against.
+> Discover the live automation catalog of trigger types, action types and filter operators, with the config schemas to build against.
 
 Use these endpoints to read the live catalog of trigger types, action types and filter operators that automations are built from.
 
-Each entry in the catalog comes with the `config` it accepts. Build against it instead of hard-coding the list: new types show up here without an API change.
+Each trigger and action type in the catalog comes with the `config` it accepts, and each filter operator tells you if it takes a value. Build against the catalog instead of hard-coding the list: new types show up here without an API change.
 
 **General behavior**
 
@@ -48,7 +48,7 @@ curl https://api.tapeapp.com/v1/automation/meta/trigger \
 }
 ```
 
-Each entry is `{ type, label, description?, config_schema }`. See the [trigger types](https://developers.tapeapp.com/docs/api/resource/automation/reference/triggers).
+The example is shortened. Each entry is `{ type, label, description?, config_schema }`. See the [trigger types](https://developers.tapeapp.com/docs/api/resource/automation/reference/triggers).
 
 A `config_schema` property with `"readOnly": true` marks a field Tape sets itself, for example the `webhook_url` of a `webhook_received` trigger. Tape returns it when you read a config and rejects it on write, so remove it before you send one.
 
@@ -101,7 +101,7 @@ curl "https://api.tapeapp.com/v1/automation/meta/filter?field_type=number" \
 
 `field_type` is required, for example `single_text` or `number`. A missing or unknown value returns `400`. [Retrieve a single app](https://developers.tapeapp.com/docs/api/resource/app#retrieve-a-single-app) returns the `field_type` of each field.
 
-Each entry is `{ operator, label, description?, value_arity }`. See [Filters](https://developers.tapeapp.com/docs/api/resource/automation/reference/filters) for the full set of operators and the tagged value union.
+The example is shortened. Each entry is `{ operator, label, description?, value_arity }`. See [Filters](https://developers.tapeapp.com/docs/api/resource/automation/reference/filters) for the full set of operators and the tagged value union.
 
 **Requirements:** `automations:read`. Works with a personal access token, an OAuth access token, a user API key or an automation API key.
 

@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="generator" content="Docusaurus v3.10.2">
 <title data-rh="true">rollup_iterable_values | Tape Developers</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:url" content="https://developers.tapeapp.com/docs/api/resource/automation/reference/actions/rollup-iterable-values"><meta data-rh="true" property="og:locale" content="en"><meta data-rh="true" name="docusaurus_locale" content="en"><meta data-rh="true" name="docsearch:language" content="en"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="rollup_iterable_values | Tape Developers"><meta data-rh="true" name="description" content="Config reference for the Tape automation rollup_iterable_values action, with its config keys, defaults and an example."><meta data-rh="true" property="og:description" content="Config reference for the Tape automation rollup_iterable_values action, with its config keys, defaults and an example."><link data-rh="true" rel="icon" href="/img/favicon.svg"><link data-rh="true" rel="canonical" href="https://developers.tapeapp.com/docs/api/resource/automation/reference/actions/rollup-iterable-values"><link data-rh="true" rel="alternate" href="https://developers.tapeapp.com/docs/api/resource/automation/reference/actions/rollup-iterable-values" hreflang="en"><link data-rh="true" rel="alternate" href="https://developers.tapeapp.com/docs/api/resource/automation/reference/actions/rollup-iterable-values" hreflang="x-default"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Actions","item":"https://developers.tapeapp.com/docs/api/resource/automation/reference/actions"},{"@type":"ListItem","position":2,"name":"rollup_iterable_values","item":"https://developers.tapeapp.com/docs/api/resource/automation/reference/actions/rollup-iterable-values"}]}</script><link rel="stylesheet" href="/assets/css/styles.0776c53e.css">
-<script src="/assets/js/runtime~main.85d3a591.js" defer="defer"></script>
-<script src="/assets/js/main.5e576bd8.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.07d15c94.js" defer="defer"></script>
+<script src="/assets/js/main.a9df6b37.js" defer="defer"></script>
 </head>
 <body>
 <svg style="display: none;"><defs>
@@ -23,6 +23,7 @@
 <div class="tp-table"><table><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Example value</th></tr></thead><tbody><tr><td><code>rollup_type</code></td><td>enum</td><td><strong>Required.</strong> The aggregation to run. See <a href="#rollup-types" class="">Rollup types</a>.</td><td><code>&quot;sum&quot;</code></td></tr><tr><td><code>rollup_variable_def</code></td><td><a class="" href="/docs/api/resource/automation/dynamic-values">reference</a></td><td><strong>Required.</strong> The field whose values Tape aggregates, as a field reference with <code>collection: true</code>. An earlier collect action must put it in scope. The schema lets you save without it, but validation then reports <code>action_variable_missing</code>.</td><td><code>{ &quot;kind&quot;: &quot;variable&quot;, &quot;source&quot;: &quot;field&quot;, &quot;field_id&quot;: 123, &quot;field_type&quot;: &quot;number&quot;, &quot;collection&quot;: true, &quot;previous&quot;: false, &quot;triggering&quot;: false }</code></td></tr><tr><td><code>custom_variable_def</code></td><td>object</td><td>The output variable that holds the result. Default <code>{ &quot;custom_type&quot;: &quot;any&quot;, &quot;label&quot;: &quot;Rollup&quot; }</code>.</td><td><code>{ &quot;custom_type&quot;: &quot;any&quot;, &quot;label&quot;: &quot;Open invoice total&quot; }</code></td></tr></tbody></table></div>
 <p>To find the field ID for <code>rollup_variable_def</code>, see <a class="" href="/docs/api/resource/app#find-app-and-field-ids">App and field IDs</a>.</p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="rollup-types">Rollup types<a href="#rollup-types" class="hash-link" aria-label="Direct link to Rollup types" title="Direct link to Rollup types" translate="no">​</a></h3>
+<p><code>sum</code>, <code>average</code>, <code>median</code>, <code>min</code> and <code>max</code> work only on number fields and on calculation fields that return a number. Validation doesn&#x27;t report another field type.</p>
 <p><code>rollup_type</code> takes one of these lower-case tokens:</p>
 <ul>
 <li class=""><code>count_all</code>: counts all values.</li>
@@ -32,7 +33,7 @@
 <li class=""><code>percent_not_empty</code>: share of values that aren&#x27;t empty, in percent.</li>
 <li class=""><code>sum</code>: adds up the values.</li>
 <li class=""><code>average</code>: the mean of the values.</li>
-<li class=""><code>median</code>: the median of the values.</li>
+<li class=""><code>median</code>: the middle value. With an even number of values, the higher of the two middle values.</li>
 <li class=""><code>min</code>: the smallest value.</li>
 <li class=""><code>max</code>: the largest value.</li>
 </ul>

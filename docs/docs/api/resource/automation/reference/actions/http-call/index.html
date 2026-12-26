@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="generator" content="Docusaurus v3.10.2">
 <title data-rh="true">http_call | Tape Developers</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:url" content="https://developers.tapeapp.com/docs/api/resource/automation/reference/actions/http-call"><meta data-rh="true" property="og:locale" content="en"><meta data-rh="true" name="docusaurus_locale" content="en"><meta data-rh="true" name="docsearch:language" content="en"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="http_call | Tape Developers"><meta data-rh="true" name="description" content="Config reference for the Tape automation http_call action, with its config keys, defaults and an example."><meta data-rh="true" property="og:description" content="Config reference for the Tape automation http_call action, with its config keys, defaults and an example."><link data-rh="true" rel="icon" href="/img/favicon.svg"><link data-rh="true" rel="canonical" href="https://developers.tapeapp.com/docs/api/resource/automation/reference/actions/http-call"><link data-rh="true" rel="alternate" href="https://developers.tapeapp.com/docs/api/resource/automation/reference/actions/http-call" hreflang="en"><link data-rh="true" rel="alternate" href="https://developers.tapeapp.com/docs/api/resource/automation/reference/actions/http-call" hreflang="x-default"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Actions","item":"https://developers.tapeapp.com/docs/api/resource/automation/reference/actions"},{"@type":"ListItem","position":2,"name":"http_call","item":"https://developers.tapeapp.com/docs/api/resource/automation/reference/actions/http-call"}]}</script><link rel="stylesheet" href="/assets/css/styles.0776c53e.css">
-<script src="/assets/js/runtime~main.85d3a591.js" defer="defer"></script>
-<script src="/assets/js/main.5e576bd8.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.07d15c94.js" defer="defer"></script>
+<script src="/assets/js/main.a9df6b37.js" defer="defer"></script>
 </head>
 <body>
 <svg style="display: none;"><defs>
@@ -39,11 +39,12 @@
 <li class=""><code>http_call_type</code> and <code>http_call_url</code> are required. Neither has a default.</li>
 <li class="">Every other key has a default: an empty body, no headers, no redirects and no declared variables.</li>
 <li class=""><code>http_call_url</code>, <code>http_call_body</code> and each header <code>value</code> are template values. References in them resolve when the automation runs.</li>
-<li class="">With an empty <code>http_call_url</code>, Tape skips the action when the automation runs.</li>
+<li class="">With <code>[]</code> as <code>http_call_url</code>, Tape skips the action when the automation runs. With <code>&quot;&quot;</code>, or a reference that turns out empty, the action fails.</li>
 <li class="">Outbound requests have <a href="https://help.tapeapp.com/en/articles/18448976-automation-ip-addresses" target="_blank" rel="noopener noreferrer" class="">SSRF protection</a>. Tape refuses hosts that resolve to private or internal addresses.</li>
 <li class="">With <code>http_call_follow_redirects</code> set to <code>false</code>, Tape doesn&#x27;t follow <code>3xx</code> responses.</li>
 <li class="">Tape keeps only the response body, not the status code. A <code>4xx</code> or <code>5xx</code> response doesn&#x27;t fail the action. A network error does.</li>
 <li class="">Tape sends <code>http_call_body</code> as text and adds no <code>Content-Type</code>. Set the header yourself, as in the example.</li>
+<li class="">In a <a class="" href="/docs/api/resource/automation/execution#simulate-an-automation">simulation</a>, Tape really sends the request.</li>
 <li class="">A <code>custom</code> reference resolves only when its <code>custom_type</code> and <code>label</code> match a declaration in <code>custom_variable_defs</code>.</li>
 </ul>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="requirements">Requirements<a href="#requirements" class="hash-link" aria-label="Direct link to Requirements" title="Direct link to Requirements" translate="no">​</a></h2>

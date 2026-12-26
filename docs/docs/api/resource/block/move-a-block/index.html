@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="generator" content="Docusaurus v3.10.2">
 <title data-rh="true">Move a block | Tape Developers</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:url" content="https://developers.tapeapp.com/docs/api/resource/block/move-a-block"><meta data-rh="true" property="og:locale" content="en"><meta data-rh="true" name="docusaurus_locale" content="en"><meta data-rh="true" name="docsearch:language" content="en"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="Move a block | Tape Developers"><meta data-rh="true" name="description" content="Move a block, with its children, to another place in the same dashboard, form or record layout tree."><meta data-rh="true" property="og:description" content="Move a block, with its children, to another place in the same dashboard, form or record layout tree."><link data-rh="true" rel="icon" href="/img/favicon.svg"><link data-rh="true" rel="canonical" href="https://developers.tapeapp.com/docs/api/resource/block/move-a-block"><link data-rh="true" rel="alternate" href="https://developers.tapeapp.com/docs/api/resource/block/move-a-block" hreflang="en"><link data-rh="true" rel="alternate" href="https://developers.tapeapp.com/docs/api/resource/block/move-a-block" hreflang="x-default"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Move a block","item":"https://developers.tapeapp.com/docs/api/resource/block/move-a-block"}]}</script><link rel="stylesheet" href="/assets/css/styles.0776c53e.css">
-<script src="/assets/js/runtime~main.85d3a591.js" defer="defer"></script>
-<script src="/assets/js/main.5e576bd8.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.07d15c94.js" defer="defer"></script>
+<script src="/assets/js/main.a9df6b37.js" defer="defer"></script>
 </head>
 <body>
 <svg style="display: none;"><defs>
@@ -24,7 +24,8 @@
 <li class="">To reorder a block, send its current parent as <code>parent_block_id</code>.</li>
 <li class="">Roots and system blocks can&#x27;t be moved. A callout can&#x27;t be moved either, except inside a block that holds it.</li>
 <li class="">A column that joins or leaves a column list changes the widths of the other columns. See <a class="" href="/docs/api/resource/block#block-types">Column widths</a>.</li>
-<li class="">A section never moves into another section, at any depth. Such a move is refused with <code>placement_not_allowed</code>.</li>
+<li class="">A section never moves into another section, and a group never into another group, at any depth. Such a move is refused with <code>placement_not_allowed</code>.</li>
+<li class="">A move is also refused if it would leave a column without a block, a column list with a single column, or a <code>tabs</code> block without a tab.</li>
 <li class="">With <code>if_version</code>, the move is refused with <code>409</code> if the block changed since you read it. See <a class="" href="/docs/api/resource/block#versions">Versions</a>.</li>
 </ul>
 <p><strong>Requirements:</strong> <code>apps:edit</code>, and <strong>Full access</strong> to the app. Works with a personal access token, an OAuth access token or an existing user API key. Automation API keys are refused.</p>

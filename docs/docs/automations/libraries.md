@@ -21,6 +21,7 @@ date_fns.format(new Date(current_datetime_local), 'yyyy-MM-dd')
 | [striptags](https://github.com/ericnorris/striptags) | `striptags` | 3.2.0 | Remove HTML tags from a string, like PHP's strip\_tags. |
 | [minimatch](https://github.com/isaacs/minimatch) | `minimatch` | 9.0.5 | Match strings against glob patterns. |
 | [jsonata](https://github.com/jsonata-js/jsonata) | `jsonata` | 1.8.6 | Query and transform JSON, see the [JSONata documentation](https://jsonata.org/). |
+| [delay](https://github.com/sindresorhus/delay) | `delay` | 5.0.0 | Wait inside a script, for example `await delay(1000)` for one second. Only in **Execute a script**. Doesn't wait in a simulation. |
 
 > Missing a library?
 > 

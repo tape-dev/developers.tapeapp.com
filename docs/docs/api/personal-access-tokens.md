@@ -11,6 +11,8 @@ Unlike the [user API key](https://developers.tapeapp.com/docs/api/authentication
 
 Tokens start with the prefix `tape_pat_`.
 
+Guests of an organization can't create personal access tokens. If a member becomes a guest, their tokens stop working until they're a member again.
+
 Use a personal access token when you call the API directly, for yourself or to act in Tape on a user's behalf. [OAuth](https://developers.tapeapp.com/docs/api/oauth/overview) is mainly for MCP clients, for apps that members of your organization connect through a [developer connection](https://developers.tapeapp.com/docs/api/oauth/clients#developer-connection), and for integrations registered by Tape. See [Which credential to use](https://developers.tapeapp.com/docs/api/authentication#which-credential-to-use).
 
 > Can a token reach more than you can?
@@ -42,7 +44,7 @@ Choose the content access and capabilities, then create the token.
 > 
 > Copy the token right away and store it in a safe place, such as your integration's secret store. Tape keeps only a hash, so it can't show the value again. If you lose it, revoke the token and create a new one.
 
-The token list then shows only the first and last few characters of each token.
+The token list then shows each token's name, content access, capabilities, status, creation date and last use, but no part of the token itself.
 
 > Need different capabilities or content access?
 > 
@@ -57,7 +59,7 @@ curl https://api.tapeapp.com/v1/record/1 \
   -H "Authorization: Bearer tape_pat_0a1b2c3d..."
 ```
 
-A personal access token works for the Developer API (`/v1/*`) only. It can't create or manage personal access tokens; you do that in Tape while signed in.
+A personal access token works for the Developer API (`/v1/*`) and for the [Tape MCP Server](https://developers.tapeapp.com/docs/mcp/connect-with-token). It can't create or manage personal access tokens; you do that in Tape while signed in.
 
 ## Content access
 
@@ -73,7 +75,7 @@ A selected *workspace* includes every app in it, also apps added later. A select
 ### General behavior
 
 -   A request for a resource outside the token's content access returns `404`, as if the resource didn't exist.
--   List endpoints return `200` with fewer results. This applies to [`GET /v1/app`](https://developers.tapeapp.com/docs/api/resource/app), [`GET /v1/workspace/org`](https://developers.tapeapp.com/docs/api/resource/workspace), `GET /v1/automation/org`, the automation run history, and [search](https://developers.tapeapp.com/docs/api/resource/search).
+-   List endpoints return `200` with fewer results. This applies to [`GET /v1/app`](https://developers.tapeapp.com/docs/api/resource/app), [`GET /v1/workspace/org`](https://developers.tapeapp.com/docs/api/resource/workspace), `GET /v1/automation/org`, [shared records](https://developers.tapeapp.com/docs/api/resource/record#retrieve-shared-records), the automation run history, and [search](https://developers.tapeapp.com/docs/api/resource/search).
 -   Some endpoints name the resource in the request body: `workspace_id` when you create an app, `record_id`s when you batch-update record permissions, and `trigger_workflow_def_id` when you generate an automation weblink. Tape checks these against the token's content access too.
 -   Creating a workspace requires a token with **All**. A new top-level workspace has no parent that content access could name.
 
@@ -87,7 +89,7 @@ A selected *workspace* includes every app in it, also apps added later. A select
 
 Revoke a token in the same **Developer** section. Revocation applies from the next request on.
 
-Revoking one token doesn't affect your other tokens, your user API key, or your account. Revoked tokens stay in the list, so you keep a record of what existed.
+Revoking one token doesn't affect your other tokens, your user API key, or your account. Revoked tokens stay in the list until you delete them, so you keep a record of what existed.
 
 > Webhooks outlive the token that created them
 > 
@@ -122,7 +124,7 @@ A token acts as you. Records it creates or changes show you as the author, and i
 ## Next steps
 
 -   [Quickstart](https://developers.tapeapp.com/docs/guide/api/getting-started): retrieve your first record with a token.
--   [Capabilities](https://developers.tapeapp.com/docs/api/capabilities): the capability each endpoint needs.
+-   [Capabilities](https://developers.tapeapp.com/docs/api/capabilities): what each capability allows.
 -   [Request limits](https://developers.tapeapp.com/docs/api/request-limits): the per-user budget all your tokens share.
 -   [Authentication](https://developers.tapeapp.com/docs/api/authentication): compare tokens with OAuth and the user API key.
 -   In the Help Center: [Personal access tokens](https://help.tapeapp.com/en/articles/18449281-personal-access-tokens)

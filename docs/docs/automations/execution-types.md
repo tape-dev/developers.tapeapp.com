@@ -1,14 +1,14 @@
 # Execution types
 
-> Run an automation through its trigger, by hand, or as a simulation that changes no data in Tape. The execution type of a run decides if filters apply and if changes are real.
+> Run an automation through its trigger, by hand, or as a simulation whose built-in actions change no data in Tape. The execution type of a run decides if filters apply and if changes are real.
 
-Run an automation through its trigger, by hand, or as a simulation that changes no data in Tape. The execution type of a run decides if filters apply and if changes are real.
+Run an automation through its trigger, by hand, or as a simulation whose built-in actions change no data in Tape. The execution type of a run decides if filters apply and if changes are real.
 
 | Execution type | Started by | Filters | Changes data |
 | --- | --- | --- | --- |
 | Regular (triggered) | The trigger of the automation | Yes | Yes |
 | Manual run | A person in the automation editor | Yes | Yes |
-| Simulation | A person in the automation editor | No | No data in Tape, but requests to other services are real |
+| Simulation | A person in the automation editor | No | No data in Tape, except through [some calls in scripts](#simulation-run). Requests to other services are real |
 
 To start a manual run or a simulation from code, use [Run & simulate](https://developers.tapeapp.com/docs/api/resource/automation/execution) in the Automation API.
 
@@ -16,26 +16,26 @@ To start a manual run or a simulation from code, use [Run & simulate](https://de
 
 The trigger of the automation starts the run. Example: an automation uses the trigger **Record created**. Someone creates a record in the web app, the mobile app or through the API, and the automation starts.
 
-Tape checks the filters first. A run appears only if the record matches the filters of the automation.
+Tape checks the filters first. A run appears only if the record matches the filters of the automation. If a filter fails with an error, for example in a script filter, a failed run appears instead.
 
 ## Manual run
 
 Start a run yourself in the automation editor:
 
 1.  Open the menu in the automation editor and select **Manual run**.
-2.  Under **Run on**, choose the records: selected records, a view, a number of the most recent records, or all records of the database app. With the trigger **Webhook received**, choose **Last payload** or **Custom payload** instead.
-3.  Select **Start run**.
+2.  Under **Run on**, choose the records: selected records, a view, a number of the most recent records, or all records of the database app. With the trigger **Webhook received**, choose **Last payload** or **Custom payload** instead. With the trigger **On schedule**, there is nothing to choose.
+3.  Select **Start run**. With unsaved changes, the button reads **Save and start run** and saves the automation first.
 
 ![The automation editor with Manual run open and the Run on options for selected records, a view, a number of records or all records](https://developers.tapeapp.com/assets/images/manual-run-9a2296cbe0e5590d9062bbb745fa264a.png)
 
-Filters apply. Only records that match the filters create a run.
+Filters apply. Only records that match the filters create a run. A manual run passes no field changes, so the filters **Has changed** and **Has changed to** never match.
 
 ## Simulation run
 
 Use a simulation to test an automation without changing data:
 
 1.  Open the menu in the automation editor and select **Simulated run**.
-2.  Choose the records under **Simulate on**.
+2.  Choose the records or the webhook payload under **Simulate on**. With the trigger **On schedule**, there is nothing to choose.
 3.  Select **Start simulation**.
 
 ![The automation editor with the Simulate on options and the Start simulation button](https://developers.tapeapp.com/assets/images/simulated-run-ee4675560c20e2b01e08dfa8e65624fb.png)
@@ -55,7 +55,7 @@ if (!current_workflow_is_simulation) {
 
 Tape sends `data` as JSON, but doesn't set the `Content-Type` header for you. Add it yourself when the receiving service expects `application/json`.
 
-The `tape` client in **Execute a script** works the same way. In a simulation, calls that change data, like creating or updating a record, return test data.
+In a simulation, the `tape` client in **Execute a script** returns test data when you create, change, delete or restore records, or when you change comments or files or send emails. Other calls that change data run for real, for example calling another automation or unfollowing all records of an app. Skip them with `current_workflow_is_simulation` too.
 
 ## Next steps
 

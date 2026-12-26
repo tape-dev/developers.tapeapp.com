@@ -33,7 +33,7 @@ Most samples read the token from the environment variable `TAPE_TOKEN` and use e
 -   [Coming from the Podio API](https://developers.tapeapp.com/docs/guide/api/coming-from-podio): move an existing integration to Tape.
 -   [Tape API guide, first steps](https://community.tapeapp.com/t/tape-api-guide-first-steps/2522): try three requests in Postman, no code needed.
 -   [Authentication](https://developers.tapeapp.com/docs/api/authentication): choose between personal access tokens, user API keys and OAuth.
--   [Capabilities](https://developers.tapeapp.com/docs/api/capabilities): what each endpoint requires.
+-   [Capabilities](https://developers.tapeapp.com/docs/api/capabilities): what each capability allows.
 -   [Errors](https://developers.tapeapp.com/docs/api/errors): status codes and error codes.
 -   [Request limits](https://developers.tapeapp.com/docs/api/request-limits): stay within the request budget.
 -   [Pagination](https://developers.tapeapp.com/docs/api/pagination): page through long lists.

@@ -14,7 +14,7 @@ Tape keeps data as *records* in *database apps*. Each record has *fields*, such 
 
 > New to APIs?
 > 
-> Follow the [Tape API guide, first steps](https://community.tapeapp.com/t/tape-api-guide-first-steps/2522) in the Tape Community. It walks you through three requests in Postman, without writing code.
+> Follow the [Tape API guide, first steps](https://community.tapeapp.com/t/tape-api-guide-first-steps/2522) in the Tape Community. It walks you through three requests in Postman, without writing code. The guide still describes the older API key. Use a personal access token instead, created as in Step 1 with the capabilities **Read records**, **Read automations** and **Edit apps**. Its **Content access** must also include the workspace of your test app.
 
 ## Step 1: Create a personal access token
 
@@ -102,7 +102,7 @@ $data = file_get_contents('https://api.tapeapp.com/v1/record/123456', false, $co
 echo json_encode(json_decode($data, true), JSON_PRETTY_PRINT);
 ```
 
-The API returns the record as JSON. Your response has the ID, title and fields of your record. This example shows a contact record:
+The API returns the record as JSON. Your response has the ID, title and fields of your record. This example shows a contact record, shortened to the key fields:
 
 *Response*
 
@@ -142,7 +142,7 @@ The API returns the record as JSON. Your response has the ID, title and fields o
 
 **400 or 401 error**
 
-Check that `TAPE_TOKEN` holds the whole token, prefix included. See [Authentication errors](https://developers.tapeapp.com/docs/api/authentication#authentication-errors).
+Check that `TAPE_TOKEN` holds the whole token, prefix included. See [Authentication errors](https://developers.tapeapp.com/docs/api/authentication#authentication-errors). If the `error_code` is `record_no_permission`, the token works, but you don't have access to this record. Use the ID of a record you can view.
 
 **403 error**
 

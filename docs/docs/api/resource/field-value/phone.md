@@ -139,6 +139,7 @@ The example sets two phone numbers in the "Phone" field (ID `3`, type `multi_pho
 **Errors**
 
 -   A `type` that matches more than one custom label of the field returns `400`. Use a unique label.
+-   A phone number that isn't a string, like `{ "phone": 5 }`, returns `400` with `validation` and the message `Invalid input for Phone field with ID …`.
 
 See [Errors](https://developers.tapeapp.com/docs/api/errors) for all error codes.
 
@@ -187,7 +188,7 @@ curl https://api.tapeapp.com/v1/record/1 \
 
 **General behavior**
 
--   A phone number without a label shows `"type": "work"`. This includes all phone numbers of a field with `"label_setting": "none"`.
+-   A phone number without a label shows `"type": "work"`. This includes phone numbers added while the field's `label_setting` is `"none"`. Phone numbers added before keep their label, but lose it when you send them again in an update.
 
 **Requirements:** `records:read`. Works with a personal access token, an OAuth access token or a user API key.
 
@@ -285,10 +286,9 @@ A cleared field isn't in the `fields` of the response.
 
 **Errors**
 
-Same errors as under [Record creation](#record-creation). An update also returns these errors:
+Same errors as under [Record creation](#record-creation). An update also returns this error:
 
--   A phone number that isn't a string, like `{ "phone": 5 }`, returns `400` with `validation` and the message `Invalid input for Phone field with ID …`.
--   An entry that's `null`, or an object without `phone`, `value`, `type` or `id`, returns the same error.
+-   An entry that's `null`, or an object without `phone`, `value`, `type` or `id`, returns `400` with `validation` and the message `Invalid input for Phone field with ID …`.
 
 See [Errors](https://developers.tapeapp.com/docs/api/errors) for all error codes.
 
