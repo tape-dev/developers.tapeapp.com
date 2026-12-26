@@ -144,7 +144,7 @@ token = tape_session(state=state_from_cookie).fetch_token(
 
 - **Set `OAUTHLIB_RELAX_TOKEN_SCOPE`.** requests-oauthlib raises an error when the granted scopes differ from the requested ones, for example when Tape ignores a requested `offline_access`. It checks again on every refresh.
 - **Create the PKCE verifier yourself.** The session's `pkce=` option keeps the verifier only on the session object that built the authorization URL. A callback handled in a separate request can't use it.
-- **Authenticate on refresh.** `refresh_token()` sends no client credentials by default. Pass `auth=(client_id, client_secret)` for a confidential client, or `client_id=client_id` for a public one. You can also set them once in `auto_refresh_kwargs`.
+- **Authenticate on refresh.** `refresh_token()` sends no client credentials by default. Pass `auth=(client_id, client_secret)` for a confidential client, or `client_id=client_id` for a public one. For automatic refreshes, set `client_id` and, for a confidential client, `client_secret` in `auto_refresh_kwargs`. Don't put `auth` there, because it doesn't authenticate the request.
 - **For a public client**, pass `include_client_id=True` to `fetch_token`.
 
 ### `Spring Security`

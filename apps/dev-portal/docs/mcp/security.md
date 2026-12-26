@@ -34,7 +34,7 @@ The server itself holds *no credential that can read or change your data*. Every
 
 **Signing in is broad by design.** A [signed-in connection](/docs/mcp/connect#how-signing-in-works) reaches every workspace and app you can reach. Clients ask for every capability the Tape MCP tools use, including editing apps and workspaces, and editing and running automations.
 
-None of those capabilities manages organization or workspace members, shares records, manages webhooks, or sends email. Tape doesn't stop a client from asking for more, though. The consent screen lists what the client asked for, so read it before you approve.
+None of those capabilities manages organization or workspace members, shares records, manages webhooks, or sends email. Tape doesn't stop a client from asking for more, though. When a client asks for exactly the set the Tape MCP tools use, the consent screen usually shows a short summary that doesn't name each capability. Otherwise it shows one line for each capability, so read it before you approve.
 
 The access token a client receives when you sign in also works at the Tape Developer API. The client, or the platform it runs on, can use every capability you approved directly. That includes the deletions the `:edit` capabilities allow. If you wouldn't trust a client with that, connect it with a narrower personal access token instead.
 
@@ -50,7 +50,7 @@ Beyond that:
 
 Whichever way you connect:
 
-- **The assistant never exceeds your access, except through automations.** Its access is your own permissions, narrowed by its capabilities. The two automation write capabilities escape that, because an automation runs with its *owner's* rights. `automations:run` can start one that reaches apps outside a token's content access. `automations:edit` can rewrite a live automation's actions and let its own trigger fire them. See the [`automations:run` callout](/docs/mcp/connect-with-token#automations-run-as-their-owner).
+- **The assistant never exceeds your access, except through automations.** Its access is your own permissions, narrowed by its capabilities. The two automation write capabilities escape that, because an automation runs with its *own* access. `automations:run` can start one that reaches apps outside a token's content access. `automations:edit` can rewrite a live automation's actions and let its own trigger fire them. See the [`automations:run` callout](/docs/mcp/connect-with-token#automations-run-as-their-owner).
 - **Tape attributes everything the assistant does to you.** Records the assistant creates or changes show you as the author in the activity stream. To tell an assistant's activity apart, connect it from a dedicated user account.
 
 ## Guard against prompt injection
@@ -90,7 +90,7 @@ Some changes widen who can see or add data. Through MCP, Tape refuses them, and 
 - **Changing a form's data source.** Everyone who can open a form can create records in its data source, so `tape-create-app` sets it once and nothing changes it afterwards.
 - **Deleting a callout**, or a block that holds one, because it couldn't be restored.
 
-The refusal reads `Error: the Tape API rejected the request` with `dev_api_access_widening_rejected`, names the refused part, and says that a person makes the change in Tape. The tools' side of it is described under [Access-widening guard](/docs/mcp/tools-blocks-reference#access-widening-guard).
+For reports and callouts, the refusal reads `Error: the Tape API rejected the request` with `dev_api_access_widening_rejected`, names the refused part, and says that a person makes the change in Tape. No tool has an argument to set `submission_access_level` or to change the data source of an existing form, so the tool refuses such a call itself with `Input validation error` and names the setting. The tools' side of it is described under [Access-widening guard](/docs/mcp/tools-blocks-reference#access-widening-guard).
 
 :::caution The guard bounds the assistant, not the credential
 The guard catches an assistant's mistake or an injected instruction. It isn't a permission. Whoever holds the credential can send the same change to the Developer API without the guard.
@@ -108,7 +108,7 @@ A personal access token can be limited to selected workspaces and apps:
 - **Listings and searches return fewer results** instead of an error. Some calls refuse instead, for example `tape-get-apps` with a `workspace_id` outside the selection.
 - **Writes that point at another app are checked too,** for example a report's source app or a form's data source.
 - **Creating a workspace needs content access All.**
-- **Automations escape the selection.** A run executes with its owner's rights, whatever the token that started it.
+- **Automations escape the selection.** A run executes with the automation's own access, whatever the token that started it.
 
 ## What the tools can't do {#what-the-surface-cannot-do}
 
@@ -139,7 +139,7 @@ Disconnecting is the kill switch, and it's cheap. It takes effect on the *next r
 - **A signed-in client.** Disconnect it in Tape. See [Manage your connections](/docs/mcp/connect#manage-your-connections). Organization admins can disconnect a client for one member or for everyone.
 - **A token.** Open **Settings** (select your organization name) or **Preferences** (select your profile picture), then select **Features** → **Developer**, and revoke the token there.
 - Removing a client in Tape's settings ends every connection you have to that client. claude.ai, Claude Desktop and Claude Code, for example, are all the one client **Claude**. Removing a client or revoking a token never affects your other clients, tokens or account.
-- If a token may have leaked, revoke it first and investigate afterwards. Secret scanners recognize the `tape_pat_` prefix, so they can spot a leaked token automatically.
+- If a token may have leaked, revoke it first and investigate afterwards. Every personal access token starts with `tape_pat_`, so you can add this prefix to your secret scanner to spot a leaked token.
 - Disconnect a client when you stop using it. Don't leave a live connection, or a token in a config file you've forgotten about.
 
 ## Next steps

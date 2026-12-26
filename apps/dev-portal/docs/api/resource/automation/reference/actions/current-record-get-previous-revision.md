@@ -43,8 +43,9 @@ To find the field IDs, see [App and field IDs](/docs/api/resource/app#find-app-a
 ## General behavior {#validation--behavior}
 
 - The schema has no properties and refuses any extra key. Leaving out the `config` key returns `400`.
-- The action loads the revision before the current one.
+- The action loads the revision before the one that the run started with. Changes by earlier actions in the same run don't count. When the `record_created` trigger starts the run, there is no earlier revision, so the action loads the values at creation.
 - Without a trigger that has a record, validation reports the [broken reason](/docs/api/resource/automation/reference/errors#broken-reason-codes) `action_invalid`. `periodic` and `webhook_received` have no record.
+- When the `record_deleted` trigger starts the run, the current record is already deleted, so this action fails.
 
 ## Requirements
 

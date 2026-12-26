@@ -63,18 +63,19 @@ Each entry of `field_assignments` sets one field of the current record. There ar
 - `field_type` (*required*): the type of the target field, for example `single_text` or `single_category`. It selects the shape of the entry.
 - `variable_def` (*required*): a field [reference](/docs/api/resource/automation/dynamic-values) to the target field, with `source: "field"`, `field_id` and `field_type`.
 - `assignment_type`: how Tape produces the value. The modes depend on the field type. A `single_text` entry takes `set`, `unset` or `set_code`.
-- A value member that fits the mode: `field_value` for `set` on a text field, `field_category_option_id` for `set` on a category field, `code` for `set_code`. `unset` carries no value. `code` holds a JavaScript expression, for example `[<reference>, ".price"]`. For a text field, the expression must return text, for example `["String(", <reference>, ".price)"]`. A number fails the action when the automation runs. `field_value` is a [template value](/docs/api/resource/automation/dynamic-values) and can hold references, for example to a `custom` variable.
+- A value member that fits the mode: `field_value` for `set` on a text field, `field_category_option_id` for `set` on a `single_category` field, `field_category_option_ids` with a list for `set` on a `multi_category` field, `code` for `set_code`. `unset` carries no value. `code` holds a JavaScript expression, for example `[<reference>, ".price"]`. For a text field, the expression must return text, for example `["String(", <reference>, ".price)"]`. A number fails the action when the automation runs. `field_value` is a [template value](/docs/api/resource/automation/dynamic-values) and can hold references, for example to a `custom` variable.
 - `id`: stable ID of the entry. Tape creates one when you leave it out and returns it on read.
 
 [`meta/action`](/docs/api/resource/automation/discovery) describes the populated shape only loosely. Copy the shapes from the example above and check the live `config_schema` before you send filled assignments.
 
 ## General behavior {#validation--behavior}
 
-- No key is required by the schema. Left out or `[]`, `field_assignments` changes no field value. The action still logs a `success` step and updates the record's `last_modified_on` and `last_modified_by`.
-- The action changes the record the run works on. To change other records, use `referenced_records_update` or `collected_records_update`.
+- No key is required by the schema. Left out or `[]`, `field_assignments` changes no field value. The action still logs a `success` step. The record's `last_modified_on` and `last_modified_by` stay as they are.
+- The action changes the record the run works on. Later actions in the same run read the new values. To change other records, use `referenced_records_update` or `collected_records_update`.
 - Without a trigger that has a record, validation reports the [broken reason](/docs/api/resource/automation/reference/errors#broken-reason-codes) `action_invalid`. `periodic` and `webhook_received` have no record.
-- Tape refuses an entry with `400` when its mode needs a value that the entry doesn't send. For example, `set` without `field_value` on a text field.
-- Without `author_id`, the automation itself is the author. A user ID that Tape can't find gives the broken reason `action_user_missing`.
+- When the `record_deleted` trigger starts the run, the current record is already deleted, so this action fails. If the record should come back, put [`current_record_restore`](/docs/api/resource/automation/reference/actions/current-record-restore) before it.
+- Send the value that the mode of an entry needs. A `single_text` entry without it returns `400`, for example `set` without `field_value`. For other field types, Tape saves a `set` entry without its value, and the field stays unchanged when the automation runs.
+- Without `author_id`, the automation itself is the author. A user ID that Tape can't find gives the broken reason `action_user_missing`. The author also needs permission to edit the record. Otherwise, the action fails when the automation runs.
 - Tape returns `silent` on every read. It's `false` when you left it out.
 - Keep `trigger_other_flows` at `false` to avoid a loop when the automation triggers on record updates.
 

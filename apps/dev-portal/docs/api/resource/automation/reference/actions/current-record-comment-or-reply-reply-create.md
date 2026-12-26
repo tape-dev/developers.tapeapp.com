@@ -35,8 +35,8 @@ When someone comments on a support task, this action confirms that the team logg
 | --- | --- | --- | --- |
 | `reply_content` | [template value](/docs/api/resource/automation/dynamic-values) | **Required.** Text of the reply. A plain string works too. Tape turns it into an array. | `["Thanks, we're on it."]` |
 | `author_id` | integer \| [reference](/docs/api/resource/automation/dynamic-values) | User Tape attributes the reply to: a user ID, or a reference to the creator, the last modifier or a user field. Left out, the automation itself is the author. | `812` |
-| `trigger_webhooks` | boolean | Whether the reply fires outbound webhooks. Default `false`. | `false` |
-| `trigger_other_flows` | boolean | Whether the reply starts other automations. Default `false`. | `false` |
+| `trigger_webhooks` | boolean | Whether the reply fires outbound webhooks. Currently without effect, because Tape has no webhook for replies. Default `false`. | `false` |
+| `trigger_other_flows` | boolean | Whether the reply starts other automations. Currently without effect, because replies that automations add start no automations. Default `false`. | `false` |
 | `silent` | boolean | Whether Tape sends no notifications for the reply. Default `false`. | `true` |
 
 `author_id`, `trigger_webhooks`, `trigger_other_flows` and `silent` are shared by every action that changes records. In the action menu of the automation editor, they are **Author**, **Trigger webhooks**, **Trigger automations** and **Silent**. To find a user ID for `author_id`, see [Retrieve organization users](/docs/api/resource/user#retrieve-organization-users).
@@ -45,12 +45,13 @@ When someone comments on a support task, this action confirms that the team logg
 
 - `reply_content` is the only required key. It has no default.
 - With an empty `reply_content`, Tape skips the action when the automation runs.
+- If the references in `reply_content` resolve to empty text when the automation runs, Tape adds an empty reply.
 - The action replies to the comment or reply that started the run. Only the `record_comment_or_reply_created` trigger provides it.
 - With any other trigger, validation reports the [broken reason](/docs/api/resource/automation/reference/errors#broken-reason-codes) `action_invalid`.
 - Mentions in `reply_content` can only point to members of the workspace that the trigger's database app belongs to.
-- Without `author_id`, the automation itself is the author. A user ID that Tape can't find gives the broken reason `action_user_missing`.
+- Without `author_id`, the automation itself is the author. A user ID that Tape can't find gives the broken reason `action_user_missing`. The author also needs permission to comment on the record. Otherwise, the action fails when the automation runs.
 - Tape returns `silent` on every read. It's `false` when you left it out.
-- Keep `trigger_other_flows` at `false` so the reply doesn't start this automation again.
+- Replies that automations add currently start no automations, so the reply doesn't start this automation again. Keep `trigger_other_flows` at `false` anyway.
 
 ## Requirements
 

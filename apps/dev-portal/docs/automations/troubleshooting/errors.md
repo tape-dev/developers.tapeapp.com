@@ -6,7 +6,7 @@ sidebar_label: Errors
 
 Find out why an automation run failed, and stop a run on purpose with your own error.
 
-Tape lists every failed run under **Runs** in the automation editor, whatever its execution type. Open a run to see its logs, the action that failed and the error message. After the fix, start a [manual run](/docs/automations/execution-types#manual-run) to try again.
+Tape lists every failed run of the last 30 days under **Runs** in the automation editor, whatever its execution type. Open a run to see its logs, the action that failed and the error message. After the fix, start a [manual run](/docs/automations/execution-types#manual-run) to try again.
 
 ## Common API errors
 
@@ -15,7 +15,7 @@ Actions that call the Tape API can fail with these errors. The error message say
 | HTTP status code | Code | Description | Example |
 | :-- | :-- | :-- | :-- |
 | 400 | `validation` or `input_validation` | Validation error. | A required value is missing, like a required field when a record is created or updated, or the text of a comment. |
-| 400 | `record_no_permission` or `app_no_permission` | Permission error. | The automation has no permission for the step. Also happens when the **Author** of an action lacks the permission. |
+| 400 | `record_no_permission` or `app_no_permission` | Permission error. | The automation has no permission for the step. Also happens when the **Author** of an action lacks the permission. If the automation itself lacks the permission, ask someone who is a workspace admin in the workspaces of all apps it uses to open the automation and save it again. |
 
 The code is the `error_code` of the API response. See [Error codes](/docs/api/errors#error-codes) in the API reference for all codes.
 
@@ -31,7 +31,7 @@ if (some_condition) {
 }
 ```
 
-The run stops at this point, and the remaining actions don't run. Use it when an important step fails and continuing makes no sense.
+The run stops at this point, and the remaining actions don't run. Use it when an important step fails and continuing makes no sense. If **Continue on error** is turned on for the action, the run goes on with the next action instead.
 
 ## Next steps
 

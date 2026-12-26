@@ -68,14 +68,14 @@ claude mcp add --transport http tape https://mcp.tapeapp.com/mcp \
 
 Add `--scope user` to make the server available in every project. Add `--scope project` to write it into the repository's `.mcp.json`. Since your team shares that file, use an environment variable there instead of the token itself.
 
-### Cursor
+### Cursor (now Grok Build) {#cursor}
 
-Client documentation is in [Cursor MCP](https://cursor.com/docs/mcp).
+Cursor is now called Grok Build. The file `.cursor/mcp.json` works in both. Client documentation is in [Grok Build MCP](https://docs.grok.com/build/agents-window/mcp).
 
 1. Create `.cursor/mcp.json` in your project, or `~/.cursor/mcp.json` to use Tape in every project.
 2. Paste the configuration below.
-3. Set `TAPE_PAT` in your shell profile instead of writing the token into the file. Then start Cursor from that shell (`cursor .`) so it inherits the variable. A Cursor started from the Dock or Start menu doesn't see it. See [Troubleshooting a token connection](#troubleshooting-a-token-connection).
-4. Save and *restart Cursor*. Tape then appears under **Customize** in the sidebar.
+3. Set `TAPE_PAT` in your shell profile instead of writing the token into the file. The app gets the variable when you start it from a new terminal window with the `cursor` command. An app started from the Dock or Start menu may not see it. See [Troubleshooting a token connection](#troubleshooting-a-token-connection).
+4. Save the file, *quit the app* and start it again from the terminal. Tape then appears under **Customize** in the sidebar.
 
 ```json title=".cursor/mcp.json"
 {
@@ -150,20 +150,20 @@ Two details in this snippet are deliberate:
 
 The same configuration works in any other stdio-only client.
 
-### Windsurf
+### Devin Desktop (formerly Windsurf) {#windsurf}
 
-Client documentation is in [Windsurf Cascade MCP](https://docs.devin.ai/windsurf/plugins/cascade/mcp).
+Client documentation is in [Devin Local customizations](https://docs.devin.ai/desktop/devin-local/customizations). For the Windsurf plugin in JetBrains editors, see [Windsurf Cascade MCP](https://docs.devin.ai/windsurf/plugins/cascade/mcp).
 
-1. In Cascade's MCP menu, choose **Open MCP config file**. This opens `~/.config/devin/mcp_config.json` (`%AppData%/devin/mcp_config.json` on Windows).
+1. Open `~/.config/devin/mcp_config.json` (`%AppData%/devin/mcp_config.json` on Windows). In Devin Desktop, you reach it under **Customize** → **MCPs** → **This computer**. In the JetBrains plugin, choose **Open MCP config file** in Cascade's MCP menu.
 2. Add the configuration below.
-3. Set `TAPE_PAT` in your shell profile, and start Windsurf from that shell so it inherits the variable. A Windsurf started from the Dock or Start menu doesn't see it. See [Troubleshooting a token connection](#troubleshooting-a-token-connection).
-4. Save the file and press **refresh** in Cascade's MCP panel.
+3. Set `TAPE_PAT` in your shell profile, and start the app from that shell so it inherits the variable, in Devin Desktop with `devin-desktop .`. To install that command, run **Shell Command: Install 'devin-desktop' command in PATH** from the command palette. An app started from the Dock or Start menu doesn't see the variable. See [Troubleshooting a token connection](#troubleshooting-a-token-connection).
+4. Save the file and refresh the list of MCP servers.
 
 ```json title="mcp_config.json"
 {
   "mcpServers": {
     "tape": {
-      "serverUrl": "https://mcp.tapeapp.com/mcp",
+      "url": "https://mcp.tapeapp.com/mcp",
       "headers": {
         "Authorization": "Bearer ${env:TAPE_PAT}"
       }
@@ -178,7 +178,7 @@ The header name must be exactly `Authorization`. The value must be `Bearer ` fol
 
 Client documentation is in [Codex MCP](https://learn.chatgpt.com/docs/extend/mcp).
 
-Add the server to `~/.codex/config.toml`, or to `.codex/config.toml` for a single project. Codex reads the token from an environment variable when it connects and sends it as `Authorization: Bearer`.
+Add the server to `~/.codex/config.toml`, or to `.codex/config.toml` for a single project that you've marked as trusted in Codex. Codex reads the token from an environment variable when it connects and sends it as `Authorization: Bearer`.
 
 ```toml title="~/.codex/config.toml"
 [mcp_servers.tape]
@@ -186,7 +186,7 @@ url = "https://mcp.tapeapp.com/mcp"
 bearer_token_env_var = "TAPE_PAT"
 ```
 
-Export `TAPE_PAT` before you start Codex. If the variable is unset or empty, the server fails to start. Codex versions from before December 2025 need an experimental setting for remote servers. Upgrade Codex instead.
+Export `TAPE_PAT` before you start Codex. If the variable is unset or empty, the server fails to start. This setup needs Codex 0.46.0 or newer, so upgrade an older version first.
 
 ### Claude API
 
@@ -285,7 +285,7 @@ Search [narrows its results instead of refusing](/docs/api/capabilities#four-rul
 :::note Why do automations still fail with the right capability?
 `tape-run-automation` checks only `automations:run`. But automation IDs come from `tape-get-automations` or `tape-get-runs`, and reading one uses `tape-fetch`. All of them need `automations:read`, so pair them.
 
-*Every* automation route also requires the **Admin** role in the app's workspace, which no capability replaces. Without it, `tape-get-automations` returns an *empty page and no error*. That means "none you administrate", not "none exist". So does `tape-get-runs`, with or without filters. Everything else, including `tape-fetch` with `type: "automation"` or `type: "automation_run"`, answers "not found".
+*Every* automation route also requires the **Admin** role in the app's workspace, which no capability replaces. Without it, `tape-get-automations` returns an *empty page and no error*. That means "none you administrate", not "none exist". So does `tape-get-runs` without a workspace, app or automation filter. With one of these filters it answers "not found". Everything else, including `tape-fetch` with `type: "automation"` or `type: "automation_run"`, answers "not found".
 :::
 
 A *read-only assistant* (`apps:read` and `records:read` only) can't read comments, see automations, list workspaces or look up colleagues. Tape *refuses these calls instead of answering partially*. Add `records.comments:read`, `automations:read`, `workspaces:read` and `organization:read` for whichever of these the assistant should reach.
@@ -296,10 +296,10 @@ No MCP tool deletes a workspace. But in any other client or script that uses the
 Creating a workspace also requires a token whose [content access](/docs/api/personal-access-tokens#content-selection) is **All**, and an organization role that permits creating workspaces. Changing a workspace requires the **Admin** role in it.
 :::
 
-### Automations run as their owner
+### Automations run with their own access {#automations-run-as-their-owner}
 
 :::caution `automations:run` reaches beyond the token
-An automation runs with the rights of the person who owns it. Triggering one can change *and delete* data in apps outside your token's content access, send email in someone else's name, call external systems, and run custom code. The tool's arguments don't show what the automation does.
+An automation runs with its own access. When someone creates or saves it, it gets access to every workspace where that person has the **Admin** role, also to workspaces your token can't reach. Triggering one can change *and delete* data in apps outside your token's content access, send email in someone else's name, call external systems, and run custom code. The tool's arguments don't show what the automation does.
 
 Grant it only when the assistant needs to trigger automations, and read the automation before you run it. A *paused automation can still run this way*, because pausing stops only its trigger.
 
@@ -322,7 +322,7 @@ The `Authorization` header doesn't reach the server, so Tape answers `401` and i
 
 - The header name is exactly `Authorization`.
 - The value starts with `Bearer `, including the space.
-- If you used an environment variable, it's set in the environment the client was launched from. An unset variable leaves an empty `Bearer ` value, which counts as no token. GUI apps often don't inherit a shell profile.
+- If you used an environment variable, it's set in the environment the client was launched from. An unset variable can leave an empty `Bearer ` value, which counts as no token. Claude Code sends the placeholder itself instead, for example `${TAPE_PAT}`. It then connects, but the tools fail with `Invalid API key`. GUI apps often don't inherit a shell profile.
 
 **Tools fail with `Error: the Tape API rejected the request` and `Invalid API key`.**
 The token reached Tape, and Tape refused it. It's wrong, revoked, expired, or was altered on the way. Send it *verbatim*, with the `tape_pat_` prefix in lower case.
@@ -331,7 +331,7 @@ The token reached Tape, and Tape refused it. It's wrong, revoked, expired, or wa
 The error reads `Error: the Tape API refused the request`, names the capability, for example `apps:read`, and says to create a new token. The token lacks a [capability](/docs/api/capabilities) the tool needs, and capabilities are fixed at creation. A token never gets the sign-in prompt for more access. Create a new token with the capability, switch the client over, and revoke the old one. See [Choose capabilities](#choose-capabilities).
 
 **A tool answers "not found" for something you know exists.**
-Check the ID and the `type` you sent, and the token's [content access](#content-access). The token reaches nothing outside it. Every automation route requires the **Admin** role in the app's workspace. Without it, reading or changing one automation or run answers "not found". So does `tape-get-runs` filtered by a workspace or app. The listings return an empty page instead. A record, app or workspace you can't reach may also be refused with a permission error such as `record_no_permission`. For other causes, see [Troubleshooting](/docs/mcp/connect#troubleshooting).
+Check the ID and the `type` you sent, and the token's [content access](#content-access). The token reaches nothing outside it. Every automation route requires the **Admin** role in the app's workspace. Without it, reading or changing one automation or run answers "not found". So does `tape-get-runs` filtered by a workspace, app or automation. The listings return an empty page instead. A record or app you can't reach may also be refused with a permission error. For a workspace, the error names the role or membership you need. For other causes, see [Troubleshooting](/docs/mcp/connect#troubleshooting).
 
 ## Revoking a token
 

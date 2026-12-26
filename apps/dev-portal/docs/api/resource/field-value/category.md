@@ -11,7 +11,7 @@ import ContextCodeBlock from '@site/src/components/context-code-block/context-co
 
 Use a category field value to read and set the selected options of a record.
 
-The value of a [category field](/docs/api/resource/field/category) is a list of selected options. Each element of `values` holds one option with its `id`, `text` and `color`. A `single_category` field holds at most one option, a `multi_category` field any number.
+The value of a [category field](/docs/api/resource/field/category) is a list of selected options. Each element of `values` holds one option with its `id`, `text` and `color`. A `single_category` field holds at most one option, a `multi_category` field can hold several.
 
 ```json title="Category field value object"
 {
@@ -113,7 +113,7 @@ The example creates a lead with the "Pipeline Stage" field (ID `1`, type `single
 - Find the option IDs in `config.settings.options` of the field, for example with [Retrieve a single app](/docs/api/resource/app#retrieve-a-single-app).
 - Send one option or an array of options. Tape also accepts `{ "id": 5 }`, `{ "value": 5 }` and the option objects of a record response.
 - A number selects the option with that ID. If no option has that ID, Tape compares the number with the labels.
-- A `single_category` field keeps the first option that matches.
+- A `single_category` field keeps the first option that matches. If a number that matches no option comes before the first match, the request returns `400`.
 - If two options share a label, select the option by its ID.
 - Tape skips a label that matches no option. To get a `400` instead, add the query parameter `reject_unresolvable_option_values=true`.
 

@@ -95,8 +95,10 @@ The action stores the weblink in the variable from `custom_variable_def`. A late
 - No key is required by the schema. Left out, `call_arguments` is empty, `custom_variable_def` is the `Weblink` variable and `weblink_expiration` is `never`.
 - The target automation must exist. Otherwise validation reports `action_automation_missing`.
 - The target must live in the same database app as this automation's trigger and use the `weblink_clicked` trigger. Otherwise validation reports `action_automation_invalid`.
+- A *paused* target is a valid reference, but opening the weblink then starts no run. With `on_click`, that click still uses up the weblink. New automations start paused, so [activate](/docs/api/resource/automation/manage) the target first.
 - Each `call_arguments` label must match a custom variable of the target's trigger, with `custom_variable_defs_enabled` set to `true`. Otherwise validation reports `action_call_argument_invalid`.
 - Without a trigger that has a record, validation reports the [broken reason](/docs/api/resource/automation/reference/errors#broken-reason-codes) `action_invalid`. `periodic` and `webhook_received` have no record.
+- When the `record_deleted` trigger starts the run, the current record is already deleted, so this action fails. If the record should come back, put [`current_record_restore`](/docs/api/resource/automation/reference/actions/current-record-restore) before it.
 
 ## Requirements
 

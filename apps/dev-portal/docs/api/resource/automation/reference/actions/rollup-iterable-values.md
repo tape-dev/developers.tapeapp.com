@@ -50,6 +50,8 @@ To find the field ID for `rollup_variable_def`, see [App and field IDs](/docs/ap
 
 ### Rollup types
 
+`sum`, `average`, `median`, `min` and `max` work only on number fields and on calculation fields that return a number. Validation doesn't report another field type.
+
 `rollup_type` takes one of these lower-case tokens:
 
 - `count_all`: counts all values.
@@ -59,7 +61,7 @@ To find the field ID for `rollup_variable_def`, see [App and field IDs](/docs/ap
 - `percent_not_empty`: share of values that aren't empty, in percent.
 - `sum`: adds up the values.
 - `average`: the mean of the values.
-- `median`: the median of the values.
+- `median`: the middle value. With an even number of values, the higher of the two middle values.
 - `min`: the smallest value.
 - `max`: the largest value.
 

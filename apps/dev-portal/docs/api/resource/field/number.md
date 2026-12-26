@@ -61,9 +61,9 @@ A number field has the [common field properties](/docs/api/resource/field/overvi
 | `config.settings.prefix` | `string` | Text shown before the value, for example `"$"`. A short text. Missing when the field has none. Send `null` to remove it. | `"$"` |
 | `config.settings.suffix` | `string` | Text shown after the value, for example `"kg"`. A short text. Missing when the field has none. Send `null` to remove it. | `"€"` |
 | `config.settings.unit` | `string` | Older single-label setting, kept for compatibility. One label shown with the value. With both a prefix and a suffix, `unit` holds only the prefix. Tape ignores `unit` when the request has `prefix` or `suffix`. | `"€"` |
-| `config.settings.unit_location` | `string` | Where Tape shows the labels: `"prefix"`, `"suffix"` or `"prefix_and_suffix"`. Without `unit_location`, Tape sets it from the labels the field has after the request when you send `prefix` or `suffix`. With `unit` alone, it places the unit before the value unless `unit_location` is `"suffix"`. | `"suffix"` |
+| `config.settings.unit_location` | `string` | Where Tape shows the labels: `"prefix"`, `"suffix"` or `"prefix_and_suffix"`. Without `unit_location`, Tape sets it from the labels the field has after the request when you send `prefix` or `suffix`. With `unit` alone, Tape places the unit of a new field before the value unless `unit_location` is `"suffix"`. An update with `unit` alone stores the unit as the prefix and doesn't change `unit_location`, so a field with `"suffix"` doesn't show the new unit. Send `unit_location` together with `unit`. | `"suffix"` |
 | `config.settings.unit_label` (read-only) | `string` | Same as `unit`, kept for backwards compatibility. | `"€"` |
-| `config.settings.number_format` | `string` | How Tape shows the value: `"number"` (default), `"percent"`, `"currency"` or `"compact"` (`1.2K`, `3.4M`). `"percent"` shows the stored fraction, so `0.25` shows as `25%`. `decimals` then counts the places of the fraction. Send `2` for whole percents, `4` for two decimal places, or `null`. With `0`, Tape rounds `0.25` to `0`. Send `null` to go back to `"number"`. | `"currency"` |
+| `config.settings.number_format` | `string` | How Tape shows the value: `"number"` (default), `"percent"`, `"currency"` or `"compact"` (`1.2k`, `3.4M`). `"percent"` shows the stored fraction, so `0.25` shows as `25%`. `decimals` then counts the places of the fraction. Send `2` for whole percents, `4` for two decimal places, or `null`. With `0`, Tape rounds `0.25` to `0`. Send `null` to go back to `"number"`. | `"currency"` |
 | `config.settings.hide_thousand_separator` | `boolean` | Whether Tape shows the value without thousands separators (`1000000` instead of `1,000,000`). Default: `false`. | `false` |
 | `config.settings.disallow_negative_values` | `boolean` | Whether the Tape app refuses negative values. Record requests through the API aren't checked, see [Rules the Tape app enforces](/docs/api/resource/field/overview#rules-the-tape-app-enforces). Default: `false`. | `true` |
 | `config.settings.default_value` | `number` | The value a record created in the Tape app starts with, or `null`. A number outside the supported range returns `400`. See [Default values](/docs/api/resource/field/overview#default-values). | `null` |
@@ -444,7 +444,7 @@ curl -X PUT #BASE_URL/v1/app/1 \\
 
 - A field with `field_id` updates that field. A field without `field_id` creates a new field and needs a `field_type`.
 - Settings you leave out keep their values. Here, `decimals`, `number_format` and `disallow_negative_values` stay as they were.
-- Without `unit_location`, Tape sets it from the labels the field has after the request. Sending only one of `prefix` and `suffix` keeps the other label.
+- When you send `prefix` or `suffix` without `unit_location`, Tape sets it from the labels the field has after the request. Sending only one of `prefix` and `suffix` keeps the other label.
 - Changing `decimals` to a number rounds the stored values of the field to that number of decimal places. Changing it to `null` keeps the stored values as they are.
 - Changing the labels, `number_format`, `hide_thousand_separator` or `colors` changes only how Tape shows the values.
 - Send `required`, `always_hidden` and `hidden_if_empty` with every field you update. Tape sets left-out switches to `false`. Without `description` and `show_description`, the help text stays as it is. See [Create and update fields](/docs/api/resource/field/overview#create-and-update-fields).
@@ -456,7 +456,7 @@ curl -X PUT #BASE_URL/v1/app/1 \\
 
 - Every field you update needs `config.label`, even if the label stays the same. Without it, Tape rejects the request with `400` and `input_validation`. The message reads, for example, `Invalid input: data/fields/0/config must have required property 'label'`.
 - `decimals` below 0 or above 8 returns `400`.
-- A negative `default_value` while the field disallows negative values, before or after the request, returns `400`.
+- A negative `default_value` in the request returns `400` if the field disallows negative values after the request.
 
 ## Next steps
 

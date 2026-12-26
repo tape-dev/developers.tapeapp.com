@@ -597,13 +597,13 @@ The example adds a heading and a text block to a dashboard and colors the headin
 }
 ```
 
-The response is `{ results, block_ids_by_key }`, with one result per command in command order. A `create` result is `{ "type": "create", "blocks": […] }`. An `update`, `move` or `restore` result is `{ "type": "…", "block": { … } }`. A `delete` result is `{ "type": "delete", "block": { … }, "position": { … } }`, where `position` is where the block sat before the delete. Each result shows the blocks as they are after the whole batch. In the example, the first result shows the draft text block already deleted.
+The response is `{ results, block_ids_by_key }`, with one result per command in command order. A `create` result is `{ "type": "create", "blocks": […] }`. An `update`, `move` or `restore` result is `{ "type": "…", "block": { … } }`. A `delete` result is `{ "type": "delete", "block": { … }, "position": { … } }`, where `position` is where the block sat before the delete. If the block was already deleted, `position` no longer shows its old place, so keep the result of the delete that removed it. Each result shows the blocks as they are after the whole batch. In the example, the first result shows the draft text block already deleted.
 
 ## Use cases
 
 ### Delete a block and put it back in place {#delete-and-restore-in-place}
 
-Only a batch can put a deleted block back in its old place. A `delete` command returns the block's `position`. This batch deletes the heading that follows the text block `a14324f0-d0db-4428-975b-9a6fb07f9fc3`:
+A batch can put a deleted block back in its old place in one step. With the endpoints for a single block you need two, [restore](/docs/api/resource/block/restore-a-block) it and then [move](/docs/api/resource/block/move-a-block) it, and you have to know the old place yourself. A `delete` command returns the block's `position`. This batch deletes the heading that follows the text block `a14324f0-d0db-4428-975b-9a6fb07f9fc3`:
 
 ```json title="Request"
 {
@@ -631,7 +631,7 @@ Its result carries this `position`:
 }
 ```
 
-A later batch restores the heading with that `position`, and it comes back right after the text block. Without `position`, it would go to the end of its parent.
+A later batch restores the heading with that `position`, and it comes back right after the text block. Without `position`, it would go to the end of its parent. If you deleted several blocks, restore them in the reverse order, the last deleted block first. Each `position` describes the place at the moment its block was deleted, without the blocks deleted before it.
 
 ```json title="Request"
 {
@@ -676,7 +676,7 @@ A later batch restores the heading with that `position`, and it comes back right
 
 If the block changed, the whole batch is refused with `409` and nothing is deleted. See [Versions](/docs/api/resource/block#versions).
 
-`if_version` checks that one block, not the blocks inside it. To delete a container only if nothing in it changed, add a `delete` command with its own `if_version` for every block below it to the same batch.
+`if_version` checks that one block, not the blocks inside it. To delete a container only if nothing in it changed, add a `delete` command with its own `if_version` for every block below it to the same batch. Put the container first. Then restoring the container alone brings its children back too. A child that is deleted before its container doesn't come back with it.
 
 ### Change a record layout and name blocks by field
 
@@ -812,7 +812,7 @@ As long as the mobile tree holds no blocks, phones show the desktop tree. Once i
 - A callout can't be created, moved or restored. A `delete` of a callout, or of a block that holds one, can't be undone through the API.
 - `update`, `move` and `delete` take an optional `if_version`, which is compared with the version the block had when the batch started. One stale version refuses the whole batch with `409`.
 
-**Requirements:** `apps:edit`, and **Full access** to the app. Works with a personal access token, an OAuth access token or an existing user API key. Automation API keys are refused.
+**Requirements:** `apps:edit`, and **Full access** to the app. To create a field in a form, you also need **Full access** to the form's data source app. Works with a personal access token, an OAuth access token or an existing user API key. Automation API keys are refused.
 
 **Path parameters**
 
@@ -825,7 +825,7 @@ As long as the mobile tree holds no blocks, phones show the desktop tree. Once i
 
 | Parameter | Type | Description |
 | :-- | :-- | :-- |
-| `commands` | `Array` | Required. The commands, `create` (`parent`, `children`, `position`), `update` (`block` plus the fields of [Update a block](/docs/api/resource/block/update-a-block)), `move` (`block`, `parent`, `position`, `if_version`), `delete` (`block`, `if_version`) and `restore` (`block`, optional `position`). |
+| `commands` | `Array` | Required. The commands, `create` (`parent`, `children`, `position`), `update` (`block` plus the fields of [Update a block](/docs/api/resource/block/update-a-block)), `move` (`block`, `parent`, `position`, `if_version`), `delete` (`block`, `if_version`) and `restore` (`block`, `position`). `position` and `if_version` are always optional. Without `position`, the blocks go to the end of the parent. |
 
 <Link id="query-parameters" />
 

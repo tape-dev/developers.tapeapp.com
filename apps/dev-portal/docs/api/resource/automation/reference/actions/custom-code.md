@@ -67,8 +67,10 @@ Assign the result to a declared variable, as in the example. A later action read
 - `code` is the only required key.
 - `code` is a code value. It holds string literals and variable references only. Tape doesn't resolve template values in it.
 - Tape runs `code` as a block of statements inside the automation's script. It isn't a single expression like the `assignment_code` of [`custom_variable`](/docs/api/resource/automation/reference/actions/custom-variable).
-- The write path doesn't check the syntax. A broken script saves and passes `validate`. The error shows up only in the run log.
+- Don't use a top-level `return`. All actions run as one script, so a `return` stops every later action.
+- The write path doesn't check the syntax. A broken script saves and passes `validate`. When the automation runs, one syntax error can stop the whole run before its first action. Then no step points to this action. The error shows up in the run log in Tape and in the `error_message` of the run.
 - `custom_variable_defs` defaults to `[]`. On read, Tape leaves it out when the action declares no variables.
+- In a [simulation](/docs/api/resource/automation/execution#simulate-an-automation), `http` calls in `code` are real requests. Check `current_workflow_is_simulation` to skip them. See [Execution types](/docs/automations/execution-types).
 - A `custom` reference resolves only when this action or an earlier one declares a variable with the same `custom_type` and `label`. Otherwise validation reports `action_variable_missing`. See [Errors & broken reasons](/docs/api/resource/automation/reference/errors).
 
 ## Requirements

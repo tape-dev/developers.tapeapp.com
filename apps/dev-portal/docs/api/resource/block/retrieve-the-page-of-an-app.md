@@ -51,7 +51,7 @@ Use this endpoint to read all blocks of a dashboard or form as one nested tree. 
     "deleted_on_utc": null,
     "dashboard": {
       "style": {
-        "page_width": "wide",
+        "page_width": "full",
         "small_text": true,
         "floating_table_of_contents": {
           "show": true
@@ -160,6 +160,8 @@ The response is `{ root_block, system_blocks }`, the root with all its live chil
 - Leave out the read-only keys, and the blocks under `root_block.children` have the shape that [Append block children](/docs/api/resource/block/append-block-children) takes. You can build the same dashboard or form elsewhere without reshaping it. Some things can't be created through the API, so leave them out or replace them:
   - callouts and rules that hold custom code
   - uploaded images (`"type": "file"`) and uploaded icons (`"type": "custom"`), which a write accepts only unchanged
+  - links to another block of the same dashboard or form, because the copied blocks get new IDs
+  - reports on a private view, because a new report needs a team view
 - A read may repair a form the way Tape does when it opens it, for example by adding a missing submit button.
 - The whole tree costs the same as a read of one block, whatever its size. See [Limits](/docs/api/resource/block#limits).
 

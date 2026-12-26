@@ -71,14 +71,14 @@ The example requests the 30 most recent daily buckets.
 }`}
 </ContextCodeBlock>
 
-The response has no bucket for 2024-01-16, because nothing ran that day.
+The response has no bucket for 2024-01-16, because the organization had no activity that day.
 
 <a id="ordering--bucketing"></a>
 
 **General behavior**
 
 - Buckets come *newest first* (by bucket start), up to `limit`.
-- Tape returns only buckets with activity. Periods without activity don't appear as empty buckets.
+- Tape returns only buckets with activity. Periods without activity don't appear as empty buckets. Sent emails count as activity, so a bucket can show `0` for actions and runs.
 - Bucket boundaries follow the calendar in UTC. `weekly` uses the ISO week: a week starts on Monday at `00:00` UTC.
 - A personal access token limited to some apps still returns the totals of the whole organization. The report has no per-app breakdown.
 
@@ -124,7 +124,7 @@ Each entry in `usage_reports` describes one time bucket:
 | `to` | `string` | End of the latest reporting interval with activity in the bucket, in UTC (`YYYY-MM-DD HH:mm:ss`). Can be earlier or later than the end of the calendar bucket. | `"2024-01-18 22:47:51"` |
 | `to_utc` | `string` | Same value as `to`, in UTC. | `"2024-01-18 22:47:51"` |
 | `num_consumed_actions` | `integer` | Action credits consumed in the bucket. | `320` |
-| `num_succeeded_runs` | `integer` | Automation runs that finished successfully (status `completed`). | `540` |
+| `num_succeeded_runs` | `integer` | Automation runs that finished successfully (status `completed`). All three run counts include simulation runs and runs of automations deleted later, which [List automation runs](/docs/api/resource/automation-run#list-automation-runs) leaves out. | `540` |
 | `num_failed_runs` | `integer` | Automation runs that finished with a failed status. | `12` |
 | `num_cancelled_runs` | `integer` | Automation runs that finished with a cancelled status. | `3` |
 

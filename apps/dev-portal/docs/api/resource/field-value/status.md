@@ -123,7 +123,7 @@ The example creates the task "Send signed lease to the tenant" in the tasks app 
 - Select an option by its ID or by its label. Tape compares labels case-insensitively and ignores spaces at the start and the end.
 - Find the option IDs in `config.settings.options` of the field, for example with [Retrieve a single app](/docs/api/resource/app#retrieve-a-single-app).
 - Tape also accepts `{ "id": 1 }`, `{ "value": 1 }` and the option object of a record response.
-- If you send several options, Tape keeps the first option that matches.
+- If you send several options, Tape keeps the first option that matches. It skips labels that match no option. If a number that matches no option comes before the first match, the request returns `400`.
 - If two options share a label, select the option by its ID.
 - Every status field is required. Send a status value with every new record.
 

@@ -228,7 +228,7 @@ The response is `201` with the `{ "view": … }` envelope and the full [detail o
 
 **General behavior**
 
-- `null` is *not* accepted for any key on create. Only an update can clear a value, because on create there is nothing to clear.
+- `null` is *not* accepted for any top-level key on create. Only an update can clear a value, because on create there is nothing to clear.
 - An unknown or misspelled key returns `400`.
 
 **Requirements:** `apps:edit`, and share access to the app. Works with a personal access token, an OAuth access token or a user API key.
@@ -259,7 +259,7 @@ Every key is optional. Send only what you want to change.
 **Rename only.** Everything else stays:
 
 ```json title="Request"
-{ "name": "Open tickets — EMEA" }
+{ "name": "Open tickets EMEA" }
 ```
 
 **Replace the filters and clear the sort:**
@@ -346,6 +346,7 @@ The response is `200` with the `{ "view": … }` envelope and `is_default: true`
 
 - You can't remove the default flag from a view. You can only promote a different one.
 - Promoting a view that is already the default changes nothing and returns `200`.
+- A private view can't become the default view. The request returns `400`.
 
 **Requirements:** `apps:edit`, and share access to the app. Works with a personal access token, an OAuth access token or a user API key.
 
@@ -396,7 +397,7 @@ Every filter entry has at least a `field_id`, a `field_type`, a `type` discrimin
 
 Three facts apply to views only:
 
-- **References must resolve.** Tape *stores* view filters, so an operand that names something invalid returns `400` instead of matching nothing. This applies to a `single_relation` or `multi_relation` filter that names a record that doesn't exist (`Record(s) with ID … referenced by filters do not exist.`), and to a user filter (`single_user`, `multi_user`, `created_by`, `last_modified_by`, checklist `assignee`) that names a user outside your organization. Deactivated organization members are still valid operands.
+- **References must resolve.** Tape *stores* view filters, so an operand that names something invalid returns `400` instead of matching nothing. This applies to a `single_relation` or `multi_relation` filter that names a record that doesn't exist (`Record(s) with ID … referenced by filters do not exist.`) or one that you can't see, unless the view already filters by that record, and to a user filter (`single_user`, `multi_user`, `created_by`, `last_modified_by`, checklist `assignee`) that names a user outside your organization. Deactivated organization members are still valid operands.
 - **`include_active_user` ("@me")** resolves to the owner of the credential you authenticate with. A view saved with it changes per viewer, as in the app:
 
   ```json
@@ -436,7 +437,7 @@ Defaults for fields you don't configure, which is what a `GET` reports for them:
 | Layout          | A field with no stored setting is…                                                    |
 | --------------- | ------------------------------------------------------------------------------------- |
 | `table`         | *visible* (`hidden: false`), every field                                            |
-| `list`, `board` | *visible* for the first field of the app (its title field), hidden for all others  |
+| `list`, `board` | *visible* for the title field of the app, hidden for all others  |
 
 Every `field_id` you name must belong to the app of the view, otherwise the response is `400`. You can't set the field order: it follows the field order of the app.
 
@@ -534,8 +535,8 @@ A request body that isn't acceptable returns `400`. Common causes:
 - a `field_id` (in `filters`, `sort_by`, `fields`, `split_by`, or a board `group_by_field_id` or `card_preview_field_id`) that belongs to a different app;
 - a `table` config on a view that is not a `table` view, or a `board` config on a view that is not a `board` view;
 - a board `group_by_field_id` that is not a `status` or `single_category` field, or a `card_preview_field_id` that is not a `single_attachment`, `multi_attachment` or `multi_image` field;
-- a relation filter that names a record that doesn't exist, or a user filter that names a user outside your organization;
-- `null` for any key on create;
+- a relation filter that names a record that doesn't exist or that you can't see, or a user filter that names a user outside your organization;
+- `null` for a top-level key on create;
 - the app already holds the maximum of 2000 views;
 - deleting the current *default* view of the app (`The default view of an app cannot be deleted.`).
 
@@ -564,7 +565,7 @@ To recreate a view on another app, read it and then create it. Views reference a
    - `split_by.field_id` → the target field ID;
    - `board.group_by_field_id` and `board.card_preview_field_id` → the target field IDs;
    - drop `id`, `view_id`, `app_id`, `is_default` and `private`. A `PUT` tolerates them, but `POST` rejects them;
-   - drop every key whose value is `null`, for example `sort_by`, `split_by` or `board` of a table view. `POST` rejects `null` for any key;
+   - drop every top-level key whose value is `null`, for example `sort_by`, `split_by` or `board` of a table view. `POST` rejects `null` there. Keep `null` inside `board`, because `board` needs all its keys;
    - but if `name` is `null`, send a name or `""` instead, because `name` is required on create.
 4. [Create the view](#create-a-view) on the target app: `POST /v1/view/app/{target_app_id}` with `name`, `layout` and the rewritten fields, including `show_progress` and, for a `table` or `board` view, its `table` or `board` config.
 5. If the source view was the default view of its app (`is_default: true`), [promote the new view](#set-the-default-view). You can't set this in the create body.

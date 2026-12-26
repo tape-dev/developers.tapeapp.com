@@ -30,9 +30,9 @@ Upload files with the `multipart/form-data` content type. Every uploaded file ha
 
 **General behavior**
 
-- The `link` URL expires after some hours. After that, you can't download the file through it. Retrieve the record that holds the file again to get a new `link`.
+- The `link` URL expires after some time. After that, you can't download the file through it. Retrieve the record that holds the file again to get a new `link`.
 - Once you attach an uploaded file to a resource, you can retrieve it only through that resource.
-- Tape deletes uploaded files that you don't attach within 24 hours.
+- An upload is only a temporary file. Attach it to a resource soon after the upload.
 - Upload responses have no [thumbnail](#thumbnails) yet, also not for an image. `thumbnail` is missing or `null` there.
 
 ## Upload a file
@@ -158,7 +158,7 @@ Use it when the client that sends the file can't hold your credential, for examp
 
 ```json title="Response"
 {
-  "upload_url": "https://api.tapeapp.com/v1/file/upload/signed?token=eyJhbGciOiJIUzI1NiJ9...",
+  "upload_url": "https://api.tapeapp.com/v1/file/upload/signed?token=9f2c4e7ab1d80356...",
   "expires_at": "2022-01-01T12:00:00.000Z",
   "method": "POST",
   "content_type": "multipart/form-data",
@@ -168,7 +168,7 @@ Use it when the client that sends the file can't hold your credential, for examp
 
 The example leaves out `max_file_size_bytes` and `max_files_per_request`.
 
-Send the file to `upload_url` as `multipart/form-data`, in the form field `form_field_name`. Don't send an `Authorization` header. The response is the same file object as in [Upload a file](#upload-a-file).
+Send the file to `upload_url` as `multipart/form-data`, in the form field `form_field_name`. Don't send an `Authorization` header. The response is the same as in [Upload a file](#upload-a-file). One file returns a file object, more than one returns an array of file objects.
 
 **Key fields**
 
@@ -177,28 +177,14 @@ Send the file to `upload_url` as `multipart/form-data`, in the form field `form_
 - `max_file_size_bytes` and `max_files_per_request`: the upload limits. Read them from the response instead of hard-coding them.
 
 :::caution Can I log or store the URL?
-No. Anyone with the URL can upload one file in your name until it expires. Treat it like a credential.
+No. Until it is used or expires, anyone with the URL can make one upload in your name. Treat it like a credential.
 :::
 
 **Requirements:** `records:edit`. Works with a personal access token, an OAuth access token, a user API key or an automation API key.
 
 ## Thumbnails
 
-Tape tries to create thumbnail images in several sizes for each uploaded file. Use them for profile pictures, file previews and similar places:
-
-- `small`: JPG, 100px wide and 100px high
-- `medium`: JPG, 200px wide and 200px high
-- `large`: JPG in the original width and height of the image
-
-An example thumbnail object:
-
-```json
-{
-  "small": "https://s3.eu-central-1.amazonaws.com/tape-thumbnails/def09e9319ca30e9ab2bc13e061982",
-  "medium": "https://s3.eu-central-1.amazonaws.com/tape-thumbnails/82f3c2669deca95c16d1ad955734e0",
-  "large": "https://s3.eu-central-1.amazonaws.com/tape-thumbnails/f8f105f4daaced0f3f714b5ebb76ae"
-}
-```
+Tape tries to create a thumbnail for each uploaded image. The API returns only its ID, as `thumbnail` in the value of an [image field](/docs/api/resource/field-value/image).
 
 ## Upload limits
 

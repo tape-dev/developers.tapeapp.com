@@ -83,17 +83,17 @@ A relation field has the [common field properties](/docs/api/resource/field/over
 | `config.settings.referenced_apps[].app_id` | `number` | ID of a linked app. Required when you create or change the field. See [Where do I find the app ID?](/docs/api/resource/app#find-app-and-field-ids). | `2` |
 | `config.settings.referenced_apps[].view_id` | `number` | ID of a view of the linked app. Its filters limit the records you can select in Tape. Appears only if the field has a view. | `5` |
 | `config.settings.referenced_apps[].app` (read-only) | `object` | A short preview of the linked app with `app_id`, `icon`, `name`, `slug`, `record_name`, `workspace_id` and `config`. `external_id` and `item_name` repeat `slug` and `record_name` for older integrations. Its `icon` is a plain string from an older icon setting, see [Icon of a record's app](/docs/api/resource/icon#icon-of-a-records-app). | |
-| `config.settings.referenced_apps[].display` | `object` | How Tape shows the linked records of this database app in the field. Missing when the database app uses Tape's defaults. See [Display settings](#display-settings). | `{ "show_labels": true }` |
+| `config.settings.referenced_apps[].display` | `object` | How Classic, the record experience before Tape 2.0, shows the linked records of this database app in the field. In Tape 2.0, set this in the [style of the field block](/docs/api/resource/block#style-keys-of-a-field-block). Missing when the database app uses Tape's defaults. See [Display settings](#display-settings). | `{ "show_labels": true }` |
 
 Find the view IDs with [Retrieve views for an app](/docs/api/resource/app#retrieve-views-for-an-app). Create and change views with the [view endpoints](/docs/api/resource/view) or in Tape.
 
 ### Display settings
 
-`display` describes one linked app. Every property is optional. A property you leave out uses Tape's default.
+`display` describes one linked app. Every property is optional. A property you leave out counts as not set, so send at least `title_first` and `field_ids`.
 
 | Property | Type | Description |
 | :-- | :-- | :-- |
-| `title_first` | `boolean` | Whether Tape shows the primary field of the linked app first, also after the app's primary field changes. Default: `true`. |
+| `title_first` | `boolean` | Whether Tape shows the primary field of the linked app first, also after the app's primary field changes. With `true`, the primary field replaces the first field in `field_ids` if the list doesn't contain it. Without `title_first`, the primary field shows first only if `field_ids` contains it. |
 | `show_labels` | `boolean` | Whether Tape labels each shown value with the name of its field. Default: `false`. |
 | `field_ids` | `array` | IDs of the fields of the linked app that Tape shows for each linked record. |
 | `field_order` | `array` | The order in which Tape shows the fields of the linked app. |
@@ -111,7 +111,7 @@ Use the [create app endpoint](/docs/api/resource/app#create-an-app) to create re
 
 <EndpointBadge method="POST" url="https://api.tapeapp.com/v1/app" />
 
-The example creates an issues app in the workspace with ID `1`. The app gets a `single_relation` field "Belongs to Epic" that links to the "Epics" app with ID `2`. Each linked epic shows the fields with IDs `5` and `6` of the "Epics" app, with their labels. Create a `multi_relation` field the same way.
+The example creates an issues app in the workspace with ID `1`. The app gets a `single_relation` field "Belongs to Epic" that links to the "Epics" app with ID `2`. In Classic, the record experience before Tape 2.0, each linked epic shows the fields with IDs `5` and `6` of the "Epics" app, with their labels. Field `5` is the primary field of that app. Create a `multi_relation` field the same way.
 
 Find the workspace ID with [Retrieve workspaces](/docs/api/resource/workspace#retrieve-workspaces).
 

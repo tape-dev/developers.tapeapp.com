@@ -2,7 +2,7 @@
 id: build-a-client
 title: Build an MCP client for Tape
 sidebar_label: Build an MCP client
-description: What an MCP client needs to connect to Tape — Streamable HTTP and OAuth 2.1 with PKCE — with links to the details.
+description: What an MCP client needs to connect to Tape over Streamable HTTP and OAuth 2.1 with PKCE, with links to the details.
 ---
 
 Use this page to build an MCP client that connects to Tape, or to add Tape support to an existing client.

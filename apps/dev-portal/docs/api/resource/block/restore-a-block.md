@@ -80,6 +80,7 @@ The response is the restored [block object](/docs/api/resource/block#the-block-o
 
 - The block goes back to the **end** of its parent. Its old position isn't kept. In the example, the text block was the first block of the dashboard and comes back as the last one.
 - To put a block back where it was, delete and restore it with the commands of a [batch](/docs/api/resource/block/batch-update-blocks#delete-and-restore-in-place). A batch's `delete` returns the block's `position`, which a batch's `restore` takes.
+- Children that were deleted on their own before the block stay deleted. Restore them after it.
 - A restore is refused while the parent is deleted, or when the restored blocks would break a rule, for example a second block for one field.
 - Column widths aren't restored. When a column comes back, all columns of its list get an equal share.
 - Every block that comes back is checked as if it were set anew. A report among them that ignores record permissions needs the rights to set that.

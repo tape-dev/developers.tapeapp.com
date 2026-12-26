@@ -22,7 +22,7 @@ Tape has no `money`, `duration` or `progress` field type. Use a `number` field. 
 | `last_modified_on` | **Last edited on** | `last_modified_at` | `show_time` (`boolean`): whether Tape shows the time next to the date. `date_format` (`string`): how Tape shows the date. |
 | `last_modified_by` | **Last edited by** | `last_modified_by` | none, the field returns no `settings` |
 
-`date_format` is `"full"`, `"long"`, `"short"`, `"numeric"` or `"relative"`. A field without `date_format` uses Tape's default format and returns no `date_format`. See [Shared setting values](/docs/api/resource/field/overview#shared-setting-values).
+`date_format` is `"full"`, `"long"`, `"short"`, `"numeric"` or `"relative"`. A field without `date_format` uses Tape's default format and returns no `date_format`. A new field without `show_time` gets `true`. See [Shared setting values](/docs/api/resource/field/overview#shared-setting-values).
 
 Create and update these fields with the [create app endpoint](/docs/api/resource/app#create-an-app) and the [update app endpoint](/docs/api/resource/app#update-an-app), like the other field types. They have the [common field properties](/docs/api/resource/field/overview#common-properties).
 

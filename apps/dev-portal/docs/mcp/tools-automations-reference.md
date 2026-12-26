@@ -18,7 +18,7 @@ An automation is a saved program that belongs to one app. It has a trigger, an o
 Every automation route also requires the **Admin** role in the app's workspace. That's a role, not a capability, so no broader token fixes it, and no automation tool reports it as a capability problem:
 
 - `tape-get-automations` returns an empty page and no error. An account that administrates nothing sees exactly what an organization with no automations sees.
-- `tape-get-runs` returns an empty page and no error. This holds with or without filters, and even for an app, workspace or automation in a workspace you belong to but don't administrate.
+- `tape-get-runs` lists only runs in workspaces you administrate, and returns an empty page and no error if you administrate none. When `app_ids`, `workspace_ids` or `automation_ids` names one you don't administrate, it answers "not found".
 - Everything else, including `tape-fetch` with `type: "automation"` or `type: "automation_run"`, answers "not found".
 
 Every timestamp comes twice. The plain one is in your timezone without an offset, and its `_utc` twin is in UTC. Sort and compare on the `_utc` one.
@@ -37,14 +37,14 @@ Lists the automations in workspaces the account administrates, one page at a tim
 
 **Good to know:**
 
-- **An empty list doesn't prove the organization has no automations.** This tool shows only automations in workspaces where the account is an admin. Say "I can't see any", not "there are none".
+- **An empty list doesn't prove the organization has no automations.** This tool shows only automations in workspaces where the account is an admin. A token limited to some content shows only those in the workspaces and apps it covers. Say "I can't see any", not "there are none".
 - **`query` matches the automation's name only.** It finds names that contain the text, ignoring case. An empty `query` is refused. Leave it out to list everything.
 - **There is no app filter.** Filter on `app_id` in the results yourself.
 - **Names are not unique.** When several automations match, show the matches with their app instead of picking one.
 - **Page with `limit` and `cursor`.** Pass `next_cursor` back as received and stop when `has_more` is `false`. `total` is counted on the first page and stays the same while you page.
 - **Each automation comes with its definition.** You get `automation_id`, `app_id`, `workspace_id`, `name`, `paused`, `broken`, `trigger`, `filter`, `actions` and the created and updated timestamps. `description` and `broken_reason` come only when they are set.
 - **Action settings come back in full, including credentials for connected systems.** Treat the results as sensitive.
-- **`trigger`, `filter` and `actions` use Tape's automation grammar.** See [The automation definition](#the-automation-definition). Send them back to `tape-update-automation` unchanged unless you mean to change them.
+- **`trigger`, `filter` and `actions` use Tape's automation grammar.** See [The automation definition](#the-automation-definition). Send them back to `tape-update-automation` unchanged unless you mean to change them. One exception is the `webhook_url` of a `webhook_received` trigger. Remove it, because Tape refuses it on a write.
 
 ## List runs
 
@@ -62,7 +62,7 @@ Lists executions of automations, with what ran, when, and whether it worked. Eve
 
 - **Filter by `automation_ids`, `app_ids`, `workspace_ids` or `status`.** `status` takes `pending`, `running`, `completed`, `failed` and `cancelled`. An empty list is refused, so leave out a filter you don't need.
 - **Filter by time with `created_at_from_utc` and `created_at_to_utc`.** Both take `YYYY-MM-DD HH:mm:ss` in UTC, and the upper bound is inclusive to the second.
-- **An automation ID that doesn't exist matches no runs.** The list comes back empty instead of "not found". Don't use this tool to check whether an automation exists.
+- **Don't use this tool to check whether an automation exists.** Read it with `tape-fetch` and `type: "automation"` instead.
 - **Tape keeps only about 30 days of runs.** No runs is no evidence that an automation never runs or is broken. Read `paused` and `broken` on the automation for that.
 - **Simulation runs from the Tape interface never appear here.**
 - **`type` is `manual`** for a run somebody started by hand, including through `tape-run-automation`, and **`regular`** for one a trigger fired.
@@ -88,7 +88,7 @@ Reads one automation by its `id`, with the same fields as a row of `tape-get-aut
 
 `tape-fetch` with `type: "automation_run"`
 
-Reads one execution, including the log of every step in `logs`. The log has an entry for the trigger, the filter, and each action, with one entry per iteration for actions inside a loop. Use this type for "why did that fail".
+Reads one execution, including the log of every step in `logs`. The log has an entry for the trigger, the filter, and each action that ran, with one entry per iteration for actions inside a loop. An action has no entry when it's deactivated, when the run didn't reach it, or when Tape skipped it because a needed setting is empty. Use this type for "why did that fail".
 
 **Example prompts:**
 
@@ -101,13 +101,13 @@ Reads one execution, including the log of every step in `logs`. The log has an e
 - **Each log entry has a `type` and a `status`.** `type` is `trigger`, `filter`, `action` or `exception`. `status` is `in_progress`, `success`, `failure`, `skipped` or `cancelled`. An entry also carries a `label`, its `messages` with a `level` each, the `action_id`, the `record_id` and when it was logged.
 - **To diagnose a failure, find the log entry whose `status` is `failure` and read its `messages`.** That names the step that broke, which the run's own `error_message` usually doesn't.
 - **The `action_id` on a log entry points at an action in the automation's stored `actions` list.** Action IDs stay stable while you send each action back with its `id`. Tape gives a new ID to an action sent without one. So an `action_id` from an older run may no longer match once an action was dropped or sent back without `id`. Check the entry's `label` as well before you tell somebody which action failed.
-- **A refusal tells you nothing about the run.** Tape gives the same answer for a run that never existed, is past the retention window or was deleted. It answers the same for a run of somebody else, or in a workspace you don't administrate. That way nobody can probe run IDs.
+- **A refusal tells you nothing about the run.** Tape gives the same answer for a run that never existed, is past the retention window or was deleted. It answers the same for a run in another organization, or in a workspace you don't administrate. That way nobody can probe run IDs.
 
 ## Create an automation
 
 `tape-create-automation`
 
-Creates an automation in an app, with a `name` and, optionally, a `description`, `trigger`, `filter` and `actions`. Tape creates it *paused*, and it doesn't run until somebody activates it with `tape-update-automation`. The response is the automation as stored, with its `automation_id`.
+Creates an automation in an app, with a `name` and, optionally, a `description`, `trigger`, `filter` and `actions`. Tape creates it *paused*, and its trigger starts no runs until somebody activates it with `tape-update-automation`. The response is the automation as stored, with its `automation_id`.
 
 **Example prompts:**
 
@@ -172,7 +172,7 @@ This call creates a paused automation that comments on every new project:
 
 `tape-update-automation`
 
-Changes an automation's `name`, `description`, `trigger`, `filter` or `actions`, and activates or pauses it with `is_paused`. Send only what you mean to change. The response is the automation as stored. Check `paused`, and `broken` with `broken_reason`, after a change.
+Changes an automation's `name`, `description`, `trigger`, `filter` or `actions`, and activates or pauses it with `is_paused`. Send only what you mean to change. The response is the automation as stored. Check `paused` after a change. `broken` and `broken_reason` keep the last verdict Tape stored, and a change made with this tool doesn't update them.
 
 **Example prompts:**
 
@@ -183,7 +183,8 @@ Changes an automation's `name`, `description`, `trigger`, `filter` or `actions`,
 **Good to know:**
 
 - **Activating is a real-world event.** `is_paused: false` makes the automation run against live data from that moment. It sends email, calls external systems, and changes or deletes records according to its actions. Show a person what it does before you activate it.
-- **Tape refuses to activate a broken automation.** It can also refuse one that reads `broken: false`, since activation checks the whole definition.
+- **Tape refuses to activate an automation with an invalid definition.** Activation checks the whole definition, not the `broken` flag, so it can refuse one that reads `broken: false`.
+- **An automation that reads `broken: true` stays blocked, even after you correct and activate it here.** Its trigger starts no runs, and `tape-run-automation` refuses it. A person has to change and save it in the Tape app to clear the flag.
 - **`is_paused: true` is the only way to stop an automation.** No tool deletes one.
 - **A change and an activation in one call are two steps.** Tape saves the change first. If the activation is refused, the automation stays changed and paused.
 - **An omitted argument stays as it is.** A call with nothing to change is refused.
@@ -206,12 +207,12 @@ Runs one automation now, with real effects. It's the only tool that runs an auto
 **Good to know:**
 
 - **This runs a program somebody else wrote.** Its effects aren't limited to Tape. Its actions can email people, call external URLs, run custom code, and create, change or delete records. None of that is visible from this tool's arguments. Read the automation first with `tape-fetch` and `type: "automation"`, and say what it does. There is no dry run and no undo.
-- **The automation runs with its owner's rights, not yours.** It can reach apps outside your token's content access. See [Automations run as their owner](/docs/mcp/connect-with-token#automations-run-as-their-owner).
+- **The automation runs with its own access, not yours.** It can reach apps outside your token's content access. See [Automations run with their own access](/docs/mcp/connect-with-token#automations-run-as-their-owner).
 - **Names are not unique.** Ask when you're not sure which automation is meant.
-- **Send the one argument the trigger needs.** Send `record_id` for a trigger about a record (created, updated, deleted, a date arriving, a comment, a call from another automation). The record must be in the automation's app. For `webhook_received`, send either `webhook_payload` or `use_last_received_webhook_payload: true`, never both. For a periodic trigger, send neither.
+- **Send the one argument the trigger needs.** Send `record_id` for a trigger about a record (created, updated, deleted, a date arriving, a comment, a call from another automation, a clicked weblink). The record must be in the automation's app. For `webhook_received`, send either `webhook_payload` or `use_last_received_webhook_payload: true`, never both. For a periodic trigger or an automation without a trigger, send none of them.
 - **`webhook_payload` is the body to run with.** Send it as the JSON object the real sender posts, or the raw body as one string. A property the actions reference but the payload lacks runs as empty, not as an error.
-- **`use_last_received_webhook_payload` replays the last body Tape received, attachments included.** It fails if the automation never received one.
-- **You can still run a paused automation this way.** Pausing stops its trigger. It doesn't disable manual runs.
+- **`use_last_received_webhook_payload` replays the last body Tape received, attachments included.** That can also be a body you sent with `webhook_payload`. If the automation never received one, it still runs, with an empty body.
+- **You can still run a paused automation this way.** Pausing stops its trigger. It doesn't disable manual runs. Tape refuses to run an automation that reads `broken: true`.
 - **Success means "queued", never "it ran" or "it worked".** The response is a message without a run ID. The automation's own filter still applies, so a record that doesn't match produces no run, and this call still succeeds.
 - **Find the result in `tape-get-runs`.** Look for a `manual` run of this automation created after your call. It can take a moment, so don't run it again because it hasn't appeared yet. A failed or timed-out call doesn't prove nothing ran either, so check `tape-get-runs` before you retry.
 - **`automations:run` works without the other automation capabilities.** Finding and reading the automation still needs `automations:read`.
@@ -283,11 +284,12 @@ The three parts of a definition have these shapes.
 ```
 
 - **`config` is `{}` for a trigger without settings.**
-- **Every action needs its `group`,** `action` or `control_flow`, as its catalog entry states.
+- **Every action needs its `type` and its `config`.** Send `config` as `{}` when the action has no settings. You can leave out `group`, because it follows from the `type`.
 - **Actions run in list order.**
 - **A text setting is a list.** It mixes literal strings and variable references.
-- **Send actions you read back unchanged,** with their `group`, `id` and `code`.
+- **Send actions you read back unchanged,** with their `id` and, where they come back, `custom_name`, `deactivate`, `continue_on_error` and `code`. An action sent without its `deactivate: true` is active again.
 - **A property the schema marks `readOnly` is refused on write.** Tape sets it itself, for example the `webhook_url` of a `webhook_received` trigger. Remove it before you send a trigger back.
+- **A condition that reads back with a `subject` but no `operator` can't be sent back.** These are **Has been added** and **Has been deleted** on an attachment or image field, and **Item has been added**, **Item has been deleted** and **Changed item contains** on a checklist. Only the Tape app can set them. Leave out `filter` or `actions` to keep them, or change that part in the Tape app.
 
 ### Triggers
 
@@ -379,7 +381,7 @@ Actions that create, change, delete or comment on records also take `author_id`,
 - **`for_loop`** takes an `iterable` and runs its `action_rows` once per item. `break_condition` ends the loop early, and `continue_condition` skips to the next item. A run log has one entry per iteration for each nested action.
 - **`conditional`** runs its `action_rows` when `condition` holds, and its `else_action_rows` when it doesn't.
 
-Both conditions use the same grammar as the automation's filter, except that an empty group is allowed there and is met by every record.
+`condition`, `break_condition` and `continue_condition` use the same grammar as the automation's filter, except that they can be an empty group. An empty `condition` always holds. An empty `break_condition` or `continue_condition` is ignored.
 
 ### Conditions
 
@@ -394,12 +396,13 @@ A filter is a group with an `operator` of `and` or `or` and a list of `rows`. Ea
 ```
 
 - **Take field IDs and field types from `tape-fetch` with `type: "app"`.**
+- **A condition can also test something other than a field.** Its `subject` then has the `source` `meta` (for example when the record was created), `trigger` (for example a webhook property) or `action` (for example the files an email action is about to attach). A condition written as code has `code` instead of `subject`, `operator` and `value`.
 - **A `value` is tagged by its type.** The tags are `text`, `number`, `ids`, `date`, `boolean` and `entity_type`. A `date` value can be relative, with an `operator`, a `unit` and an `amount`.
 - **Some operators take no `value`.** These are `is_empty`, `is_not_empty`, `has_changed`, `is_completed` and `is_incomplete`. Operators that compare against several values take a list.
-- **`has_changed` needs a previous revision.** The automation must be triggered by a record update, or the condition must follow a `current_record_get_previous_revision` action on the same app.
-- **To run without a filter, send `filter: null`.** An empty top-level group is refused.
+- **`has_changed`, `has_changed_to` and `has_changed_to_any_of` need a previous revision.** The automation must have the `record_updated` trigger. In the condition of an action, a `current_record_get_previous_revision` action must also come before it, and the field must belong to the automation's app.
+- **To run without a filter, leave `filter` out when you create the automation.** On `tape-update-automation`, send `filter: null` to remove it. An empty top-level group is refused. So is an empty group inside another group, in a filter and in the conditions of an action.
 
-This table lists the operators per field type.
+This table lists the operators per field type. `glob_pattern`, `has_changed`, `has_changed_to` and `has_changed_to_any_of` are refused in the conditions of `collect_app_records`, `collect_referenced_records` and `collected_records_collect_referenced_records`, and in the `search_condition` that sets a relation field.
 
 | Field type | Operators |
 | --- | --- |
@@ -422,5 +425,5 @@ This table lists the operators per field type.
 ## Next steps
 
 - [Work with automations](/docs/mcp/tools-automations): what the assistant can do with automations.
-- [Connect with a token](/docs/mcp/connect-with-token#automations-run-as-their-owner): why automations run as their owner.
+- [Connect with a token](/docs/mcp/connect-with-token#automations-run-as-their-owner): why automations run with their own access.
 - [Security best practices](/docs/mcp/security): treat automation capabilities as heavier write capabilities.

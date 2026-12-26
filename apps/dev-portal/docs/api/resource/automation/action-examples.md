@@ -2,7 +2,7 @@
 id: action-examples
 title: Action examples
 sidebar_label: Action examples
-description: Copy-paste config for the most common Tape automation actions — records, email, HTTP, code, control flow, and collections.
+description: Copy-paste config for the most common Tape automation actions, such as records, email, HTTP, code, control flow and collections.
 ---
 
 import MediaFrame from '@site/src/components/media-frame/media-frame.component';
@@ -20,7 +20,7 @@ How to read the examples:
 - Values that pull in live record data are [dynamic values](/docs/api/resource/automation/dynamic-values), an *array* (template or code). Plain settings, such as an `app_id` or a boolean, are scalars. Each example says which is which.
 - All config enum values are *lower-case*, for example `http_call_type: "post"`, `weblink_expiration: "never"`, `exit_type: "success"`, and on `collect_referenced_records` both `ref_collection_defs[].direction` (`outgoing`, `incoming`, `both`) and `match_type` (`all`, `filtered`). Send them as the `config_schema` lists them.
 
-## Create a record — `record_create`
+## Create a record (`record_create`) {#create-a-record--record_create}
 
 Creates a record in a database app. Without `field_assignments`, it creates an *empty* record.
 
@@ -43,7 +43,7 @@ Creates a record in a database app. Without `field_assignments`, it creates an *
 
 <MediaFrame><img src={CreateRecordSettingsPng} alt="Settings of the action that creates a record, with the options Silent, Trigger automations and Trigger webhooks" /></MediaFrame>
 
-## Update the current record — `current_record_update`
+## Update the current record (`current_record_update`) {#update-the-current-record--current_record_update}
 
 Updates the record the run works on, with a list of `field_assignments`.
 
@@ -58,12 +58,12 @@ Updates the record the run works on, with a list of `field_assignments`.
 }
 ```
 
-- `field_assignments` (optional): left out or `[]` is a valid update that *changes no field value* and still logs success. The record's `last_modified_on` and `last_modified_by` still change.
+- `field_assignments` (optional): left out or `[]` is a valid update that *changes no field value* and still logs success. The record's `last_modified_on` and `last_modified_by` stay as they are.
 - A filled assignment is a *typed object per field type*, with lower-case `field_type` and `assignment_type` values (for example `single_text` and `set`) plus any nested match or search conditions in the public [filter tree](/docs/api/resource/automation/reference/filters). `meta/action` describes the items only loosely. [`current_record_update`](/docs/api/resource/automation/reference/actions/current-record-update) shows filled assignments to copy.
 - It targets the *current record*, with no `app_id` (that's `referenced_records_update`) and no `record_collection` (that's `collected_records_update`). It needs a trigger with a record, such as `record_created`. With no trigger, or with `periodic` or `webhook_received`, `validate` reports `action_invalid`. See [Trigger context](/docs/api/resource/automation/reference/actions#trigger-context).
 - `silent`, `trigger_webhooks`, `trigger_other_flows` and `author_id` are optional. `trigger_webhooks` and `trigger_other_flows` are the options **Trigger webhooks** and **Trigger automations** in the editor. Without `author_id`, the automation itself is the author.
 
-## Run code — `custom_code`
+## Run code (`custom_code`) {#run-code--custom_code}
 
 Runs your own code in the automation sandbox. This is the most self-contained action: no referenced entities and no external service.
 
@@ -80,7 +80,7 @@ Runs your own code in the automation sandbox. This is the most self-contained ac
 - `code` (*required*): a *code dynamic value*, an array of literal strings mixed with variable references that pull in record data. Value references aren't allowed here. See [Dynamic values](/docs/api/resource/automation/dynamic-values). Tape also accepts a plain string and turns it into an array.
 - `custom_variable_defs` left out means the script declares no variables for later actions.
 
-## Declare a variable — `custom_variable`
+## Declare a variable (`custom_variable`) {#declare-a-variable--custom_variable}
 
 Computes a value and stores it in a declared variable that later actions can reference.
 
@@ -100,10 +100,10 @@ Computes a value and stores it in a declared variable that later actions can ref
 - [`custom_code`](/docs/api/resource/automation/reference/actions/custom-code) is different: its `code` is a block of statements. Don't use a top-level `return` there either. Tape runs the code of all actions as one script, so a `return` stops every later action.
 
 :::caution Why does my action save but do nothing?
-With an empty or missing `custom_variable_defs`, this action still *validates and saves*. When the automation runs, Tape skips it without a per-action log. The same happens to a `for_loop` without `iterable` and to an `authenticated_http_call` without `authentication_provider_id`.
+With an empty or missing `custom_variable_defs`, this action still *validates and saves*. When the automation runs, Tape skips it, but the run log can still show a `success` step. The same goes for a `for_loop` without `iterable`. Tape also skips an `authenticated_http_call` without `authentication_provider_id`, and the run log shows no step for it.
 :::
 
-## Send an email — `send_email`
+## Send an email (`send_email`) {#send-an-email--send_email}
 
 Sends one email from the automation.
 
@@ -123,7 +123,7 @@ Sends one email from the automation.
 - All three are *template dynamic values* (arrays). The HTML body comes back unchanged.
 - Without `smtp_account_id`, Tape uses the organization's *default* SMTP account. Set an ID only if you need a specific account. [`send_email`](/docs/api/resource/automation/reference/actions/send-email) shows where to find it.
 
-## Make an HTTP request — `http_call`
+## Make an HTTP request (`http_call`) {#make-an-http-request--http_call}
 
 Sends an HTTP request from the automation sandbox.
 
@@ -142,7 +142,7 @@ Sends an HTTP request from the automation sandbox.
 - `http_call_url` (*required*): a *template dynamic value* (array), so you can put record data into the URL.
 - Requests leave from Tape's worker IP addresses and are subject to network restrictions. See [Troubleshooting › IP addresses](https://help.tapeapp.com/en/articles/18448976-automation-ip-addresses). Tape refuses private and internal hosts.
 
-## Branch on a condition — `conditional`
+## Branch on a condition (`conditional`) {#branch-on-a-condition--conditional}
 
 A control-flow action. It runs its nested `action_rows` (the then-branch) only when `condition` is true.
 
@@ -173,7 +173,7 @@ A control-flow action. It runs its nested `action_rows` (the then-branch) only w
 - `condition` is a filter group. The row above is a *script condition*, with `code` instead of `subject`, `operator` and `value`.
 - `action_rows` is the then-branch, with full nested action nodes. Add `else_action_rows` inside `config` for an else-branch. Leave it out to switch the else-branch off.
 
-## Loop over items — `for_loop`
+## Loop over items (`for_loop`) {#loop-over-items--for_loop}
 
 A control-flow action. It runs its nested `action_rows` (the loop body) once for each item of an iterable.
 
@@ -203,7 +203,7 @@ A control-flow action. It runs its nested `action_rows` (the loop body) once for
 - The loop lives *inside `config`*: `iterable` (what to loop over), `action_rows` (the body), and the optional `break_condition` and `continue_condition`.
 - The [`iterable`](/docs/api/resource/automation/reference/actions/for-loop) is a `record_collection` from an earlier `collect_*` action, a multi-value field or a custom variable. Without an iterable, the loop body doesn't run. [The collection pattern](#collect-and-update-a-collection--collect_app_records--collected_records_update) shows how to create and reference a collection. On its own, the example doesn't validate (`action_variable_missing`): put a `collect_app_records` action before it.
 
-## Collect and update a collection — `collect_app_records` → `collected_records_update`
+## Collect and update a collection (`collect_app_records`, then `collected_records_update`) {#collect-and-update-a-collection--collect_app_records--collected_records_update}
 
 The collection pattern: a *collect* action earlier in the list creates a `record_collection`, and a later action references it. Order matters. The action that creates the collection comes first.
 
@@ -234,7 +234,7 @@ The collection pattern: a *collect* action earlier in the list creates a `record
 }
 ```
 
-- `record_collection` is an *object reference*, never a string. Tape resolves it by `action_type` and `app_id` to the nearest earlier action that creates such a collection. It doesn't name the `id` of the collect action.
+- `record_collection` is an *object reference*, never a string. Tape finds the collection by `action_type` and `app_id`. It doesn't name the `id` of the collect action. Each database app has one collection per run. A second `collect_app_records` or `collect_app_view_records` for the same database app adds its records to that collection. To start over, put a `clear_record_collection` action before the second collect.
 - Every action that uses a collection takes the same reference shape: `filter_record_collection`, `sort_record_collection`, `collected_records_comment_create`, the `iterable` of a `for_loop`, and so on.
 
 ## Next steps

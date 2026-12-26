@@ -28,7 +28,7 @@ export TAPE_TOKEN=tape_pat_0a1b2c3d...
 1. You create a webhook with a URL and an event `type`. It starts as `inactive`.
 2. Tape sends `hook.verify` with a `code` to your URL right away.
 3. Your handler sends the code back to Tape. The webhook becomes `active`.
-4. From then on, Tape sends one POST request per event to your URL.
+4. From then on, Tape sends one POST request per event to your URL. Several quick changes to the same record can arrive as one `record.update` event.
 
 Every event carries IDs only, for example `record_id` and `revision_id`. Read the record with your token to get its values.
 
@@ -55,12 +55,16 @@ app.post('/tape-webhook', async (req, res) => {
   const { type, hook_id, code, record_id } = req.body;
 
   if (type === 'hook.verify') {
-    await fetch(`${TAPE_API}/v1/hook/${hook_id}/verify/validate`, {
+    const verification = await fetch(`${TAPE_API}/v1/hook/${hook_id}/verify/validate`, {
       method: 'POST',
       headers,
       body: JSON.stringify({ code }),
     });
-    console.log(`Webhook ${hook_id} verified`);
+    console.log(
+      verification.ok
+        ? `Webhook ${hook_id} verified`
+        : `Verification failed: ${verification.status} ${await verification.text()}`
+    );
     return;
   }
 
@@ -187,13 +191,13 @@ await fetch(`${TAPE_API}/v1/record/${record_id}?hook=false&silent=true`, {
 
 Respond to every webhook request with a `2xx` status code within 5 seconds:
 
-- After more than 50 failed requests in a row, the webhook becomes inactive. Request the verification again to activate it.
+- After 100 failed requests in a row, the webhook becomes inactive. Request the verification again to activate it.
 - Tape retries a request briefly after a timeout, a network error, a `429` or a `5xx` response. Other status codes fail at once.
 - Tape doesn't follow redirects. Use the final URL, including `https`.
 - Send an empty body or a short one, such as `OK`. A long body, such as an HTML page, counts as a failed request.
 - The same event can arrive more than once. Use `record_id` and `revision_id` to skip events you already handled.
 
-Tape sends at most 100 webhook requests per minute per app.
+When many events happen at the same time, webhook requests can arrive with a short delay.
 
 ## Next steps
 

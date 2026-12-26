@@ -32,16 +32,16 @@ Pick your client below, follow its steps, then [check the result](#verify-the-co
 Use this in claude.ai, Claude Desktop and the Claude mobile apps. They share your connectors. Client documentation is in [Custom connectors using remote MCP](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp).
 
 1. In Claude, open **Customize** → **Connectors**, select **+ Add**, then **Add custom connector**.
-2. Name it `Tape`, enter `https://mcp.tapeapp.com/mcp` as the URL, and select **Continue**.
-3. Review the authentication settings Claude detected. Keep the recommended sign-in options and leave **Request headers** empty. Select **Continue**, then **Add**.
+2. Enter `https://mcp.tapeapp.com/mcp` as the URL and select **Continue**.
+3. Check the name, for example `Tape`. Under **Sign-in method**, keep **OAuth** and the options Claude detected. Select **Add**.
 4. Select **Connect**, and approve the connection in Tape.
 
-On Claude's Team and Enterprise plans, members can't add a custom connector themselves. An owner adds Tape for the whole organization under **Organization settings** → **Connectors**. They select **Add**, then **Custom** → **Web**, and enter the same name and URL. Members then select **Connect** under **Customize** → **Connectors** and sign in with their own Tape account.
+On Claude's Team and Enterprise plans, members can't add a custom connector themselves. An owner adds Tape for the whole organization under **Organization settings** → **Connectors**. They select **Add**, then **Custom** → **Web**, and enter the same URL. Members then select **Connect** under **Customize** → **Connectors** and sign in with their own Tape account.
 
 To change a connector's settings later, remove it and add it again.
 
 :::note Using Claude Desktop with a third-party model provider?
-On these deployments, members can't add connectors themselves. The deployment's admin adds Tape as a managed MCP server with OAuth turned on ([extensions and MCP servers](https://claude.com/docs/third-party/claude-desktop/extensions)). Each member then connects it and approves the connection in Tape. If Claude refuses the sign-in on the way back, the admin adds `tapeapp.com` to that server's `oauth.additionalRedirectReferrerHosts`.
+On these deployments, members can't add connectors themselves. The deployment's admin adds Tape as a managed MCP server with OAuth turned on ([sign-in for managed MCP servers](https://claude.com/docs/third-party/claude-desktop/mcp-sign-in)). Each member then connects it and approves the connection in Tape. If Claude refuses the sign-in on the way back, the admin adds `tapeapp.com` to that server's `oauth.additionalRedirectReferrerHosts`.
 :::
 
 ## Claude Code {#claude-code}
@@ -74,9 +74,9 @@ Client documentation is in [Add a custom MCP server](https://developers.openai.c
 
 Your ChatGPT workspace permissions and security settings decide whether you can add and use custom MCP servers.
 
-## Cursor
+## Cursor (now Grok Build) {#cursor}
 
-Client documentation is in [Cursor MCP](https://cursor.com/docs/mcp).
+Cursor is now called Grok Build. The file `.cursor/mcp.json` works in both, and the card in Tape is still named **Cursor**. Client documentation is in [Grok Build MCP](https://docs.grok.com/build/agents-window/mcp).
 
 1. Create `.cursor/mcp.json` in your project with the content below. To use Tape in every project, create `~/.cursor/mcp.json` instead.
 
@@ -90,7 +90,7 @@ Client documentation is in [Cursor MCP](https://cursor.com/docs/mcp).
    }
    ```
 
-2. Save the file and restart Cursor.
+2. Save the file and restart Cursor or Grok Build.
 3. Open **Customize** in the sidebar, find Tape, follow the sign-in prompt, and approve the connection in Tape.
 
 ## VS Code (GitHub Copilot) {#vs-code-github-copilot}
@@ -200,7 +200,7 @@ Any client that supports *remote MCP servers with OAuth* can connect. Add a Stre
 
 Tape has no SSE endpoint. Wherever a client offers a transport, choose Streamable HTTP or plain "HTTP".
 
-Tape shows the same setup in its settings. Open **Settings** (select your organization name) or **Preferences** (select your profile picture), then select **Features** → **Tape MCP**. The page has three tabs, **Discover MCP clients**, **Connected** and **Manage**.
+Tape shows the same setup in its settings. Open **Settings** (select your organization name) or **Preferences** (select your profile picture), then select **Features** → **Tape MCP**. The page opens on **Discover MCP clients**. **Connected** appears once you've connected a client, and owners and admins also see **Manage**.
 
 - **Add an MCP client** opens the **Connect an MCP client** dialog. It shows the **MCP server URL** and a **JSON configuration** for the connection type you choose.
 - **Streamable HTTP** is the recommended connection type. **STDIO (via mcp-remote)** is for clients that don't support remote HTTP connections.
@@ -267,7 +267,7 @@ The connection acts *as you*. It reaches only what you can reach in Tape, and ev
 
 Each client and each device gets its own connection, so connecting a second laptop doesn't disconnect the first. You can hold up to 10 connections to the same client. An eleventh ends the oldest.
 
-**What else ends a connection.** Tape ends your connections when you become a guest in the organization, or when your account is deactivated. Becoming a member again, or being reactivated, doesn't bring them back. Sign in again from the client. Changing your password ends none of them.
+**What else ends a connection.** Tape ends your connections when you become a guest in the organization, or when your account is deactivated. When you go from owner or admin to member, Tape ends your connections to clients restricted to owners and admins. Getting your role back, or being reactivated, doesn't restore them. Sign in again from the client. Changing your password ends none of them.
 
 ## Manage your connections
 
@@ -283,10 +283,10 @@ To disconnect a client on every device, select **Manage** on its row, then **Rem
 
 ### For organization admins
 
-Owners and admins manage clients for the whole organization under **Tape MCP** → **Manage**. Other members who open this tab see **Organization owners and admins only**. The tab has three cards:
+Owners and admins manage clients for the whole organization under **Tape MCP** → **Manage**. Other members don't see this tab. On it you find:
 
-- **All MCP clients** lists every client that is connected to or approved for your organization. The **Access** column shows how many members connected a client, or **Restricted** or **Not connected**.
-- **Approved MCP clients** lists the clients members may connect when only approved clients are allowed.
+- **All MCP clients** lists every client that is connected to or approved for your organization. The **Access** column shows how many members connected a client, or **Not connected**. For a client limited to owners and admins, **Restricted** stands in front of it.
+- **Approved MCP clients** lists the clients members may connect. It appears only while **Approved MCP clients only** is chosen.
 - **Disconnect all connections to Tape MCP** disconnects everyone at once with **Disconnect all users**. Everyone then signs in again to reconnect.
 
 **Which clients members can connect** offers **All MCP clients** or **Approved MCP clients only**.
@@ -301,11 +301,10 @@ Owners and admins manage clients for the whole organization under **Tape MCP** �
 
 **In the ⋯ menu of a client's row:**
 
-- **View details** opens the client's details.
 - **Access** → **Owners and admins** takes a client away from members. The table then shows it as **Restricted**. Members' connections to it end immediately, and setting **Access** back to **Everyone** doesn't restore them.
 - **View members** shows who connected a client, and lets you disconnect one of them.
 - **Disconnect all members** disconnects everyone from one client, owners and admins included.
-- **Remove MCP client** removes the client from the approved clients and disconnects everyone from it.
+- **Remove MCP client** removes the client from the approved clients and disconnects everyone from it. It's only in the **Approved MCP clients** list.
 
 These controls apply to signed-in clients. They don't cover [personal access tokens](/docs/mcp/connect-with-token), so a member can still connect a client with a token.
 
@@ -322,7 +321,7 @@ Tape removes a self-registered client if no one connects it within 25 hours. Rem
 Complete a sign-in soon after you start it, in the browser where the sign-in page first opened. The page also shows this message when the request was already answered. That happens after you went back in the browser, or opened its address in another browser. Start the connection again from your client and complete it in one browser.
 
 **The sign-in page doesn't let you continue.**
-It names the reason. Guests can't connect clients, your organization allows only approved clients, or it limits this client to owners and admins. Ask an owner or admin of your organization.
+It names the reason. Guests can't connect clients, your organization allows only approved clients, or it limits this client to owners and admins. Ask an owner or admin of your organization. If the page says that the connection belongs to another organization, switch to an account of that organization.
 
 **The sign-in page says the connection couldn't be completed, with reason `AUTHORIZE_SCOPE_UNKNOWN`.**
 A scope is misspelled or contains an invisible character. This happens when you type scopes by hand, as in Gemini Enterprise. Recreate the connector with the one-line list under [Gemini Enterprise](#gemini-enterprise).
@@ -349,13 +348,13 @@ The URL probably lacks the `/mcp` path (`https://mcp.tapeapp.com/` answers `404`
 A proxy or gateway in front of Tape changed the `Host` header. Configure it to forward `Host: mcp.tapeapp.com`.
 
 **A tool fails with a permission error that names no capability.**
-Then the connection's capabilities aren't the cause. Your own access applies, and a connection never grants access you don't have. The error names the reason, for example `record_no_permission`, `app_no_permission` or `workspace_invalid_permission`, or the role that's missing. Some actions require a role. Creating a workspace requires an organization role that permits it, and changing a workspace requires the **Admin** role in the workspace.
+Then the connection's capabilities aren't the cause. Your own access applies, and a connection never grants access you don't have. The error says that your access to the record or app isn't enough, or names the role you need. Some actions require a role. Creating a workspace requires an organization role that permits it, and changing a workspace requires the **Admin** role in the workspace.
 
 **Reading a workspace returns no apps.**
 Reading a workspace also returns its apps, which need `apps:read` on top of `workspaces:read`. Without it, you get the workspace back with `apps: null` and a reason, not an error. That `null` means Tape *didn't read the apps at all*, unlike `[]` (none you can see). Never report such a workspace as empty.
 
 **A tool answers "not found" for something you know exists.**
-Check the ID and the `type` you sent. With a token, also check its [content access](/docs/mcp/connect-with-token#troubleshooting-a-token-connection). Every automation route requires the **Admin** role in the app's workspace. Without it, reading or changing one automation or run answers "not found". So does `tape-get-runs` filtered by a workspace or app. The listings return an empty page instead. A record, app or workspace you can't reach may also be refused with a permission error such as `record_no_permission`.
+Check the ID and the `type` you sent. With a token, also check its [content access](/docs/mcp/connect-with-token#troubleshooting-a-token-connection). Every automation route requires the **Admin** role in the app's workspace. Without it, reading or changing one automation or run answers "not found". So does `tape-get-runs` filtered by a workspace, app or automation. The listings return an empty page instead. A record or app you can't reach may also be refused with a permission error. For a workspace, the error names the role or membership you need.
 
 **Tools fail with "Tape API rate limit exceeded".**
 Through MCP, a limited call is a tool error, not an HTTP `429`. It says how many seconds to wait. Wait that long, then retry. All your connections and tokens share one per-user Developer API budget. A busy assistant competes with your other integrations that use your tokens. Using Tape in the browser doesn't count against it. See [Rate limits](/docs/mcp/rate-limits).

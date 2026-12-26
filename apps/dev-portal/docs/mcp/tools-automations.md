@@ -26,9 +26,9 @@ Read automations and their run history, create and change them, and run one from
 
 - Every automation tool needs the **Admin** role in the app's workspace, plus its own capability.
 - An automation belongs to one database app. Dashboards and forms hold no automations.
-- A new automation is paused. It only acts on live data after someone activates it.
+- A new automation is paused. Its trigger starts no runs until someone activates it, but `tape-run-automation` can already run it with real effects.
 - No tool deletes an automation. Pausing is the way to stop one.
-- Running an automation starts a program somebody wrote. Its actions can send email, call other systems and change or delete records, with the rights of the automation's owner. The assistant reads the automation first and tells you what it does.
+- Running an automation starts a program somebody wrote. Its actions can send email, call other systems and change or delete records, with the automation's own access, not yours. The assistant reads the automation first and tells you what it does.
 
 ## Technical reference
 

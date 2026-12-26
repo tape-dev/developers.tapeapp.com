@@ -57,8 +57,8 @@ Tape ignores other parameters, such as `nonce`.
 
 Tape asks the user to sign in if needed. The **Connect with Tape** consent screen then shows the organization to connect under **Select organization**, and:
 
-- Your app's name. For a [developer connection](/docs/api/oauth/clients#developer-connection), the connection's name with the badge **Unverified**. For a [self-registered](/docs/api/oauth/clients#register-a-client-yourself) client, it shows the client ID URL or the redirect host instead. A client Tape can't tie to a website carries the badge **Unverified**: one with a custom URL scheme shows that scheme, one that returns to a loopback address shows its `software_id` or the `client_name` it registered with, in lowercase. For a self-registered client, the screen reads **Connect with Tape MCP**.
-- What your app can do, one line per scope you requested.
+- Your app's name. For a [developer connection](/docs/api/oauth/clients#developer-connection), the connection's name with the badge **Unverified**. For a [self-registered](/docs/api/oauth/clients#register-a-client-yourself) client, it shows the client ID URL or the redirect host instead, or the app's name if Tape recognizes it. A client Tape can't tie to a website carries the badge **Unverified**: one with a custom URL scheme shows that scheme, one that returns to a loopback address shows its `software_id` or the `client_name` it registered with, in lowercase. For a self-registered client, the screen reads **Connect with Tape MCP**.
+- What your app can do. Two general lines say that the app respects the user's permissions and acts on the user's behalf. One line per requested scope follows. For an MCP client that requests exactly the scopes the Tape MCP Server advertises, the screen shows a short fixed summary instead.
 
 <MediaFrame caption="A client Tape can't tie to a website carries the badge Unverified."><img src={ConsentUnverifiedPng} alt="Connect with Tape MCP consent screen for a self-registered client: the line Grant acme sales sync access to Tape with the badge Unverified, Select organization, the scopes, Continue and Cancel" /></MediaFrame>
 
@@ -66,8 +66,8 @@ The user approves *all* the requested scopes with **Continue**, or declines with
 
 :::info Why can't some users approve?
 - **Organization guests** can't connect apps.
-- **An organization can restrict apps.** Owners and admins can allow only approved apps for new connections, or limit an app to owners and admins. The consent screen tells a blocked member why, and the member can ask an admin.
-- **A developer connection serves one organization.** Only members of the organization that created it can connect it. Under **Approved only**, an owner or admin connects it once first.
+- **An organization can restrict apps.** On the Premium and Enterprise plans, owners and admins can allow only approved apps for new connections. On every plan, they can limit an app to owners and admins. The consent screen tells a blocked member why, and the member can ask an admin.
+- **A developer connection serves one organization.** Only members of the organization that created it can connect it. Under **Approved only**, an owner or admin connects it once first, unless it was already in use when the policy was turned on.
 :::
 
 ## Step 4: Handle the callback {#4-handle-the-callback}
@@ -277,7 +277,7 @@ The reason IDs you are most likely to meet:
 | `TOKEN_CODE_REDEMPTION_REFUSED`                               | The user can no longer connect your app: deactivated, a guest, or blocked by the organization's app settings.                         |
 | `TOKEN_REFRESH_TOKEN_UNKNOWN`                                 | Not a refresh token of this client.                                                                                                   |
 | `TOKEN_REFRESH_GRANT_INACTIVE`                                | The connection was disconnected or expired, or the organization now blocks your app. Start a new authorization.                       |
-| `TOKEN_REFRESH_SCOPE_INVALID`                                 | The refresh asked for a scope the connection doesn't hold. Nothing was used up.                                                       |
+| `TOKEN_REFRESH_SCOPE_INVALID`                                 | The refresh asked for a scope the connection doesn't hold, or none of the scopes it would return is among the developer connection's capabilities anymore. Nothing was used up.                                                       |
 | `TOKEN_REFRESH_REPLAYED`                                      | A public client re-sent a used refresh token too late or too often. Tape disconnected the connection.                                 |
 
 ### At the developer API {#at-the-developer-api}

@@ -56,7 +56,7 @@ Each value of a [relation field](/docs/api/resource/field/relation) is a short p
 | `field_type` | `string` | `"single_relation"` or `"multi_relation"`. | `"single_relation"` |
 | `values[].value.record_id` | `number` | ID of the related record. | `100` |
 | `values[].value.app_id` | `number` | ID of the app of the related record. | `2` |
-| `values[].value.title` | `string` | Title of the related record. | `"Tenant portal relaunch"` |
+| `values[].value.title` | `string` | Title of the related record. May be missing. | `"Tenant portal relaunch"` |
 | `values[].value.created_on` | `string` | When the related record was created, in your timezone. | `"2026-03-02 09:15:00"` |
 | `values[].value.created_on_utc` | `string` | When the related record was created, in UTC. | `"2026-03-02 08:15:00"` |
 | `values[].value.app` | `object` | A short preview of the app of the related record, like in `referenced_apps` of the relation field. | |
@@ -184,6 +184,8 @@ The example creates the issue "Fix login timeout on the tenant portal" in the is
 **Errors**
 
 - A related record Tape can't link returns `400` if you add the query parameter `reject_unreferencable_relation_targets=true`. Tape then writes no values.
+- When you create a record, the same record ID twice in a `multi_relation` field returns `400`. An update links the record once.
+- A value that isn't a record ID returns `400` with `validation` and the message `Invalid input for relation field with ID …`.
 
 See [Errors](/docs/api/errors) for all error codes.
 
@@ -366,7 +368,7 @@ The example moves the issue with ID `1` to the epic with ID `101` and keeps only
 - The new records replace the old ones. To add a record to a `multi_relation` field, send the existing record IDs together with the new one.
 - To clear the field, send `null` or an empty array `[]`.
 - Tape doesn't stop you from clearing a required relation field through the API. Send a value instead.
-- Tape drops related records it can't link, like on record creation. See [Update a record](/docs/api/resource/record#update-a-record).
+- Tape drops related records it can't link, like on record creation. If it can link none of them, the update clears the field. To get a `400` instead, add the query parameter `reject_unreferencable_relation_targets=true`. See [Update a record](/docs/api/resource/record#update-a-record).
 - Fields that aren't in the request keep their values.
 
 ```json title="Request: clear the field"

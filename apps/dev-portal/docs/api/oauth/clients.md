@@ -16,7 +16,7 @@ There are four ways to get a client ID:
 | -------------------------------------------------------------------------- | ------------------------------------------------------------------- | ------------------------ | -------------------------------------- |
 | [Developer connection](#developer-connection)                              | An app you build that members of your organization connect          | Yes, shown once          | The connection's name, with the badge **Unverified** |
 | [Client ID metadata document](#client-id-metadata-document)                | MCP clients and AI platforms                                        | None, public client      | Its client ID URL, or its name if Tape recognizes it                   |
-| [Dynamic client registration](#dynamic-client-registration)                | MCP clients that support it                                         | None, public client      | Its redirect host, or the badge **Unverified** |
+| [Dynamic client registration](#dynamic-client-registration)                | MCP clients that support it                                         | None, public client      | Its redirect host, its name if Tape recognizes it, or the badge **Unverified** |
 | [Registered by Tape](#a-client-registered-by-tape)                         | Integrations and partner products that users of several organizations connect | Optional       | Your app's name                                                        |
 
 Do you only call the API from your own code? You need no client at all. Use a [personal access token](/docs/api/personal-access-tokens).
@@ -53,7 +53,7 @@ Copy it before you leave or reload the connection's page. Store it in your backe
 - **Only your organization can connect it.** Members of the organization it was created in can connect it. A user of another organization sees a message on the consent screen asking them to switch to an account of that organization.
 - **The capabilities are a ceiling.** Each member's own Tape permissions still apply on top. See [Capabilities of a developer connection](#capabilities-of-a-developer-connection).
 - **On the consent screen,** Tape shows the connection's name with the badge **Unverified**. Every member approves it themselves.
-- **Approved only.** With this policy, members can connect the developer connection after an organization owner or admin has connected it once. Owners and admins set this policy under **Connections** in the settings window.
+- **Approved only.** With this policy, members can connect the developer connection after an organization owner or admin has connected it once. A developer connection that someone already uses when the policy is turned on is approved automatically. Owners and admins set this policy under **Connections** in the settings window. It requires the Premium or Enterprise plan.
 - **Its connections expire** like those of every client except a confidential one that Tape registered. See [How it works](/docs/api/oauth/overview#how-it-works). As a confidential client, it keeps the refresh token from the code exchange for the whole connection.
 - **It belongs to the organization.** Members see and manage the developer connections they created. Organization owners and admins see and manage every one. A developer connection keeps working when its creator leaves the organization.
 - **Each person can have a limited number of active developer connections.** When you reach it, Tape shows `The connection couldn’t be created.` Delete a connection you no longer need.
@@ -204,13 +204,14 @@ The request fails with `invalid_client_metadata` when:
 
 - `grant_types` is present without `authorization_code`,
 - `response_types` is anything other than `["code"]`,
-- the redirect URIs exceed the limits above.
+- the redirect URIs exceed the limits above,
+- the body isn't a JSON object, or a member has the wrong type, such as `redirect_uris` as a string.
 
 #### General behavior
 
 - **Registration is idempotent for 24 hours.** Posting identical metadata again returns the same client ID. Every installation that registers with the same metadata shares one client ID, so treat it as public.
 - **Unused registrations expire.** Tape deletes a client that no user connected within 25 hours of registering, and eventually one whose connections have all ended. When the authorization endpoint then refuses your client ID with `AUTHORIZE_CLIENT_INVALID`, register again. A browser sees an error page, and a request that sends `Accept: application/json` gets a `400` with an `invalid_client` body.
-- **On the consent screen,** a client whose redirect URIs are all `https` on one host appears under that host. Any other self-registered client, one that returns to a loopback address or a custom URL scheme, carries the badge **Unverified**.
+- **On the consent screen,** a client whose redirect URIs are all `https` on one host appears under that host, or under its own name if Tape recognizes it. Any other self-registered client, one that returns to a loopback address or a custom URL scheme, carries the badge **Unverified**.
 
 ## Where Tape may redirect {#redirect-uris}
 

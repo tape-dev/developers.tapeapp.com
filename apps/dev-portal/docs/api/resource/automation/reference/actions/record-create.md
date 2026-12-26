@@ -65,8 +65,8 @@ Each entry of `field_assignments` sets one field of the new record. There are 20
 
 - `field_type` (*required*): the type of the target field, for example `single_text` or `single_category`. It selects the shape of the entry.
 - `variable_def` (*required*): a field [reference](/docs/api/resource/automation/dynamic-values) to the target field, with `source: "field"`, `field_id` and `field_type`.
-- `assignment_type`: how Tape produces the value. The modes depend on the field type. A `single_text` entry takes `set`, `unset` or `set_code`.
-- A value member that fits the mode: `field_value` for `set` on a text field, `field_category_option_id` for `set` on a category field, `code` for `set_code`. `unset` carries no value.
+- `assignment_type`: how Tape produces the value. The modes depend on the field type. A `single_text` entry takes `set` or `set_code`. A new record has no value to clear, so `unset` fails validation with `field_assignment_type_invalid`.
+- A value member that fits the mode: `field_value` for `set` on a text field, `field_category_option_id` for `set` on a `single_category` field, `field_category_option_ids` with a list for `set` on a `multi_category` field, `code` for `set_code`.
 - `id`: stable ID of the entry. Tape creates one when you leave it out and returns it on read.
 
 [`meta/action`](/docs/api/resource/automation/discovery) describes the populated shape only loosely. Copy the shapes from the example above and check the live `config_schema` before you send filled assignments.
@@ -83,8 +83,8 @@ A later action reads the new record with a `created_record` reference. With `"pr
 
 - No key is required by the schema. Send `app_id` anyway. Without it, the action saves but creates no record.
 - An `app_id` of a deleted app gives the [broken reason](/docs/api/resource/automation/reference/errors#broken-reason-codes) `action_app_missing`. An `app_id` that never existed makes `validate` and activate return `404`.
-- Tape refuses an entry with `400` when its mode needs a value that the entry doesn't send. For example, `set` without `field_value` on a text field.
-- Without `author_id`, the automation itself is the author. A user ID that Tape can't find gives the broken reason `action_user_missing`.
+- Send the value that the mode of an entry needs. Without it, a `single_text` entry returns `400`, for example `set` without `field_value`. Tape doesn't check every field type, so another entry can save without an error and write no value.
+- Without `author_id`, the automation itself is the author. A user ID that Tape can't find gives the broken reason `action_user_missing`. The author also needs permission to create records in the app. Otherwise, the action fails when the automation runs.
 - Tape returns `silent` on every read. It's `false` when you left it out.
 - Keep `trigger_other_flows` at `false` to avoid a loop when the automation triggers on the same database app.
 
@@ -93,6 +93,7 @@ A later action reads the new record with a `created_record` reference. With `"pr
 - To add or change this action through the API, your token needs the `automations:edit` capability. See [Capabilities](/docs/api/capabilities).
 - You must administer the workspace that the automation's database app belongs to.
 - The target database app must exist in your organization.
+- To create a record in another organization, use [`http_call`](/docs/api/resource/automation/reference/actions/http-call) with [Create a record](/docs/api/resource/record#create-a-record) and a personal access token of a user in that organization.
 
 <a id="see-also"></a>
 

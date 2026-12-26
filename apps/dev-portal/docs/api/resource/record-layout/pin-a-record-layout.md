@@ -2,7 +2,7 @@
 id: pin-a-record-layout
 title: Pin a record layout
 sidebar_label: Pin a record layout
-description: "Offer a layout to every member when a record of its app opens."
+description: "Offer a layout to every member and guest when a record of its app opens."
 ---
 
 import EndpointBadge from '@site/src/components/endpoint-badge/endpoint-badge.component'
@@ -11,7 +11,7 @@ import TabItem from '@theme/TabItem';
 import ContextCodeBlock from '@site/src/components/context-code-block/context-code-block.component';
 import Link from '@docusaurus/Link';
 
-Use this endpoint to pin a record layout. Every member is offered a pinned layout in the layout switcher of a record of its app.
+Use this endpoint to pin a record layout. Every member and every guest of the organization is offered a pinned layout in the layout switcher of a record of its app.
 
 <EndpointBadge method="POST" url="https://api.tapeapp.com/v1/record-layout/{record_layout_id}/pin" />
 

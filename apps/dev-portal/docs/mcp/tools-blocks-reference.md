@@ -470,7 +470,7 @@ A report is a number, a chart or a list computed over a database app. Reports si
 - **`app_id`** is the database app the report reads. **`view_id`** narrows it to a team view of that app. A private view is refused. Without a view, the report reads every record of the database app the viewer may see.
 - **Each viewer's report counts only the records that person may see.** So two people can see different numbers in the same report. A report that ignores record permissions is set in the Tape app or through the [API](/docs/api/resource/block/batch-update-blocks), never with these tools.
 - **A report shows grouped aggregates of an app's records,** a `list` report too. It shows no single record. No block embeds a view's records.
-- **A `count` report without `field_id` reads the app's primary field.** Every other aggregation needs a `field_id`, and so does every chart and list.
+- **A `count` report without `field_id` reads the app's primary field.** That holds for a chart or a list too. Every other aggregation needs a `field_id`.
 - **A chart or a list needs `group_by_field_id`.** It's the field the records are grouped by.
 - **Settings you leave out take what the Tape app gives a new report.** That includes a medium title and the default height of the report's type. A report grouped by a field orders its groups as the Tape app does for that field's type, unless you send `group_sorting`.
 - **Reports can only use database apps of your organization that you can see.**
@@ -642,7 +642,7 @@ Send `record_layout_id` and `make_default: true`, nothing else. This changes how
 | `activity` | Boolean. Whether the record shows its activity. | `true` |
 | `references_display` | `always_shown`, `shown_after_creation`, `off`. When the section listing the records that point at this one is shown. | `shown_after_creation` |
 | `templates` | Boolean. Whether creating a record with this layout offers the database's record templates. | `true` |
-| `floating_table_of_contents` | An object with `show`, `include_tabs` and `include_questions`. A table of contents at the right edge of the record, listing its headings, toggle headings and sections. A switch you leave out keeps its value. | `show: false`, `include_tabs: true`, `include_questions: false` |
+| `floating_table_of_contents` | An object with `show`, `include_tabs` and `include_questions`. A table of contents at the right edge of the record, listing its headings, toggle headings and sections. `include_tabs` adds the tabs and the headings inside them. `include_questions` adds the field and reference blocks whose `label_position` is `top` and whose `label_size` ends in `_question`. A switch you leave out keeps its value. | `show: false`, `include_tabs: true`, `include_questions: false` |
 
 Comments and activity are settings of the layout, not blocks.
 
@@ -694,7 +694,7 @@ These block types can be created with `tape-update-blocks`, in `children` of `ta
 | `column_list`, `column` | A row of at least two columns. A `column` sits only in a column list and holds at least one block. | Yes | Yes | Yes |
 | `tabs`, `tab` | A set of tabs. `tabs` holds `tab` blocks only, at least one. A `tab` has a `title`, a `description` and an icon. | Yes | Yes | Yes |
 | `divider` | A horizontal line. | Yes | Yes | Yes |
-| `table_of_contents` | Lists the headings, toggle headings, sections and tabs of the dashboard, form or record layout it sits in, each linking to its place. `style.include_tabs: false` leaves out the tabs. | Yes | Yes | Yes |
+| `table_of_contents` | Lists the headings, toggle headings, sections and tabs of the dashboard, form or record layout it sits in, each linking to its place. `style.include_tabs: false` leaves out the tabs and the headings inside them. `style.include_questions` also lists field and reference blocks whose `label_position` is `top` and whose `label_size` ends in `_question`, and is on by default in a form. Headings inside a toggle, a list item or the details panel aren't listed. | Yes | Yes | Yes |
 | `image` | A picture from an `https` URL or an uploaded file, with a caption and an optional link. | Yes | Yes | Yes |
 | `embed` | A web page from an `http` or `https` URL. | Yes | Yes | Yes |
 | `link` | A link to a web page, an app or a record. | Yes | Yes | Yes |
@@ -722,11 +722,11 @@ Tape manages the roots (`dashboard`, `form`, `record_layout`), a form's `submit_
 
 **Spacing and style.** `style.spacing_bottom` sets the space below a block (`small`, `medium`, `large`, `extra_large`). `style.column_gap` sets the gap between the columns of a column list (`small`, `medium`, `large`). `style.default_column_gap` on the root block sets it for new column lists of that tree. `style.column_wrap: "no_wrap"` keeps a few short columns side by side on a phone. Colors are `default`, `gray`, `brown`, `orange`, `yellow`, `green`, `blue`, `purple`, `pink` and `red`, each also as a `_background` color. A setting that was never set isn't returned and follows Tape's default.
 
-**Column widths.** Leave `style.width_ratio` out for equal columns. For unequal ones give every column one, for example `0.667` and `0.333` for 2:1. When you add columns to an existing list, give every new column a `width_ratio`, or none. A mix is refused. A column deleted or moved away passes its share to the remaining columns. A column moved into a list makes every column of that list take an equal share.
+**Column widths.** Leave `style.width_ratio` out for equal columns. For unequal ones give every column one, for example `0.667` and `0.333` for 2:1. When you add columns to an existing list, give every new column a `width_ratio`, or none. With none, every column of the list takes an equal share, the existing ones too. A mix is refused. A column deleted or moved away passes its share to the remaining columns. A column moved into a list makes every column of that list take an equal share.
 
 **Rich text.** Rich text is a list of items. A text item is `{"type": "text", "text": {"content": "…", "link": {"url": "…"}}, "annotations": {…}}`, with the annotations `bold`, `italic`, `strikethrough`, `underline`, `code` and `color`. A mention names a user, a user group, an app, a record or a date. Rich text is not Markdown, so `**` and `#` show as typed. Links in rich text use `http`, `https`, `mailto` or `tel`, or point to another block of the same dashboard, form or record layout.
 
-**Rules.** `rules` show or hide a block depending on a field, a group, the current user, whether the record is being created, and the device. Rules change what people see, not what they can access. Rules with custom code are returned but can't be created or changed.
+**Rules.** `rules` show or hide a block depending on a field, the current user (by person, user group or role), whether the record is being created, and the device. Conditions can be grouped. A dashboard takes no field condition, and only a record layout can test whether the record is being created. Root blocks, column lists, columns and the details panel can't have rules. Rules change what people see, not what they can access. Rules with custom code are returned but can't be created or changed.
 
 Read the full grammar, with every type, setting, placement rule and example, in the MCP resource `tape://docs/block-spec`. Don't guess a payload.
 
@@ -753,7 +753,7 @@ Every write of `tape-update-blocks`, `tape-create-app` and `tape-update-app` run
 - Creates or restores a report that ignores record permissions, or changes what it reads or computes. A new title or a move passes.
 - Deletes such a report, or a block that holds one, because restoring it would be refused.
 - Deletes a callout, or a block that holds one, because no restore brings a callout back.
-- Sets a form's `submission_access_level` or changes a form's data source.
+- Sets a form's `submission_access_level` or changes a form's data source. The tools have no argument for these two, so they refuse such a call before the guard, with `Input validation error`.
 
 These changes are made in the Tape app or through the API. The guard protects against a mistake of the model or a prompt injection. It is not a security boundary. A person holding the same token can send the same change to the REST API without the guard.
 
@@ -761,7 +761,7 @@ These changes are made in the Tape app or through the API. The guard protects ag
 
 - **One MCP request is limited to 128 KB**, arguments included. Split a larger change into several calls.
 - **Tape limits the size of one write and of a dashboard, form or record layout.** There are limits on the new blocks per call, the commands and list entries per call, the blocks in one tree, the nesting depth, the record layouts per app and the characters per rich text item and URL. Tape refuses a call that goes past a limit, names the limit in the error and applies nothing.
-- **Writing blocks and reading all blocks count more against your rate limit than a plain call.** That holds for `tape-update-blocks`, for every `tape-update-record-layout` call, and for `tape-fetch` with `type: "app_blocks"` or `type: "record_layout"`. Send related changes as one call, and don't read again to check a call that succeeded.
+- **Writing an app, its blocks or its record layouts and reading all blocks count more against your rate limit than a plain call.** That holds for `tape-create-app`, `tape-update-app`, `tape-update-blocks` and every `tape-update-record-layout` call, and for `tape-fetch` with `type: "app_blocks"` or `type: "record_layout"`. Send related changes as one call, and don't read again to check a call that succeeded.
 
 ## What only the API offers
 
@@ -771,7 +771,7 @@ The MCP tools use the batch routes of the [Block](/docs/api/resource/block) and 
 - **Deleting more than blocks.** [Delete a record layout](/docs/api/resource/record-layout/delete-a-record-layout), a [record](/docs/api/resource/record), an [app](/docs/api/resource/app#delete-an-app), or fields and options with [Update an app](/docs/api/resource/app#update-an-app). The API also deletes blocks the guard protects, such as callouts.
 - **Assignments and pins.** Decide who sees a layout with [Add assignments](/docs/api/resource/record-layout/add-assignments) and [Pin a record layout](/docs/api/resource/record-layout/pin-a-record-layout). See [Assignments and pins](/docs/api/resource/record-layout#assignments-and-pins).
 - **Reports that ignore record permissions.** A [report block](/docs/api/resource/block) takes `ignore_record_permissions` when the request doesn't set `reject_access_widening`.
-- **Changing a form's data source and what submitters may see.** [Update an app](/docs/api/resource/app) takes `form.data_source_app_id` and `form.submission_access_level`.
+- **Changing a form's data source and what submitters may do with their record.** [Update an app](/docs/api/resource/app) takes `form.data_source_app_id` and `form.submission_access_level`.
 - **The guard as an option.** [Batch update blocks](/docs/api/resource/block/batch-update-blocks#query-parameters) takes `reject_access_widening`, which the Tape MCP Server turns on for every batch it sends.
 
 ## Changes during the beta

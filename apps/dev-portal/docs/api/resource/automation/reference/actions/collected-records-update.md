@@ -58,17 +58,18 @@ Each entry in `field_assignments` sets one field on every collected record.
 
 - `field_type` tells the 20 field-type shapes apart, for example `single_text` or `number`.
 - `variable_def` is a [reference](/docs/api/resource/automation/dynamic-values) to the target field.
-- `assignment_type` picks how Tape produces the value. `set` uses `field_value`, `set_code` uses `code`.
+- `assignment_type` picks how Tape produces the value. The modes and the key that holds the value depend on the field type. On a `single_text` field, `set` uses `field_value`. On a `single_category` field, `set` uses `field_category_option_id`. `set_code` uses `code`.
 
 [`meta/action`](/docs/api/resource/automation/discovery) describes the populated shape only loosely. Copy the shapes from [`current_record_update`](/docs/api/resource/automation/reference/actions/current-record-update#field-assignments) and check the live `config_schema` before you send filled assignments.
 
 ## General behavior {#validation--behavior}
 
 - No key is required by the schema. Without `record_collection`, Tape saves the action, and validation reports `action_invalid`.
-- A `record_collection` without a matching earlier action fails validation with `action_variable_missing`. Tape resolves the reference to the nearest earlier action that creates a collection for the same `app_id`.
+- A `record_collection` without a matching earlier action fails validation with `action_variable_missing`. Each database app has one collection per run, and the reference finds it by `app_id`. A second `collect_app_records` or `collect_app_view_records` for the same database app adds its records to that collection.
 - Left out or `[]`, `field_assignments` changes no field value. The action still logs a `success` step for each collected record.
 - On an empty collection, the action changes nothing and logs one `success` step with the message `No records were found in the collection.`
-- Without `author_id`, the automation itself is the author. A user ID that Tape can't find gives the broken reason `action_user_missing`.
+- If the update of one record fails, the action stops there. Records before it keep their change, and records after it aren't updated.
+- Without `author_id`, the automation itself is the author. A user ID that Tape can't find gives the broken reason `action_user_missing`. The author also needs permission to edit each record. Otherwise, the action fails when the automation runs.
 - Tape returns `silent` on every read. It's `false` when you left it out.
 
 ## Requirements

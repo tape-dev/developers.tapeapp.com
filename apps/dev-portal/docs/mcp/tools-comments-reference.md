@@ -2,7 +2,7 @@
 id: tools-comments-reference
 title: "Work together in Tape: technical reference"
 sidebar_label: Technical reference
-description: Details, example prompts and limits for the work together in tape tools of the Tape MCP Server.
+description: Details, example prompts and limits for the tools of the Tape MCP Server that read and add comments.
 ---
 
 Find details, example prompts and limits for the tools on [Work together in Tape](/docs/mcp/tools-comments).
@@ -11,7 +11,7 @@ Find details, example prompts and limits for the tools on [Work together in Tape
 
 `tape-get-comments`
 
-Returns a record's comments and the replies to them in one call, as two lists with their own cursors. Tape threads are two levels deep. People comment on a record, and reply to a comment or to an event on the record. Both lists come oldest first. The tool needs `records.comments:read`. It only reads, and carries `readOnlyHint: true` and `idempotentHint: true`.
+Returns a record's comments and the replies to them in one call, as two lists with their own cursors. Tape threads are two levels deep. People comment on a record, and reply to a comment or to an event on the record. Comments come oldest first. Replies come grouped by the comment or event they answer, oldest first in each group, so the last reply in the list isn't always the newest. The tool needs `records.comments:read`. It only reads, and carries `readOnlyHint: true` and `idempotentHint: true`.
 
 | Argument | Required | Description |
 | --- | --- | --- |
@@ -28,7 +28,7 @@ The result has `record_id`, `comments` and `replies`. Each list has its entries,
 - **A reply** has `reply_id`, `parent`, `text`, `created_on`, `last_edit_on` (each with its `_utc` twin), `created_by` and `files`.
 - **A file** has `file_id` (a string), `name`, `mimetype`, `size`, `download_url` and `view_url`. `download_url` downloads the file under its own name, and `view_url` opens it in a browser. Both links are signed and expire within days, so read the discussion again rather than store them.
 - **`text`** comes as Tape stores it. A mention reads as `@[Full Name](user:123)`, a labeled link reads as its label only, and a badge reads as its URL.
-- **`created_by`** can be a user, an automation or an anonymous share visitor, or `null` when Tape knows of no author. Switch on its `type`.
+- **`created_by`** is the user shown as the author of the comment or reply, with `type`, `user_id` and `name`. It's `null` if no user is the author, for example when an automation without an **Author** in its action wrote it.
 - **`last_edit_on`** on a reply is `null` if the reply was never edited. Comments carry no edit time.
 
 ```json
@@ -69,7 +69,7 @@ The result has `record_id`, `comments` and `replies`. Each list has its entries,
 - **A list you didn't ask for comes back as `null`**, which means "not read on this call". That's not the same as an empty list, which means the record has none. Never report a `null` list as an empty discussion.
 - **A reply's `parent` tells what it answers.** A `parent` with `type` `comment` answers the comment with that `id`. Any other parent type answers an event on the record, such as a field change, and has no comment to join.
 - **The lists page independently.** A reply can arrive before its comment, so page the comments further before you call one missing.
-- **The comments list ends on a short page.** The replies list ends when `has_more` is `false`, which can take one extra empty page.
+- **Each list ends when its `has_more` is `false`.** The comments list can take one extra empty page, when its last page was exactly full.
 - **Each cursor belongs to its list.** A comments cursor sent as `reply_cursor` is refused, and so is a cursor sent with a different `limit`.
 - **Totals have limits.** `comments.total` doesn't count replies. `replies.total` is `null` on a cursor page, which isn't zero.
 - **One failed list fails the call.** There is no partial answer.
@@ -80,7 +80,7 @@ The result has `record_id`, `comments` and `replies`. Each list has its entries,
 
 `tape-create-comment`
 
-Posts a comment on a record as you, optionally with @mentions. A comment is not a field value and changes no data. Comments are permanent here, and no tool edits or deletes one. To correct a mistake, post a new comment. The tool needs `records.comments:edit`.
+Posts a comment on a record as you, optionally with @mentions. A comment is not a field value and changes no data. Comments are permanent here, and no tool edits or deletes one. To correct a mistake, post a new comment. The tool can't reply to a comment and can't attach a file. The tool needs `records.comments:edit`, and you need at least **Can comment** on the record.
 
 | Argument | Required | Description |
 | --- | --- | --- |

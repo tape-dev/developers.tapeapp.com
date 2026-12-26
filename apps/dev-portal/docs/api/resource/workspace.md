@@ -62,7 +62,7 @@ Tape takes the organization from your credential. The example lists the workspac
 
 ## Retrieve a workspace
 
-Use this endpoint to read one workspace by its ID.
+Use this endpoint to read one workspace by its ID. If the workspace has a graphic or emoji icon, the response also contains `icon`, see [Icon](/docs/api/resource/icon).
 
 <EndpointBadge method="GET" url="https://api.tapeapp.com/v1/workspace/{workspace_id}" />
 
@@ -129,6 +129,7 @@ Set `type` to `"closed"`, `"open"`, `"default"` or `"private"`. These are the wo
 **General behavior**
 
 - An organization can hold at most 500 workspaces. When it reaches this limit, Tape rejects further create requests until you delete a workspace.
+- Tape creates the `slug` from the name. To set another one, [update the workspace](#update-a-workspace).
 - You can't change the type of a workspace later through the API. Choose the right `type` when you create it.
 - A personal access token with limited content access can't create workspaces. Use a token whose content access is **All**.
 
@@ -141,7 +142,6 @@ Set `type` to `"closed"`, `"open"`, `"default"` or `"private"`. These are the wo
 | `name` | `string` | Required. Name of the workspace. |
 | `type` | `string` | Required. One of `closed`, `open`, `default` or `private`. |
 | `description` | `string` | Description of the workspace. Optional. |
-| `slug` | `string` | Slug of the workspace. Optional. |
 | `icon` | `object` | Icon of the workspace. Optional, see [Icon](/docs/api/resource/icon). |
 
 <a id="update-workspace"></a>
@@ -248,7 +248,7 @@ Use this endpoint to list the members of a workspace and their roles.
 }`}
 </ContextCodeBlock>
 
-`role` is `admin` or `member`. Older memberships can also return `guest`.
+`role` is `admin` or `member`. Older memberships can also return `guest`. The list doesn't include groups added to the workspace, or users who belong to the workspace only through a group.
 
 **Requirements:** `workspaces:read`, and membership in the workspace. Works with a personal access token, an OAuth access token or a user API key.
 

@@ -11,7 +11,7 @@ Use this action to pause an automation run for a fixed time before the next acti
 Read the live `config` shape of each action type from [`GET /v1/automation/meta/action`](/docs/api/resource/automation/discovery) before you build on it.
 :::
 
-In the automation editor, this action is **Delay execution** in the [Flow control](/docs/api/resource/automation/reference/actions#flow-control) family. Its `group` is `action`, and it works with every trigger.
+In the automation editor, this action is **Delay execution** in the [Flow control](/docs/api/resource/automation/reference/actions#flow-control) family. Its `group` is `action`, and Tape accepts it with every trigger.
 
 Send it in the `actions` array of [Create an automation](/docs/api/resource/automation/manage#create-an-automation) or [Update an automation](/docs/api/resource/automation/manage#update-an-automation). An update replaces the whole array, so include the other actions.
 
@@ -47,9 +47,9 @@ This action waits 30 seconds, for example to give a teammate time to finish edit
 
 - `delay_ms` is the only key, and it's required. It has no default.
 - Tape accepts only `15000`, `30000`, `45000` and `60000`. It rejects any other value.
-- The run pauses for the given time, then goes on with the next action.
+- The run pauses for the given time, then goes on with the next action. A [simulation](/docs/api/resource/automation/execution#simulate-an-automation) doesn't wait.
 - For a longer wait, use the `date_field_arrived` or `periodic` [trigger](/docs/api/resource/automation/reference/triggers).
-- With a trigger that has a record, Tape reloads the current record after the pause. Later actions see its latest field values.
+- With a trigger that has a record, Tape reloads the current record after the pause. Later actions see its latest field values. If the record is deleted at that point, for example because the `record_deleted` trigger started the run, the action can fail. If the record should come back, put [`current_record_restore`](/docs/api/resource/automation/reference/actions/current-record-restore) before the delay.
 
 ## Requirements
 

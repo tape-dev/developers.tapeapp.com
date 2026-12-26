@@ -54,20 +54,20 @@ A checklist field has the [common field properties](/docs/api/resource/field/ove
 | `type` | `string` | `"checklist"`. | `"checklist"` |
 | `field_type` | `string` | `"checklist"`. | `"checklist"` |
 | `config.settings.show_in_focus` | `boolean` | Shows the tasks of this field in the **Focus** of their assignees. Default: `true`. | `true` |
-| `config.settings.show_completed` | `boolean` | Whether Tape shows completed tasks in the record. With `false`, they stay hidden until someone shows them. Default: `true`. | `false` |
+| `config.settings.show_completed` | `boolean` | Older setting that only Classic uses, the record experience before Tape 2.0. With `false`, completed tasks stay hidden there until someone shows them. Everywhere else, the display settings of the task list decide, and without any, completed tasks are hidden. To set them through the API, use `checklist_display` of the field block, see [Style keys of a field block](/docs/api/resource/block#style-keys-of-a-field-block). Default: `true`. | `false` |
 | `config.settings.default_value` | `object` | What a new task is filled with when someone adds it in Tape, or `null`. See [Task default](#task-default). | |
 
 ### Task default
 
-`default_value` applies to each task someone adds in Tape, not to the record. A new record starts with an empty checklist. Every property is optional, and responses leave out the ones that aren't set.
+`default_value` applies to each task someone adds in Tape, not to the record. Classic doesn't fill new tasks with it. A new record starts with an empty checklist. Every property is optional, and responses leave out the ones that aren't set.
 
 | Property | Type | Description |
 | :-- | :-- | :-- |
 | `title` | `string` | The title a new task starts with. A title that is too long returns `400`. |
 | `description` | `string` | The description a new task starts with. A description that is too long returns `400`. |
-| `completed` | `boolean` | Whether a new task starts as completed. |
+| `completed` | `boolean` | Whether a new task starts as completed. `true` has an effect only when the task list shows completed tasks. When it hides them, a new task starts as open. |
 | `priority` | `string` | `"low"`, `"medium"`, `"high"` or `"urgent"`. |
-| `due_date` | `object` | A [date default value](/docs/api/resource/field/overview#date-default-value) for a single date: `exact`, `relative_to_today` or `relative_to_now`, without `end` or `end_offset`. |
+| `due_date` | `object` | A [date default value](/docs/api/resource/field/overview#date-default-value) for a single date: `exact`, `relative_to_today` or `relative_to_now`, without `end` or `end_offset`. A relative date counts from the day or moment someone adds the task, not from the creation of the record. |
 | `assignee` | `object` | `{ "type": "user", "user_id": 12 }` for a user of your organization, or `{ "type": "created_by" }` for the user who creates the record. |
 
 ## App creation
@@ -76,7 +76,7 @@ Use the [create app endpoint](/docs/api/resource/app#create-an-app) to create a 
 
 <EndpointBadge method="POST" url="https://api.tapeapp.com/v1/app" />
 
-The example creates an onboarding app for new hires in the workspace with ID `1`. The app gets a `checklist` field "Onboarding Tasks" that hides completed tasks. A new task gets medium priority, is due one week later and is assigned to the creator of the record. The example leaves out other fields of an onboarding app, like "Name" or "Start Date".
+The example creates an onboarding app for new hires in the workspace with ID `1`. The app gets a `checklist` field "Onboarding Tasks" that hides completed tasks in Classic. A new task gets medium priority, is due one week later and is assigned to the creator of the record. The example leaves out other fields of an onboarding app, like "Name" or "Start Date".
 
 Find the workspace ID with [Retrieve workspaces](/docs/api/resource/workspace#retrieve-workspaces).
 
@@ -212,7 +212,7 @@ curl -X POST #BASE_URL/v1/app/ \\
 
 **General behavior**
 
-- Without `show_in_focus`, a new field shows its tasks in **Focus**. Without `show_completed`, it shows completed tasks.
+- Without `show_in_focus`, a new field shows its tasks in **Focus**. Without `show_completed`, it shows completed tasks in Classic.
 - `default_value` fills tasks that people add in Tape. Tasks you create through the API keep exactly the values you send.
 - Without `primary`, Tape makes the first field of the request the primary field. Here, that's "Onboarding Tasks".
 - A new field with a `description` shows it as help text (`show_description` is `true`). Send `"show_description": false` to hide it.

@@ -37,7 +37,7 @@ This action asks every collected applicant to pick an interview slot:
 | `comment_content` | [template value](/docs/api/resource/automation/dynamic-values) | **Required.** The comment text. | `["Contract signed."]` |
 | `record_collection` | [reference](/docs/api/resource/automation/dynamic-values) | **Required.** The collection to comment on, created by an earlier action. The schema lets you save without it, but validation then reports `action_invalid`. | `{ "kind": "variable", "source": "action", "action_type": "record_collection", "app_id": 123 }` |
 | `author_id` | integer \| [reference](/docs/api/resource/automation/dynamic-values) | User Tape attributes the comment to: a user ID, or a reference to the creator, the last modifier or a user field. Left out, the automation itself is the author. | `812` |
-| `trigger_webhooks` | boolean | Whether the comment fires outbound webhooks. Default `false`. | `false` |
+| `trigger_webhooks` | boolean | Whether the comment fires outbound webhooks. Currently without effect, because comments that automations add fire no webhooks. Default `false`. | `false` |
 | `trigger_other_flows` | boolean | Whether the comment starts other automations. Default `false`. | `false` |
 | `silent` | boolean | Whether Tape sends no notifications for the comment. Default `false`. | `true` |
 
@@ -46,12 +46,12 @@ This action asks every collected applicant to pick an interview slot:
 ## General behavior {#validation--behavior}
 
 - `comment_content` is the only key the schema requires. Without `record_collection`, Tape saves the action, and validation reports `action_invalid`.
-- A `record_collection` without a matching earlier action fails validation with `action_variable_missing`. Tape resolves the reference to the nearest earlier action that creates a collection for the same `app_id`.
+- A `record_collection` without a matching earlier action fails validation with `action_variable_missing`. Each database app has one collection per run, and the reference finds it by `app_id`. A second `collect_app_records` or `collect_app_view_records` for the same database app adds its records to that collection.
 - Tape adds the comment to each record in the collection. A field or meta reference with `collection: true` in `comment_content` reads that record's value.
 - With an empty `comment_content`, Tape skips the action when the automation runs.
-- If the references in `comment_content` resolve to empty text when the automation runs, the action fails, and so does the run.
+- If the references in `comment_content` resolve to empty text when the automation runs, the action fails, and so does the run. Records before the failing one keep their comment, and records after it get none.
 - Mentions in `comment_content` can only point to members of the workspace that the collection's database app belongs to.
-- Without `author_id`, the automation itself is the author. A user ID that Tape can't find gives the broken reason `action_user_missing`.
+- Without `author_id`, the automation itself is the author. A user ID that Tape can't find gives the broken reason `action_user_missing`. The author also needs permission to comment on each record. Otherwise, the action fails when the automation runs.
 - Tape returns `silent` on every read. It's `false` when you left it out.
 
 ## Requirements

@@ -50,18 +50,18 @@ This action creates a `record_collection` for the database app in `app_id`. A la
 { "kind": "variable", "source": "action", "action_type": "record_collection", "app_id": 4201 }
 ```
 
-- Tape resolves the reference to the nearest earlier action that creates a collection for the same `app_id`.
+- Each database app has one collection per run, and the reference finds it by `app_id`. A second `collect_app_records` or `collect_app_view_records` for the same database app adds its records to that collection.
 - Use it in `filter_record_collection`, `sort_record_collection`, `clear_record_collection`, the `collected_records_*` actions and the `iterable` of a `for_loop`.
 - See [Record collections](/docs/api/resource/automation/reference/actions#record-collections) for the pattern.
 
 ## General behavior {#validation--behavior}
 
-- Tape collects the records that the view returns, with the view's own filters.
+- Tape collects the records that the view returns, with the view's own filters and sorting. A `limit` keeps the first records in that order.
 - Validation checks `app_view_id` for presence only. A view ID that doesn't exist passes validation and fails when the automation runs.
 - Without `app_id`, the action saves and passes validation. When the automation runs, Tape skips it.
 - An `app_id` of a deleted app fails validation with `action_app_missing`. An `app_id` that never existed makes `validate` and activate return `404`.
 - Without `limit` and `limit_enabled`, Tape fills in the defaults.
-- Every collect stops at 1000 records when the automation runs, with or without `limit_enabled`.
+- Every collect stops at 1000 records when the automation runs, with or without `limit_enabled`. A `limit` of `0` counts as no limit.
 - Tape stores a `limit` above 1000, or one with `limit_enabled: false`, and reads it back unchanged. Neither the write nor `validate` warns. See [Limits and throttling](/docs/automations/limitations).
 
 ## Requirements

@@ -232,9 +232,9 @@ The app also has a "Name" text field (ID `1`, slug `name`), which the [Checklist
 
 - Use the field ID or the field's slug (returned as `external_id` in records) as the key in `fields`.
 - Send an array of tasks. A task is an object or a plain string, which becomes the title.
-- Set the assignee with `assignee_user_id`, the user ID of a user of your organization. Tape also accepts `assignee`.
+- Set the assignee with `assignee_user_id`, the user ID of a user of your organization. Tape also accepts `assignee`. If no user has this ID, the task gets no assignee and Tape returns no error.
 - Set `priority` to `"low"`, `"medium"`, `"high"` or `"urgent"`. Tape reads it case-insensitively.
-- Send `due_at` as `YYYY-MM-DD` for a whole day or with a time for a point in time.
+- Send `due_at` as `YYYY-MM-DD` for a whole day or with a time for a point in time. Don't send a time only in `due_at_time`. Without `due_at` or `due_at_utc`, Tape then saves no due date and returns no error.
 - Tape reads a time without an offset as UTC. To send your local time instead, add the query parameter `apply_user_timezone_on_date_inputs=true`. Tape never shifts `due_at_utc`.
 - Send `"completed": true` to create a task that's done.
 - Tape removes spaces at the start and the end of titles and descriptions.
@@ -442,8 +442,8 @@ The example marks "Order laptop" (ID `300`) as done and gives "Set up email acco
 
 - The tasks you send replace the whole list. Send every task you want to keep.
 - A task with `id` updates that task. A task without `id` becomes a new task.
-- Send the properties you want to keep for each task, like `due_at` or `assignee_user_id`.
-- To write back a due date from a response, send `due_at_utc`. Tape reads it as UTC.
+- Send the properties you want to keep for each task, like `due_at` or `assignee_user_id`. Without `"completed": true`, a task that's done becomes open again. With it, `completed_at` changes to the time of the request, also for a task that was already done.
+- To write back a due date from a response, send `due_at_date` for a whole day (`due_at_time` is `null`) and `due_at_utc` for a date with a time.
 - To clear the field, send `null` or an empty array `[]`. This also works for a required checklist field.
 - Fields that aren't in the request keep their values.
 
@@ -460,6 +460,8 @@ A cleared field isn't in the `fields` of the response.
 **Requirements:** `records:edit`. Works with a personal access token, an OAuth access token or a user API key.
 
 **Errors**
+
+Same errors as under [Record creation](#record-creation). An update also returns this error:
 
 - A task without a title returns `400`. Every task in an update needs a title, so a typo can't replace your list with empty tasks.
 

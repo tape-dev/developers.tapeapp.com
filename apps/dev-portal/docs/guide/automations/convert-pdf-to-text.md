@@ -25,14 +25,14 @@ Steps 3 and 4 need two statements:
 
 ```ts
 const { data } = await http.upload(
-  'https://v2.convertapi.com/convert/pdf/to/txt?Secret=YOUR_SECRET_HERE',
+  'https://v2.convertapi.com/convert/pdf/to/txt?Token=YOUR_TOKEN_HERE',
   task_field_attachment_file_url
 );
 
 var_pdf_plaintext = Buffer.from(data.Files[0].FileData, 'base64');
 ```
 
-Replace `YOUR_SECRET_HERE` with the secret of your ConvertAPI account. `http.upload` downloads the file from the URL in its second argument and posts it as the form field `file`. `var_pdf_plaintext` is the [custom variable](/docs/automations/introduction#custom-variables) of the action, named after its label.
+Replace `YOUR_TOKEN_HERE` with an API token of your ConvertAPI account. `http.upload` downloads the file from the URL in its second argument and posts it as the form field `file`. `var_pdf_plaintext` is the [custom variable](/docs/automations/introduction#custom-variables) of the action, named after its label.
 
 The finished automation looks like this:
 
@@ -54,5 +54,5 @@ Create a task with a PDF attached. After the run, the text of the PDF is in the 
 ## Next steps
 
 - [Automations](/docs/automations/introduction): where scripts run and what they can do.
-- [Automation showcase](/docs/guide/automations/automation-showcase): more examples with code.
+- [Automation showcase](/docs/guide/automations/automation-showcase): more example automations.
 - [Field value](/docs/api/resource/field-value/overview): the value format of every field type.

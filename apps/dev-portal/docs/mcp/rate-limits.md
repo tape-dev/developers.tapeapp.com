@@ -20,9 +20,10 @@ The *base* request cost is 10 credits, which would be 200 calls per minute. Seve
 - A search costs 50 credits (5× base), and so does each further page of results. That works out to roughly 40 searches per minute.
 - Reading one view with `tape-fetch` costs 20.
 - A call that writes an app, its blocks or its record layouts costs more than base. That holds for `tape-create-app`, `tape-update-app`, `tape-update-blocks` and `tape-update-record-layout`. Reading an app, or all blocks of a dashboard, form or record layout, costs more than base too. The cost is flat per call, however many blocks it holds.
-- A single tool call can bill more than one route. `tape-fetch` with `type: "app"`, `"workspace"`, `"app_blocks"` or `"record_layout"` makes two.
+- Listing records, comments, automations or runs costs more than base, and so do creating and updating a record, creating and updating a view, and `tape-get-apps`. `tape-create-records` charges for each record in the call.
+- A single tool call can bill more than one route. `tape-fetch` with `type: "app"`, `"workspace"`, `"app_blocks"` or `"record_layout"` makes two, and so does `tape-get-comments` without a cursor. `tape-create-records`, `tape-update-record` and `tape-update-app` read before they write, so they bill more than one route too.
 
-Where an endpoint charges above base, its [API resource](/docs/api/introduction) page says so.
+Some [API resource](/docs/api/introduction) pages list the cost of their endpoints. In the REST API, the `X-Retry-Cost` header shows the cost of every request.
 
 ## When you hit the limit
 

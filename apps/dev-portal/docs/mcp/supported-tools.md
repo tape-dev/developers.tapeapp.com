@@ -111,13 +111,13 @@ The Tape MCP Server refuses these changes or has no tool for them. A person make
 
 - **Record layouts can't be deleted, assigned or pinned.** The Tape MCP Server creates a layout, changes its settings and makes it the default. Assigning it to people, user groups, guests or visitors stays in the Tape app or the API. A new layout reaches no one until it's the default or someone assigns or pins it.
 - **A form's data source is set once.** `tape-create-app` sets the database app a form creates records in, and no tool changes it afterwards.
-- **What submitters may see of their record stays closed.** A form created through MCP gives submitters no access to the record they submitted. `tape-create-app` and `tape-update-app` refuse `submission_access_level`.
+- **What submitters may do with their record stays closed.** A form created through MCP gives submitters no access to the record they submitted. `tape-create-app` and `tape-update-app` refuse `submission_access_level`.
 - **A report counts only the records each viewer may see.** Setting `ignore_record_permissions` is refused, and so is deleting a report that has it.
 - **Callouts can't be created, moved, restored or deleted.** `tape-update-blocks` reads a callout, changes its style and rules, and changes the blocks inside it. It refuses to delete a callout, or a block that holds one, because it couldn't restore it. Only the Tape app creates callouts.
 - **A record layout's icon is an emoji.** Apps, records, fields and workspaces also take a built-in icon with a color.
 - **Record reads don't include `created_via`.** The API returns it.
 
-The refusals for reports, forms and callouts come from the [access guard](/docs/mcp/security#the-access-guard).
+The refusals for reports, and for deleting a callout, come from the [access guard](/docs/mcp/security#the-access-guard). The tools have no argument for a form's `submission_access_level` or for changing its data source, so they refuse such a call themselves. The API itself doesn't create, move or restore callouts either.
 
 ### Limits
 
@@ -138,7 +138,7 @@ Every tool carries the standard MCP annotations. A client can use them to ask yo
 
 The `tape-create-…` tools set all four hints to `false`. They aren't idempotent, so a repeated call creates a second item. After a failed or timed-out create, check whether the item exists before you retry.
 
-One read has a side effect. `tape-fetch` with `type: "app_blocks"` creates a database app's main record layout if it's missing, as opening the app in Tape does.
+Two reads can have a side effect. `tape-fetch` with `type: "app_blocks"` creates a database app's main record layout if it's missing, as opening the app in Tape does, and adds a missing submit button to a form. Both `type: "app_blocks"` and `type: "record_layout"` can add missing references blocks to an old main record layout.
 
 ## Beta tools and arguments
 
@@ -188,9 +188,9 @@ A tool that fails still answers with a normal result. The result is marked `isEr
 | The rate limit is used up | `Error: Tape API rate limit exceeded. Wait`, followed by the seconds Tape reports, `before retrying.` |
 | Tape refused the request for another reason, such as a wrong token or an invalid value | `Error: the Tape API rejected the request`, followed by the API's reason |
 | Tape failed while handling the request | `Error: Tape failed while handling this request`, followed by the status, with the advice to read a write's target back before a retry |
-| Tape couldn't be reached | `Error: the Tape API could not be reached. This is a Tape-side problem, not a problem with the request.` |
+| Tape couldn't be reached | `Error: the Tape API could not be reached. This is a Tape-side problem, not a problem with the request.`, with the same advice to read a write's target back before a retry |
 
-When a block or record layout changed since you read it, the message says so and nothing was applied. Read the blocks again with `tape-fetch` (`type: "app_blocks"` or `"record_layout"`), then resend the call with the new `version` values. When Tape lists many problems at once, the message lists them all. When Tape refuses a block value, the message also names the grammar to read.
+When a command of `tape-update-blocks` sends `if_version` and the block changed since you read it, the message says so and nothing was applied. Only `update`, `move` and `delete` take `if_version`. Without it, the last write wins. Read the blocks again with `tape-fetch` (`type: "app_blocks"` or `"record_layout"`), then resend the call with the new `version` values. When Tape lists many problems at once, the message lists them all. When Tape refuses a value for a record, app, view, automation or block, or a record filter, the message can also name the grammar to read.
 
 Some refusals look alike on purpose. Records, apps and workspaces you can't reach can also answer with a permission error. Views, automations and runs answer "not found" in both cases.
 

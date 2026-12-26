@@ -80,11 +80,12 @@ A response with `Content-Type: application/json` arrives as parsed JSON. Any oth
 - `http_call_type` and `http_call_url` are required. Neither has a default.
 - Every other key has a default: an empty body, no headers, no redirects and no declared variables.
 - `http_call_url`, `http_call_body` and each header `value` are template values. References in them resolve when the automation runs.
-- With an empty `http_call_url`, Tape skips the action when the automation runs.
+- With `[]` as `http_call_url`, Tape skips the action when the automation runs. With `""`, or a reference that turns out empty, the action fails.
 - Outbound requests have [SSRF protection](https://help.tapeapp.com/en/articles/18448976-automation-ip-addresses). Tape refuses hosts that resolve to private or internal addresses.
 - With `http_call_follow_redirects` set to `false`, Tape doesn't follow `3xx` responses.
 - Tape keeps only the response body, not the status code. A `4xx` or `5xx` response doesn't fail the action. A network error does.
 - Tape sends `http_call_body` as text and adds no `Content-Type`. Set the header yourself, as in the example.
+- In a [simulation](/docs/api/resource/automation/execution#simulate-an-automation), Tape really sends the request.
 - A `custom` reference resolves only when its `custom_type` and `label` match a declaration in `custom_variable_defs`.
 
 ## Requirements

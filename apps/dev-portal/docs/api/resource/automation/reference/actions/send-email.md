@@ -40,7 +40,7 @@ This action tells juliet@acme.com about a new lead and puts the record ID in the
 | `reply_address` | [template value](/docs/api/resource/automation/dynamic-values) | Reply-to address. Empty when left out. | `["sales@acme.com"]` |
 | `cc_address` | [template value](/docs/api/resource/automation/dynamic-values) | CC address or addresses. Empty when left out. | `["romeo@acme.com"]` |
 | `bcc_address` | [template value](/docs/api/resource/automation/dynamic-values) | BCC address or addresses. Empty when left out. | `["archive@acme.com"]` |
-| `from_address` | [template value](/docs/api/resource/automation/dynamic-values) | Sender address. Empty when left out. | `["sales@acme.com"]` |
+| `from_address` | [template value](/docs/api/resource/automation/dynamic-values) | Sender address. Works only with your own SMTP account. Left out, Tape uses the user name of the SMTP server. Without your own SMTP account, Tape ignores this key and sends from its own address. | `["sales@acme.com"]` |
 | `from_name` | [template value](/docs/api/resource/automation/dynamic-values) | Sender display name. Empty when left out. | `["Acme Sales"]` |
 | `message_body` | [template value](/docs/api/resource/automation/dynamic-values) | HTML body. Empty when left out. | `["<p>Hello</p>"]` |
 | `smtp_account_id` | integer | ID of the SMTP account to send from. Left out, Tape uses the organization's *default* SMTP account. See [Sender address](/docs/api/resource/email#sender-address). Same ID as `smtp_settings_id` of the [email endpoint](/docs/api/resource/email#sending-an-email). | `812` |
@@ -62,8 +62,10 @@ To find `smtp_account_id`, select the account in this action in the automation e
 ## General behavior {#validation--behavior}
 
 - `to_address` and `subject` are the only required keys. Every other address, name and body defaults to empty.
+- To send to several addresses, separate them with commas inside one string, for example `["juliet@acme.com, romeo@acme.com"]`. Tape joins the parts of the array into one text without a separator. The same applies to `cc_address` and `bcc_address`.
+- With an empty `to_address`, Tape saves the action and skips it when the automation runs.
 - Without `message_body`, Tape sends the email with an empty body.
-- Every email an automation sends counts against the organization's shared 24-hour send quota.
+- Your organization has a shared email quota. To send more, use your own SMTP account. See [Sender address](/docs/api/resource/email#sender-address).
 
 ## Requirements
 

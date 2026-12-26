@@ -42,17 +42,16 @@ A person does these things in the Tape app. The API can do them too, unless the 
 | Area | The Tape MCP Server | In the Tape app or with the API |
 | --- | --- | --- |
 | Deleting | Deletes blocks, and restores them with the result of the delete. Refuses to delete a block it couldn't restore. | Delete records, apps, fields, field options and record layouts. |
-| Forms | Sets the database app a form creates records in, once, when it creates the form. | Change that app later. Decide what people may see of the record they submitted. |
+| Forms | Sets the database app a form creates records in, once, when it creates the form. | Change that app later. Decide what people may do with the record they submitted, for example view or edit it. |
 | Reports | Adds reports that count only the records each viewer may see. | Set a report to ignore record permissions. |
-| Rules | Creates and changes rules. | Rules with custom code, in the Tape app only. |
 | Record layouts | Creates layouts, changes them and sets the default. | Assign a layout to people, user groups, guests or visitors. Pin or delete a layout. |
-| Publishing | Has no tool for it. | Publish a form or dashboard with a link or an embed, in the Tape app only. |
-| Field settings | Creates and changes fields with their settings. | Set field permissions, relation search filters and record templates for relation fields, in the Tape app only. |
+| Publishing | Has no tool for it. | Publish a form or dashboard with a link, or embed a form in a website, in the Tape app only. |
+| Field settings | Creates and changes fields with their settings. | Set field access, relation search filters and record templates for relation fields, in the Tape app only. |
 | Callouts | Reads a callout, changes its style and rules, and changes the blocks inside it. For a highlighted note, it creates a box with a background color instead. | Create a callout, in the Tape app only. Delete one. |
 
 ## Things to know
 
-- **You need full access to the app** to change its blocks or record layouts. The connection needs the capability `apps:edit`, and `apps:read` to read them. See [Access](/docs/mcp/tools-blocks-reference#access).
+- **You need full access to the app** to change its blocks or record layouts. To create a form, you also need full access to the database app it creates records in. The connection needs the capability `apps:edit`, and `apps:read` to read them. See [Access](/docs/mcp/tools-blocks-reference#access).
 - **The Tape MCP Server is available on every plan.** In Tape, reports, record layouts and rules are part of the Premium and Enterprise plans. See [Pricing](https://get.tapeapp.com/pricing/).
 - **Every call is all or nothing.** If Tape refuses one part, it applies none of it.
 - **A dashboard or form is addressed by its app ID, a record layout by its own ID.** A database app holds no blocks itself. Its records open in record layouts, and each layout has a `desktop` and a `mobile` tree.

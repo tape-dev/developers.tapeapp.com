@@ -167,7 +167,7 @@ The example gets the titles of all tasks, with `null` for tasks without a title:
 @[All of Title with nulls](outn_123_654)
 ```
 
-The token becomes an array with one entry per related record. The calculation editor shows this as `Tasks.Title.allWithNull`.
+The token becomes an array with one entry per related record. If a field holds several values, for example files or links, each value is an entry of its own. For a `multi_category` field, the entry of a record is an array of its options. The calculation editor shows this as `Tasks.Title.allWithNull`.
 
 #### Referencing a single field of all relating records {#referencing-a-single-field-of-all-relating-records-incoming-relations-from-relation-fields-that-reference-the-app-of-the-calculation-field}
 
@@ -189,7 +189,7 @@ To keep the relating records without a value, use `inn_`:
 @[All of Title with nulls](inn_123_655)
 ```
 
-The token becomes an array with one entry per relating record, with `null` for records without a value. The calculation editor shows this as `Tasks.Title.allWithNull`.
+The token becomes an array with one entry per relating record, with `null` for records without a value. Fields with several values work as described for [related records](#referencing-a-single-field-of-all-related-records-with-nulls). The calculation editor shows this as `Tasks.Title.allWithNull`.
 
 #### Referencing a number field of all related records (incoming or outgoing)
 
@@ -202,12 +202,12 @@ For `number` fields and calculation fields with a number result, a token can ret
 | Minimum | `@[Minimum of Hours](out_min_321_654)` | `@[Minimum of Hours](in_min_321_655)` | `Tasks.Hours.min` |
 | Maximum | `@[Maximum of Hours](out_max_321_654)` | `@[Maximum of Hours](in_max_321_655)` | `Tasks.Hours.max` |
 
-Date fields, **Created on**, **Last edited on** and calculation fields with a date result support the minimum and the maximum. Tokens with nulls (`outn_`, `inn_`) don't take an aggregation. An aggregation on another field type, for example `out_sum_` on a text field, returns `500` with `unknown`.
+Date fields, **Created on**, **Last edited on** and calculation fields with a date result support the minimum and the maximum. For a **Date** field with an end date, add `_start_date` or `_end_date` at the end of any token for related or relating records, for example `@[Maximum of Sprint](out_max_322_654_end_date)` for a date field "Sprint" with the ID `322`. Without it, Tape reads the start date. Tokens with nulls (`outn_`, `inn_`) don't take an aggregation. An aggregation on another field type, for example `out_sum_` on a text field, returns `500` with `unknown`.
 
-The example script returns the hours of all tasks of the project as text:
+Without any value, for example for a project without tasks, an aggregation is `null`, also the sum. The example script returns the hours of all tasks of the project as text and counts `null` as `0`:
 
 ```
-@[Sum of Hours](out_sum_321_654) + " hours"
+(@[Sum of Hours](out_sum_321_654) || 0) + " hours"
 ```
 
 ## App creation

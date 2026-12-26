@@ -9,7 +9,7 @@ import EndpointBadge from '@site/src/components/endpoint-badge/endpoint-badge.co
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 
-Use an icon object to set the icon of an app, of the records of a database app, of a workspace, of a field, or of an option of a category or status field.
+Use an icon object to set the icon of an app, of the records of a database app, of a workspace, of a record layout, of a field, or of an option of a category or status field.
 
 Icons represent apps, records, workspaces, fields and options in the Tape web and mobile apps. This is where the API reads and writes them:
 
@@ -20,6 +20,7 @@ Icons represent apps, records, workspaces, fields and options in the Tape web an
 | A workspace | `icon` when you [create](/docs/api/resource/workspace#create-a-workspace) or [update](/docs/api/resource/workspace#update-a-workspace) a workspace | `icon` of the workspace |
 | A field | `config.icon` of the field, see [Field icon](/docs/api/resource/field/overview#field-icon) | `config.icon` of the field |
 | An option | `icon` of an option of a [category](/docs/api/resource/field/category) or [status](/docs/api/resource/field/status) field | `icon` of the option |
+| A record layout | `icon` when you [create](/docs/api/resource/record-layout/create-a-record-layout) or [update](/docs/api/resource/record-layout/update-a-record-layout) a record layout | `icon` of the record layout |
 
 Tape has three types of icons:
 
@@ -27,7 +28,7 @@ Tape has three types of icons:
 - emoji icons
 - custom icons, images uploaded in Tape
 
-The API reads and writes graphic icons and emoji icons. Upload custom icons in the Tape web app. An app, workspace, field or option with a custom icon returns no `icon` in the API. Sending an icon replaces a custom icon.
+The API reads and writes graphic icons and emoji icons. Upload custom icons in the Tape web app. An app, workspace, field or option with a custom icon returns no `icon` in the API. A record layout returns it with the `type` `"custom"`. Sending an icon replaces a custom icon.
 
 ## Graphic icons
 
@@ -77,12 +78,12 @@ Send this object to set an emoji icon, here the telephone receiver emoji (U+1F4D
 | `emoji` | `string` | The emoji, as a JSON escape or as the character itself. | `"\ud83d\udcde"` |
 
 :::info Can I send a string instead of an object?
-Yes. Tape reads an emoji as an emoji icon and any other text as the `id` of a graphic icon.
+Yes, except for a record layout. Tape reads an emoji as an emoji icon and any other text as the `id` of a graphic icon.
 :::
 
 ## Remove an icon
 
-- For a field, send `"icon": null` in `config`. For an option, send `"icon": null` in the option.
+- For a field, send `"icon": null` in `config`. For an option, send `"icon": null` in the option. For a record layout, send `"icon": null` when you update it.
 - For an app or a workspace, `null` changes nothing. The app or workspace keeps its icon.
 
 ## Icon of a record's app {#icon-of-a-records-app}

@@ -128,4 +128,4 @@ A user group target names the group's `user_group_id`. Find it with [Retrieve us
 - [Retrieve assignments](/docs/api/resource/record-layout/retrieve-assignments): check who the layout is assigned to.
 - [Retrieve user groups](/docs/api/resource/user-group/retrieve-user-groups): find the `user_group_id` of a group.
 - [Remove a user assignment](/docs/api/resource/record-layout/remove-a-user-assignment): take a user off the layout.
-- [Pin a record layout](/docs/api/resource/record-layout/pin-a-record-layout): offer the layout to every member instead.
+- [Pin a record layout](/docs/api/resource/record-layout/pin-a-record-layout): offer the layout to every member and guest instead.

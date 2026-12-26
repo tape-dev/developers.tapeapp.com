@@ -2,7 +2,7 @@
 id: discovery
 title: Discovery
 sidebar_label: Discovery
-description: Discover the live Automation catalog — trigger types, action types, and filter operators, each with the config schema to build against.
+description: Discover the live automation catalog of trigger types, action types and filter operators, with the config schemas to build against.
 ---
 
 import EndpointBadge from '@site/src/components/endpoint-badge/endpoint-badge.component'
@@ -10,7 +10,7 @@ import ContextCodeBlock from '@site/src/components/context-code-block/context-co
 
 Use these endpoints to read the live catalog of trigger types, action types and filter operators that automations are built from.
 
-Each entry in the catalog comes with the `config` it accepts. Build against it instead of hard-coding the list: new types show up here without an API change.
+Each trigger and action type in the catalog comes with the `config` it accepts, and each filter operator tells you if it takes a value. Build against the catalog instead of hard-coding the list: new types show up here without an API change.
 
 **General behavior**
 
@@ -50,7 +50,7 @@ Use this endpoint to list every public trigger type with its config schema.
 }`}
 </ContextCodeBlock>
 
-Each entry is `{ type, label, description?, config_schema }`. See the [trigger types](/docs/api/resource/automation/reference/triggers).
+The example is shortened. Each entry is `{ type, label, description?, config_schema }`. See the [trigger types](/docs/api/resource/automation/reference/triggers).
 
 A `config_schema` property with `"readOnly": true` marks a field Tape sets itself, for example the `webhook_url` of a `webhook_received` trigger. Tape returns it when you read a config and rejects it on write, so remove it before you send one.
 
@@ -97,7 +97,7 @@ Use this endpoint to list the filter operators for one *field type*. The operato
 }`}
 </ContextCodeBlock>
 
-Each entry is `{ operator, label, description?, value_arity }`. See [Filters](/docs/api/resource/automation/reference/filters) for the full set of operators and the tagged value union.
+The example is shortened. Each entry is `{ operator, label, description?, value_arity }`. See [Filters](/docs/api/resource/automation/reference/filters) for the full set of operators and the tagged value union.
 
 **Requirements:** `automations:read`. Works with a personal access token, an OAuth access token, a user API key or an automation API key.
 

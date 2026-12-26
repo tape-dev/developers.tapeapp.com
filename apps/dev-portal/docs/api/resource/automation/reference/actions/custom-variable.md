@@ -53,7 +53,7 @@ This action estimates the yearly yield of a solar system from its size in kWp an
 - `html_table_rows`
 
 :::caution Why does my action save but do nothing?
-With an empty or missing `custom_variable_defs`, this action still validates and saves. When the automation runs, Tape skips it without a per-action log, as it does with an empty `assignment_code`. Declare one variable so the action has a target.
+With an empty or missing `custom_variable_defs`, this action still validates and saves. When the automation runs, Tape skips it, as it does with an empty `assignment_code`. The run log can still show a `success` step. Declare one variable so the action has a target.
 :::
 
 ## Use the variable in a later action
@@ -71,7 +71,7 @@ Tape stores the value in the first variable of `custom_variable_defs`. A later a
 - To store an object literal, wrap it in parentheses: `["({ total: ", …, " })"]`. Without them, JavaScript reads the braces as a block.
 - Declare one variable per action.
 - The action's own `assignment_code` can't reference the variable.
-- The write path doesn't check the syntax. A broken expression saves and passes `validate`. The error shows up only in the run log.
+- The write path doesn't check the syntax. A broken expression saves and passes `validate`. When the automation runs, one syntax error can stop the whole run before its first action. Then no step points to this action. The error shows up in the run log in Tape and in the `error_message` of the run.
 - For a block of statements instead of one expression, use [`custom_code`](/docs/api/resource/automation/reference/actions/custom-code).
 
 ## Requirements

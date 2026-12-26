@@ -21,7 +21,7 @@ This endpoint needs `records:share`. See [Capabilities](/docs/api/capabilities).
 
 Use this endpoint to add, change and remove the permissions of users on up to 50 records in one request.
 
-<EndpointBadge method="PUT" url="https://api.tapeapp.com/v1/record/permission/batch" isNew="true" />
+<EndpointBadge method="PUT" url="https://api.tapeapp.com/v1/record/permission/batch" />
 
 Send one object per record in the `inputs` array. Each object has a `record_id` and up to three lists: `add_permissions`, `update_permissions` and `remove_permissions`.
 
@@ -120,7 +120,7 @@ The example changes the permissions of records `1` and `2`:
 
 **Errors**
 
-- A permission level that isn't a number from `0` to `5`, or records from more than one database app, return `400` with `validation`.
+- An unknown [permission level](#permission-levels), or records from more than one database app, return `400` with `validation`.
 - An `email` in `update_permissions` that belongs to no user in your organization returns `500` with `unknown` and the message `User with email … not found`.
 - A request without a credential returns `401`.
 - A token without `records:share` returns `403`.
@@ -134,7 +134,7 @@ Each entry in `add_permissions` has a `user_id` or an `email`, and a `permission
 
 ### Update permissions
 
-Each entry in `update_permissions` has a `user_id` or an `email`, and a `permission_level`. Tape changes the existing permission of that user. The `email` must belong to a user in your organization.
+Each entry in `update_permissions` has a `user_id` or an `email`, and a `permission_level`. Tape changes the existing permission of that user, or adds one if the user has none on the record yet. The `email` must belong to a user in your organization.
 
 Unlike `add_permissions`, `update_permissions` sends no invitation email. Use it to change a user's permission without notifying them.
 
@@ -144,7 +144,7 @@ Each entry in `remove_permissions` is a user ID or an email address. Tape remove
 
 ### Permission levels
 
-Send `permission_level` as a number:
+Send `permission_level` as one of these numbers:
 
 | Number | Level |
 | :-- | :-- |
@@ -155,7 +155,7 @@ Send `permission_level` as a number:
 | `1` | Can view |
 | `0` | No access |
 
-A name such as `CAN_SHARE` or any other value returns `400` with `validation`. The message reads `expected a valid permission level (3, 4 or 5)`, but all six numbers work.
+You can also send the level as a name: `"FULL_ACCESS"`, `"CAN_SHARE"`, `"CAN_EDIT"`, `"CAN_COMMENT"`, `"CAN_VIEW"` or `"NO_ACCESS"`. An unknown name or number returns `400` with `validation`, and the message lists the allowed values.
 
 ## Next steps
 

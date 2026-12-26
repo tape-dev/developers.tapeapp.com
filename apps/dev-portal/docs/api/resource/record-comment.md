@@ -80,7 +80,7 @@ Each file of a comment or a reply has these properties:
 
 | Property | Type | Description | Example value |
 | --- | --- | --- | --- |
-| `file_id` | string | ID of the file, with the prefix `comment-file-`. Use it in `attachment_ids` of the [Email resource](/docs/api/resource/email#attachments). | `"comment-file-5001"` |
+| `file_id` | string | ID of the file, with the prefix `comment-file-` for a file of a comment and `reply-file-` for a file of a reply. Use it in `attachment_ids` of the [Email resource](/docs/api/resource/email#attachments). | `"comment-file-5001"` |
 | `name` | string | File name. | `"contract.pdf"` |
 | `download_url` | string | Signed URL that downloads the file. | |
 | `view_url` | string | Signed URL that opens the file in the browser. | |
@@ -158,7 +158,7 @@ Send the text of the comment in `value`. The example adds a plain text comment t
   - Write a link with your own label as `[the contract](https://tapeapp.com/acme/record/1243)`. It stays a link and shows no badge. A read returns only its label.
 - A punctuation mark right after a URL, such as the full stop at the end of a sentence, stays outside the badge. A URL of a workspace or of another website stays as it is.
 - If the badges would make the comment too long to store, Tape keeps all URLs of the comment as text.
-- To attach files, send their temporary file IDs in `file_ids`, like for the attachment field type. See [File](/docs/api/resource/file).
+- To attach files, send their temporary file IDs in `file_ids`, like for the attachment field type. See [File](/docs/api/resource/file). You can attach only files you uploaded yourself, and not with an automation API key. Otherwise the request returns `403`.
 
 The next request links to the record with ID `1243`. Tape shows a badge in the comment, and the response returns the URL as text.
 
@@ -285,7 +285,7 @@ Use this endpoint to list the comments on a record, page by page.
 <EndpointBadge method="GET" url="https://api.tapeapp.com/v1/comment/record/{record_id}" />
 
 <ContextCodeBlock language="shell" title='Request'>
-{`curl #BASE_URL/v1/comment/record/1?limit=2 \\
+{`curl "#BASE_URL/v1/comment/record/1?limit=2" \\
   -H "Authorization: Bearer $TAPE_TOKEN"`}
 </ContextCodeBlock>
 
@@ -420,7 +420,7 @@ Send the text of the reply in `value`. The example replies to the comment with I
 
 - `value` supports the same formatting as a comment. That covers line breaks with `\n`, user mentions, and badges for bare URLs of records, apps and dashboards of Tape.
 - Like a comment, a reply reads a badge back as its URL in `value`.
-- To attach files, send their temporary file IDs in `file_ids`. The response returns them in `files`, see [Comment files](#comment-files).
+- To attach files, send their temporary file IDs in `file_ids`. The response returns them in `files`, see [Comment files](#comment-files). As with a comment, you can attach only files you uploaded yourself, and not with an automation API key.
 - Replies have one level. A reply to a reply goes to the same parent as the reply you answer.
 - `created_by` and `user` are `null` if Tape can't show the author, for example when an automation wrote the reply.
 - Unlike a comment, a reply runs webhooks and automations only if you set `hook` and `workflow` to `true`.
@@ -449,7 +449,7 @@ Use this endpoint to list all replies on a record, page by page.
 <EndpointBadge method="GET" url="https://api.tapeapp.com/v1/reply/record/{record_id}" />
 
 <ContextCodeBlock language="shell" title='Request'>
-{`curl #BASE_URL/v1/reply/record/1?limit=2 \\
+{`curl "#BASE_URL/v1/reply/record/1?limit=2" \\
   -H "Authorization: Bearer $TAPE_TOKEN"`}
 </ContextCodeBlock>
 
@@ -550,7 +550,7 @@ Use this endpoint to delete a comment or a reply by its ID.
 **General behavior**
 
 - Send the ID of a comment (`comment_id`) or of a reply (`reply_id`).
-- You can delete only your own comments and replies.
+- You can delete only your own comments and replies. With an automation API key, the automation can also delete comments and replies of others on records it can edit.
 
 **Requirements:** `records.comments:edit`. Works with a personal access token, an OAuth access token, a user API key or an automation API key.
 
@@ -559,11 +559,13 @@ Use this endpoint to delete a comment or a reply by its ID.
 | Parameter | Type | Description |
 | :-- | :-- | :-- |
 | `silent` | `boolean` | Don't send notifications for this change (default: `false`). |
+| `hook` | `boolean` | Run webhooks when you delete a comment (default: `true`). Deleting a reply runs no webhooks. |
 
 ## Errors
 
 - A record you can't view or comment on returns `400` with `record_no_permission`.
-- Deleting a comment or reply that isn't your own returns `401`. So does a request without a credential.
+- Deleting a comment that isn't your own with [Delete a comment](#delete-a-comment) returns `401`. [Delete a comment or reply](#delete-a-comment-or-reply) returns `400` with `record_no_permission` instead.
+- A request without a credential returns `401`.
 - A token without `records.comments:read` or `records.comments:edit` returns `403`.
 - A comment or reply that doesn't exist returns `404`.
 

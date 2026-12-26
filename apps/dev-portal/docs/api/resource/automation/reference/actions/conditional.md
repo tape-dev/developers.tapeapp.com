@@ -73,7 +73,7 @@ To find the field IDs, see [App and field IDs](/docs/api/resource/app#find-app-a
 - Leave `else_action_rows` out to switch the else branch off. Send it, even as `[]`, to switch it on. There are no `*_enabled` flags.
 - `action_rows` and `else_action_rows` hold full action objects. `GET /v1/automation/meta/action` lists the types you can nest.
 - When the API rejects the input of a nested action, the error names its path, for example `config/else_action_rows/0`.
-- `condition` uses the same filter tree as the collect actions. [`GET /v1/automation/meta/filter`](/docs/api/resource/automation/discovery) lists the operators for each field type.
+- `condition` can combine conditions with `and`, `or` and nested groups, and can hold `code` conditions. The collect actions support only a flat list of conditions that must all match. [`GET /v1/automation/meta/filter`](/docs/api/resource/automation/discovery) lists the operators for each field type.
 
 ## Requirements
 

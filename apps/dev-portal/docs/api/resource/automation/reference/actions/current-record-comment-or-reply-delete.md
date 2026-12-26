@@ -22,32 +22,29 @@ This action removes a comment on a candidate record in an HR database app, for e
 ```json
 {
   "type": "current_record_comment_or_reply_delete",
-  "config": {
-    "author_id": { "kind": "variable", "source": "meta", "meta_type": "created_by", "app_id": 87 },
-    "silent": true
-  }
+  "config": {}
 }
 ```
 
 ## Config
 
-The action has no keys of its own. It takes only the keys that every record-changing action shares.
+The action has no keys of its own. It accepts the keys that every record-changing action shares, but they currently don't change the deletion.
 
 | Property | Type | Description | Example value |
 | --- | --- | --- | --- |
-| `author_id` | integer \| [reference](/docs/api/resource/automation/dynamic-values) | User Tape attributes the deletion to: a user ID, or a reference to the creator, the last modifier or a user field. Left out, the automation itself is the author. | `812` |
-| `trigger_webhooks` | boolean | Whether the deletion fires outbound webhooks. Default `false`. | `false` |
-| `trigger_other_flows` | boolean | Whether the deletion starts other automations. Default `false`. | `false` |
-| `silent` | boolean | Whether Tape sends no notifications for the deletion. Default `false`. | `true` |
+| `author_id` | integer \| [reference](/docs/api/resource/automation/dynamic-values) | User Tape attributes the deletion to. Currently without effect, because the automation itself is always the author. | `812` |
+| `trigger_webhooks` | boolean | Whether the deletion fires outbound webhooks. Currently without effect, because deletions by automations fire no webhooks for comments or replies. Default `false`. | `false` |
+| `trigger_other_flows` | boolean | Whether the deletion starts other automations. Currently without effect, because no trigger reacts to a deleted comment or reply. Default `false`. | `false` |
+| `silent` | boolean | Whether Tape sends no notifications for the deletion. Currently without effect, because the deletion never sends notifications. Default `false`. | `true` |
 
-In the action menu of the automation editor, these keys are **Author**, **Trigger webhooks**, **Trigger automations** and **Silent**. To find a user ID for `author_id`, see [Retrieve organization users](/docs/api/resource/user#retrieve-organization-users).
+In the action menu of the automation editor, these keys are **Author**, **Trigger webhooks**, **Trigger automations** and **Silent**.
 
 ## General behavior {#validation--behavior}
 
 - No key is required. `"config": {}` deletes the comment or reply with the defaults.
 - The action deletes the comment or reply that started the run. Only the `record_comment_or_reply_created` trigger provides it.
 - With any other trigger, validation reports the [broken reason](/docs/api/resource/automation/reference/errors#broken-reason-codes) `action_invalid`.
-- Without `author_id`, the automation itself is the author. A user ID that Tape can't find gives the broken reason `action_user_missing`.
+- The automation itself is currently always the author, even with `author_id`. A user ID that Tape can't find still gives the broken reason `action_user_missing`.
 - Tape returns `silent` on every read. It's `false` when you left it out.
 
 ## Requirements
@@ -62,6 +59,5 @@ In the action menu of the automation editor, these keys are **Author**, **Trigge
 
 - [current_record_comment_or_reply_reply_create](/docs/api/resource/automation/reference/actions/current-record-comment-or-reply-reply-create): reply to the comment or reply that started the run.
 - [Triggers](/docs/api/resource/automation/reference/triggers): the `record_comment_or_reply_created` trigger.
-- [Dynamic values](/docs/api/resource/automation/dynamic-values): build the reference for `author_id`.
 - [Filters](/docs/api/resource/automation/reference/filters): decide which comments the automation acts on.
 - [Actions](/docs/api/resource/automation/reference/actions): all 35 action types.

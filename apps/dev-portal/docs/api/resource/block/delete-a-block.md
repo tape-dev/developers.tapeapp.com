@@ -80,7 +80,7 @@ The response is the deleted [block object](/docs/api/resource/block#the-block-ob
 - To be able to restore a block in its old place, delete it with a [batch](/docs/api/resource/block/batch-update-blocks#delete-and-restore-in-place), which returns its `position`.
 - Deleting a field block never deletes its field. In the desktop tree of a database app's main record layout, a field block can only be deleted if its field no longer exists.
 - Roots and system blocks can't be deleted.
-- Tape doesn't clean up for you. If a delete would leave a column list with a single column, or an empty column, it is refused.
+- Tape doesn't clean up for you. If a delete would leave a column list with a single column, an empty column or a `tabs` block without a tab, it is refused. Delete the surrounding block instead. To keep blocks from it, move them out and delete it in the same [batch](/docs/api/resource/block/batch-update-blocks).
 - A callout can be deleted, but the API can't restore it. The same goes for a block that holds one.
 - This endpoint takes no body, so no `if_version`. To delete only if the block hasn't changed, use a [batch](/docs/api/resource/block/batch-update-blocks) with `if_version`.
 - When you delete a column, its width goes to the other columns of the list in equal parts.

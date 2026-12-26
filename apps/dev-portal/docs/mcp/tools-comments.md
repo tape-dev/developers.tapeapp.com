@@ -20,7 +20,7 @@ Read the discussion on a record and add comments that mention your teammates.
 
 ## Things to know
 
-A comment is posted as you, and everyone who can see the record sees it. The Tape MCP Server can't edit or delete a comment afterwards. A person does that in Tape. An @mention notifies the person you name, unless the comment is posted silently.
+A comment is posted as you, and everyone who can see the record sees it. The Tape MCP Server can't reply to a comment or attach a file to one, and it can't edit or delete a comment afterwards. A person does that in Tape. An @mention notifies the person you name, unless the comment is posted silently.
 
 Files attached to comments and replies come with links to download or open them. The links expire within days, so the assistant reads the discussion again rather than keeping them.
 

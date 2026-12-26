@@ -8,10 +8,10 @@ Keep filters from matching every record when their comparison value turns out em
 
 A filter, or a search condition inside an action, compares a field with a value. Tape builds that value when the automation runs, from fixed input and references: a field, a variable or the output of an earlier action. A filter that looks complete can still end up with an empty value for one record.
 
-## An empty filter value matches every record
+## An empty filter value can match every record {#an-empty-filter-value-matches-every-record}
 
 :::danger Using a field, a variable or an earlier output as the value?
-If it is empty for one record when the automation runs, the condition is `true` for every record. Under the default `and` group, the automation then runs its actions on every record in scope, without an error. Before a bulk action like "update all" or "delete all", this can change your whole dataset and use credits for every record.
+If it is empty for one record when the automation runs, the condition can be `true` for every record. Under the default `and` group, the automation then runs its actions on every record in scope, without an error. Depending on the field type and the operator, the condition can also match no record at all, for example when a date must be before or after an empty date. Before a bulk action like "update all" or "delete all", this can change your whole dataset and use up automation actions of your plan for every record.
 :::
 
 :::info Getting `400` when you save a filter?
@@ -19,7 +19,7 @@ Create and update in the Automation API reject a comparison that is empty or of 
 
 - a value whose `type` doesn't match the field, for example `text` on a number field
 - an empty comparison value, for example `{ "type": "text", "text": [] }`
-- the wrong number of values
+- a value on an operator that takes none, such as `is_empty`, or no value on an operator that needs one
 
 The error explains the risk. To check for an empty field on purpose, use `is_empty` or `is_not_empty`.
 :::
@@ -33,8 +33,8 @@ The error explains the risk. To check for an empty field on purpose, use `is_emp
 ### How to avoid it
 
 - **Check the source first.** If the value comes from a reference that can be empty, put the filter or action inside a [`conditional`](/docs/api/resource/automation/reference/actions/conditional) that checks the source, or set a fallback value.
-- **Simulate before you activate.** A [simulation](/docs/api/resource/automation/execution) runs the actions on real records without changing data in Tape, so a search condition inside an action that matches too much shows up early. Requests to other services still go out. A simulation skips the filter of the automation itself.
-- **To match every record on purpose, remove the condition**, or send `filter: null`. A filter without conditions runs for every record. An empty top-level group returns `400`.
+- **Simulate before you activate.** A [simulation](/docs/api/resource/automation/execution) runs the actions on real records without changing data in Tape, so a search condition inside an action that matches too much shows up early. There are two exceptions. Requests to other services still go out, and [some `tape` calls in scripts](/docs/automations/execution-types#simulation-run) run for real, for example calling another automation. A simulation skips the filter of the automation itself.
+- **To match every record on purpose, remove the condition**, or send `filter: null`. A filter without conditions runs for every record. An empty group in `filter`, at the top level or nested, returns `400`.
 
 ## Why `validate` does not flag an empty value
 
@@ -44,12 +44,15 @@ The error explains the risk. To check for an empty field on purpose, use `is_emp
 
 - `filter_variable_missing`: the subject of a condition points to a field that no longer exists.
 - `filter_value_variable_missing`: the value points to a deleted field or variable.
+- `filter_option_missing`, `filter_user_missing` or `filter_record_missing`: the value is an option, user or record that no longer exists.
 
-Neither code flags an empty comparison. The code `filter_value_missing` is reserved and no longer raised.
+See [Broken-reason codes](/docs/api/resource/automation/reference/errors#broken-reason-codes) for all codes.
+
+None of these codes flags an empty comparison. The code `filter_value_missing` is reserved and no longer raised.
 
 ## Next steps
 
-- [Run & simulate](/docs/api/resource/automation/execution): test the actions of an automation without changing data in Tape.
+- [Run & simulate](/docs/api/resource/automation/execution): test the actions of an automation before you activate it.
 - [Filters](/docs/api/resource/automation/reference/filters): conditions, operators and value channels.
 - [Execution types](/docs/automations/execution-types): how filters apply in each type of run.
 - [Errors](/docs/automations/troubleshooting/automations-troubleshooting-errors): read failed runs.
